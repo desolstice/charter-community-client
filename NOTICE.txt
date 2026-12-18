@@ -1,0 +1,6 @@
+Charter Community Client (unofficial)
+
+This is an unofficial, community-made client. "Charter" and all related names,
+game content and assets belong to their respective owners (the game's developers).
+This repository contains only release builds and no game assets.
+Provided as is, without warranty of any kind. Not affiliated with the game's developers.
