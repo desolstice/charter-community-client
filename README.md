@@ -36,6 +36,10 @@ Get the latest build from the [Releases page](../../releases).
 
 Early build, unfinished. Some UI and effects are incomplete. Please report problems via GitHub Issues.
 
+## Community
+
+Join the Discord server for support, feedback and updates: https://discord.gg/z9FRMTMhXu
+
 ## Privacy
 
 The client talks only to the game's own servers. Diagnostics toggles in Settings write local text files only. Nothing is sent to the client author.
