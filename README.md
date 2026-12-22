@@ -51,3 +51,7 @@ Provided as is, with no warranty. Use at your own risk. The author is not affili
 ## Not affiliated
 
 Unofficial community client. Not affiliated with the developers of Charter.
+
+## Lua addon API
+
+Documentation for writing Lua addons for this client: [docs/lua-api/](docs/lua-api/README.md).

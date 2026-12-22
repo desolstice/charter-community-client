@@ -1,0 +1,12 @@
+## Title: Recount (Community)
+## Notes: An independent Recount-style group damage meter written for this client against the Charter addon API. It is not the World of Warcraft addon. Damage, DPS, healing, HPS, damage taken, healing received, absorbs, interrupts and deaths per fight, ranked class-coloured bars, ability and target breakdowns, activity graph. Untested against the real server: overheal, dispels and threat are not available.
+## Author: Community client team
+## Version: 1.0.0
+## Interface: 1
+## SavedVariables: RecountDB
+## X-Capabilities: input.read, ui.chart
+## DefaultState: DISABLED
+core.lua
+ui.lua
+windows.lua
+main.lua
