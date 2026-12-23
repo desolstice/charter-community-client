@@ -1,0 +1,865 @@
+{
+"group":"frames-input",
+"handlers":{
+"OnClick":{
+"desc":"A button was clicked.",
+"frames":"Button, CheckButton",
+"params":[
+{
+"desc":"Which mouse button.",
+"name":"button",
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+},
+{
+"desc":"Always false: the script runs once per click, not on press.",
+"name":"down",
+"type":"boolean"
+}
+],
+"self":"Button",
+"when":"After the pointer is released on a Button or CheckButton with the mouse enabled, or when Button:Click is called from Lua. A CheckButton has already toggled its checked state when the script runs. Does not run for a disabled button. Queued scripts run under a shared time budget per frame."
+},
+"OnDragStart":{
+"desc":"The pointer started dragging this frame.",
+"frames":"any frame with the mouse enabled and a drag button registered",
+"params":[
+{
+"desc":"The button that is held.",
+"name":"button",
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+}
+],
+"self":"Frame",
+"when":"While a mouse button registered for dragging is held on the frame and the pointer has moved at least a few pixels from where it was pressed. Item slots that can carry an item start a drag with the left button without registration."
+},
+"OnDragStop":{
+"desc":"A drag that started on this frame ended.",
+"frames":"any frame with the mouse enabled and a drag button registered",
+"params":[
+{
+"desc":"The button that was released.",
+"name":"button",
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+}
+],
+"self":"Frame",
+"when":"When the mouse button is released after OnDragStart fired for the same press. Runs before OnMouseUp."
+},
+"OnEnter":{
+"desc":"The pointer moved onto the frame.",
+"frames":"any frame with the mouse enabled",
+"self":"Frame",
+"when":"When the pointer enters the frame's area. Not sent when a window closes under the pointer."
+},
+"OnEnterPressed":{
+"desc":"Enter ended editing of an edit box.",
+"frames":"EditBox",
+"self":"EditBox",
+"when":"When the player presses Enter while the edit box has the keyboard focus. The edit box loses focus first."
+},
+"OnEscapePressed":{
+"desc":"Escape ended editing of an edit box.",
+"frames":"EditBox",
+"self":"EditBox",
+"when":"When the player presses Escape while the edit box has the keyboard focus. The edit box loses focus and cannot take focus again for a short time."
+},
+"OnEvent":{
+"desc":"A registered game event arrived for this frame.",
+"frames":"every frame kind",
+"params":[
+{
+"desc":"Name of the event, upper case.",
+"name":"event",
+"type":"EventName"
+},
+{
+"desc":"The payload of that event, as listed for it (none for many events).",
+"name":"...",
+"type":"any"
+}
+],
+"self":"Frame",
+"when":"When an event the frame registered with RegisterEvent is delivered from the event queue. Events are queued and delivered from the host tick under the per frame time budget, at most 512 per frame; the rest wait for the next frame. If the queue is full the oldest events are dropped. See the event list for each event."
+},
+"OnHide":{
+"desc":"The frame became invisible.",
+"frames":"every frame kind",
+"self":"Frame",
+"when":"When the frame or one of its parents is hidden so the frame stops being visible. Also runs for each child that is itself still shown. Runs at the start of the next host tick, before events."
+},
+"OnItemDropWorld":{
+"desc":"An item dragged from this slot was released over empty world.",
+"frames":"item slot frames (after EnableItemSlot)",
+"params":[
+{
+"desc":"Where the dragged item came from.",
+"name":"kind",
+"type":"\"bag\"|\"equip\""
+},
+{
+"desc":"Bag slot number (1-based) when kind is \"bag\"; equipment slot name such as \"head\" when kind is \"equip\".",
+"name":"slot",
+"type":"number|string"
+}
+],
+"self":"Frame",
+"when":"When the mouse button is released after dragging an item from this slot and the pointer is over no interface element."
+},
+"OnLabelBind":{
+"desc":"A world label was given to a unit.",
+"frames":"the frame on which EnableWorldLabels was called",
+"params":[
+{
+"desc":"The pooled label frame to style and fill.",
+"name":"label",
+"type":"Frame"
+},
+{
+"desc":"Fields: key (number, opaque unit key), kind (\"player\"|\"mob\"|\"npc\"|\"pet\"|\"object\"), relation (\"self\"|\"party\"|\"friendly\"|\"neutral\"|\"hostile\"), name, title, level (number), hp (0..1 or nil), priority (number). The table is reused: copy values you need to keep.",
+"name":"info",
+"type":"table"
+}
+],
+"self":"Frame",
+"when":"When the host assigns one of the pooled label frames to a unit. If the update is still queued it reads the newest data when it runs."
+},
+"OnLabelUnbind":{
+"desc":"A world label lost its unit.",
+"frames":"the frame on which EnableWorldLabels was called",
+"params":[
+{
+"desc":"The label frame that was released.",
+"name":"label",
+"type":"Frame"
+}
+],
+"self":"Frame",
+"when":"When the host takes the label frame away from its unit (for example the unit is no longer shown); the label can be reused for another unit."
+},
+"OnLabelUpdate":{
+"desc":"The data of a bound world label changed.",
+"frames":"the frame on which EnableWorldLabels was called",
+"params":[
+{
+"desc":"The label frame to refresh.",
+"name":"label",
+"type":"Frame"
+},
+{
+"desc":"Same fields as in OnLabelBind. The table is reused: copy values you need to keep.",
+"name":"info",
+"type":"table"
+}
+],
+"self":"Frame",
+"when":"When the name, title, level, health or other fields of the unit behind a label changed. Position changes alone do not run it; the host moves the label."
+},
+"OnLeave":{
+"desc":"The pointer left the frame.",
+"frames":"any frame with the mouse enabled",
+"self":"Frame",
+"when":"When the pointer leaves the frame's area. Not sent when a window closes under the pointer."
+},
+"OnMouseDown":{
+"desc":"A mouse button was pressed on the frame.",
+"frames":"any frame with the mouse enabled",
+"params":[
+{
+"desc":"The button that was pressed.",
+"name":"button",
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+}
+],
+"self":"Frame",
+"when":"When a mouse button goes down over a frame with the mouse enabled."
+},
+"OnMouseUp":{
+"desc":"A mouse button was released after a press on the frame.",
+"frames":"any frame with the mouse enabled",
+"params":[
+{
+"desc":"The button that was released.",
+"name":"button",
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+}
+],
+"self":"Frame",
+"when":"When the button pressed on the frame is released, wherever the pointer is by then. Runs after OnDragStop of the same press."
+},
+"OnMouseWheel":{
+"desc":"The mouse wheel turned over the frame.",
+"frames":"any frame with the mouse enabled",
+"params":[
+{
+"desc":"Wheel movement; positive for scrolling up, negative for down.",
+"name":"delta",
+"type":"number"
+}
+],
+"self":"Frame",
+"when":"When the wheel moves while the pointer is over the frame. With no script set, a ScrollFrame scrolls and a Slider changes its value by itself; setting the script replaces that built-in behaviour."
+},
+"OnReceiveDrag":{
+"desc":"An item was dropped onto this slot.",
+"frames":"item slot frames that accept drops (after EnableItemDrop)",
+"params":[
+{
+"desc":"Where the dragged item came from.",
+"name":"kind",
+"type":"\"bag\"|\"equip\""
+},
+{
+"desc":"Bag slot number (1-based) when kind is \"bag\"; equipment slot name such as \"head\" when kind is \"equip\".",
+"name":"slot",
+"type":"number|string"
+}
+],
+"self":"Frame",
+"when":"When the mouse button is released over this slot after dragging an item from another slot of the same addon."
+},
+"OnShow":{
+"desc":"The frame became visible.",
+"frames":"every frame kind",
+"self":"Frame",
+"when":"When the frame or one of its parents is shown so the frame becomes visible. Also runs for each child that is itself shown. Runs at the start of the next host tick, before events."
+},
+"OnSizeChanged":{
+"desc":"The frame's size changed.",
+"frames":"every frame kind",
+"params":[
+{
+"desc":"New width in UIParent units.",
+"name":"width",
+"type":"number"
+},
+{
+"desc":"New height in UIParent units.",
+"name":"height",
+"type":"number"
+}
+],
+"self":"Frame",
+"when":"When the laid out size of the frame differs after a layout pass (SetSize, a change of anchors, or a parent resize)."
+},
+"OnSliceEnter":{
+"desc":"The pointer moved onto a pie chart slice.",
+"frames":"pie chart frames (after EnablePie)",
+"params":[
+{
+"desc":"1-based slice number now under the pointer.",
+"name":"slice",
+"type":"number"
+}
+],
+"self":"Frame",
+"when":"When the slice under the pointer of a hovered pie chart changes to a slice. Checked once per frame."
+},
+"OnSliceLeave":{
+"desc":"The pointer left a pie chart slice.",
+"frames":"pie chart frames (after EnablePie)",
+"params":[
+{
+"desc":"1-based number of the slice the pointer left.",
+"name":"slice",
+"type":"number"
+}
+],
+"self":"Frame",
+"when":"When the slice under the pointer changes or the pointer leaves the chart. Runs before OnSliceEnter of the next slice. Checked once per frame."
+},
+"OnTextChanged":{
+"desc":"The text of an edit box changed.",
+"frames":"EditBox",
+"params":[
+{
+"desc":"True when the player typed or pasted the change; false when SetText caused it.",
+"name":"userInput",
+"type":"boolean"
+}
+],
+"self":"EditBox",
+"when":"When the text actually differs after the player typed or pasted, or after EditBox:SetText with a different text."
+},
+"OnUpdate":{
+"desc":"Per frame callback while the frame is visible.",
+"frames":"every frame kind",
+"params":[
+{
+"desc":"Seconds since this frame's previous OnUpdate call (time spent hidden is not counted).",
+"name":"elapsed",
+"type":"number"
+}
+],
+"self":"Frame",
+"when":"Repeatedly while the frame is effectively shown, no more often than its update rate (set with SetUpdateRate; default about 30 times per second). Does not run for hidden frames. When the host has no time left in a frame the call waits and the next frame continues round robin. An addon that uses too much CPU time is throttled to 10 calls per second."
+},
+"OnValueChanged":{
+"desc":"The value of a slider changed.",
+"frames":"Slider",
+"params":[
+{
+"desc":"The new value, after step rounding and clamping to the slider's range.",
+"name":"value",
+"type":"number"
+}
+],
+"self":"Slider",
+"when":"When the slider value really changes, by dragging, the mouse wheel or Slider:SetValue. Not sent when the new value is equal to the old one."
+},
+"OnVirtualRow":{
+"desc":"A row of a pooled list needs to be filled.",
+"frames":"scroll frames after EnableVirtualList",
+"params":[
+{
+"desc":"The pooled row frame to fill.",
+"name":"row",
+"type":"Frame"
+},
+{
+"desc":"1-based list index the row now shows.",
+"name":"index",
+"type":"number"
+},
+{
+"desc":"True the first time this pooled row is bound, so you can create its children once.",
+"name":"isNew",
+"type":"boolean"
+}
+],
+"self":"ScrollFrame",
+"when":"When a pooled row of a virtual list is assigned to a different row index (scrolling, count change or resize). Only rows whose index changed are announced. Must fill the row frame from your own data."
+}
+},
+"methods":{
+"Frame:ClearFocus":{
+"desc":"Takes the keyboard focus away from the edit box.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Only on an EditBox; other kinds raise an error."
+]
+},
+"Frame:Click":{
+"desc":"Simulates a click with the left button: toggles a CheckButton, then runs the OnClick handler.",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton"
+],
+"notes":[
+"Only on a Button or CheckButton; other kinds raise an error.",
+"Does nothing when the button is disabled.",
+"The handler is queued and runs later in the same frame update, not inside this call. It receives (self, \"LeftButton\", false).",
+"Not a player gesture: it cannot trigger protected actions."
+]
+},
+"Frame:Disable":{
+"desc":"Disables the button: Click() and pointer clicks no longer run OnClick, and the label is drawn at half alpha.",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton"
+],
+"notes":[
+"Only on a Button or CheckButton; other kinds raise an error.",
+"With the game's control style the button shows disabled by tinting its background instead."
+]
+},
+"Frame:Enable":{
+"desc":"Enables the button again (buttons are enabled when created).",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton"
+],
+"notes":[
+"Only on a Button or CheckButton; other kinds raise an error."
+]
+},
+"Frame:EnableMouse":{
+"desc":"Sets whether the frame receives pointer input (OnMouseDown, OnMouseUp, OnEnter, OnLeave, OnClick, drag, wheel).",
+"group":"frames-input",
+"notes":[
+"Button, CheckButton, Slider, EditBox and ScrollFrame start enabled; Frame, StatusBar and GameTooltip start disabled.",
+"A frame larger than half the screen only blocks the pointer while it is visible (background or texture, alpha above 0.1); an invisible full-screen frame never swallows clicks.",
+"Error on UIParent: UIParent is protected."
+],
+"params":[
+{
+"desc":"true to enable. nil or false disables; calling with no argument DISABLES, unlike some other games.",
+"name":"enable",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Frame:EnableMouseWheel":{
+"desc":"Sets a flag for wheel use. The OnMouseWheel handler is delivered whenever the frame is mouse enabled and has that script.",
+"group":"frames-input",
+"notes":[
+"The flag is stored and not read by the wheel delivery: OnMouseWheel runs on any frame with EnableMouse(true) and an OnMouseWheel script. ScrollFrame starts with the flag true.",
+"Error on UIParent: UIParent is protected."
+],
+"params":[
+{
+"desc":"true to enable. nil or false disables.",
+"name":"enable",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Frame:GetChecked":{
+"desc":"Returns whether the check button is checked.",
+"group":"frames-input",
+"kinds":[
+"CheckButton"
+],
+"notes":[
+"Only on a CheckButton; other kinds raise an error.",
+"Starts false. A click or Click() toggles it before OnClick runs."
+],
+"returns":[
+{
+"desc":"true when checked.",
+"name":"checked",
+"type":"boolean"
+}
+]
+},
+"Frame:GetFontString":{
+"desc":"Returns the button's label FontString, creating an empty label when there is none.",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton"
+],
+"notes":[
+"Only on a Button or CheckButton; other kinds raise an error.",
+"The label fills the whole button (anchored to all four sides). Use it to set colour or font; SetText on the button sets its text."
+],
+"returns":[
+{
+"desc":"The label.",
+"name":"label",
+"type":"FontString"
+}
+]
+},
+"Frame:GetMaxLetters":{
+"desc":"Returns the edit box's character limit.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Only on an EditBox; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"The limit; a new edit box has a default limit.",
+"name":"max",
+"type":"number"
+}
+]
+},
+"Frame:GetScript":{
+"desc":"Returns the function set with SetScript for the handler, or nil.",
+"group":"frames-input",
+"notes":[
+"Never raises an error for an unknown name; returns nil."
+],
+"params":[
+{
+"desc":"Handler name, for example OnClick or OnEvent.",
+"name":"scriptType",
+"type":"ScriptType"
+}
+],
+"returns":[
+{
+"desc":"The handler, nil when none or the name is unknown.",
+"name":"handler",
+"type":"function?"
+}
+]
+},
+"Frame:GetText":{
+"desc":"Returns the text of an edit box, or the label text of a button.",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton",
+"EditBox"
+],
+"notes":[
+"Only on a Button, CheckButton or EditBox; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"Text; \"\" for a button that has no label yet.",
+"name":"text",
+"type":"string"
+}
+]
+},
+"Frame:HasFocus":{
+"desc":"Returns whether the edit box has the keyboard focus.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Only on an EditBox; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"true when focused.",
+"name":"focused",
+"type":"boolean"
+}
+]
+},
+"Frame:HasScript":{
+"desc":"Returns true when the handler name is one the frame API supports.",
+"group":"frames-input",
+"notes":[
+"The answer does not depend on the frame kind or on whether a handler is set: it is true for all supported names. To test whether a handler is set use GetScript(name) ~= nil.",
+"Returns false for an unknown name."
+],
+"params":[
+{
+"desc":"Handler name.",
+"name":"scriptType",
+"type":"ScriptType"
+}
+],
+"returns":[
+{
+"desc":"true for every supported handler name.",
+"name":"supported",
+"type":"boolean"
+}
+]
+},
+"Frame:IsClampedToScreen":{
+"desc":"Returns whether the frame is clamped to the screen when moved with StartMoving.",
+"group":"frames-input",
+"returns":[
+{
+"desc":"true when clamped.",
+"name":"clamped",
+"type":"boolean"
+}
+]
+},
+"Frame:IsEnabled":{
+"desc":"Returns whether the button is enabled (buttons start enabled).",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton"
+],
+"notes":[
+"Only on a Button or CheckButton; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"true when enabled.",
+"name":"enabled",
+"type":"boolean"
+}
+]
+},
+"Frame:IsEventRegistered":{
+"desc":"Returns whether the frame is registered for the event.",
+"group":"frames-input",
+"params":[
+{
+"desc":"Event name.",
+"name":"event",
+"type":"EventName"
+}
+],
+"returns":[
+{
+"desc":"true when registered; false for an unknown name.",
+"name":"registered",
+"type":"boolean"
+}
+]
+},
+"Frame:IsMouseEnabled":{
+"desc":"Returns whether the frame receives pointer input (see EnableMouse).",
+"group":"frames-input",
+"returns":[
+{
+"desc":"true when enabled.",
+"name":"enabled",
+"type":"boolean"
+}
+]
+},
+"Frame:IsMovable":{
+"desc":"Returns whether SetMovable(true) was called. StartMoving only works on movable frames.",
+"group":"frames-input",
+"returns":[
+{
+"desc":"true when movable.",
+"name":"movable",
+"type":"boolean"
+}
+]
+},
+"Frame:IsUserPlaced":{
+"desc":"Returns whether the frame's position is saved between sessions (see SetUserPlaced).",
+"group":"frames-input",
+"returns":[
+{
+"desc":"true when user placed.",
+"name":"userPlaced",
+"type":"boolean"
+}
+]
+},
+"Frame:RegisterEvent":{
+"desc":"Registers the frame for a game event; the frame's OnEvent handler is then called with the event.",
+"group":"frames-input",
+"notes":[
+"Raises an error for an unknown event name or a non-string argument.",
+"Registering twice is harmless. Without an OnEvent script the event is dropped."
+],
+"params":[
+{
+"desc":"Event name, for example PLAYER_LOGIN.",
+"name":"event",
+"type":"EventName"
+}
+]
+},
+"Frame:RegisterForDrag":{
+"desc":"Sets which mouse buttons start a drag on the frame. The drag fires OnDragStart once the pointer has moved a few pixels with a registered button held, and OnDragStop on release.",
+"example":"frame:SetMovable(true)\nframe:EnableMouse(true)\nframe:RegisterForDrag(\"LeftButton\")\nframe:SetScript(\"OnDragStart\", function(self) self:StartMoving() end)\nframe:SetScript(\"OnDragStop\", function(self) self:StopMovingOrSizing() end)",
+"group":"frames-input",
+"notes":[
+"Replaces the previous registration; with no arguments it removes it. nil arguments are skipped. An unknown button name raises an error.",
+"The frame must be mouse enabled. It does not move the frame: call StartMoving in OnDragStart (the frame needs SetMovable(true)) and StopMovingOrSizing in OnDragStop.",
+"Error on UIParent: UIParent is protected."
+],
+"params":[
+{
+"desc":"Button name, case-insensitive.",
+"name":"button1",
+"optional":true,
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+},
+{
+"desc":"Button name.",
+"name":"button2",
+"optional":true,
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+},
+{
+"desc":"Button name.",
+"name":"button3",
+"optional":true,
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+},
+{
+"desc":"Button name.",
+"name":"button4",
+"optional":true,
+"type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
+}
+]
+},
+"Frame:SetChecked":{
+"desc":"Sets the checked state of a CheckButton.",
+"group":"frames-input",
+"kinds":[
+"CheckButton"
+],
+"notes":[
+"CheckButton only; other kinds raise an error. Does not fire OnClick.",
+"The checked state is only a flag: nothing is drawn for it. Draw your own check mark (for example a texture you show or hide, or a label text) after SetChecked and in OnClick."
+],
+"params":[
+{
+"desc":"true to check; false, nil or absent to uncheck.",
+"name":"checked",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:SetFocus":{
+"desc":"Gives keyboard focus to an EditBox.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"EditBox only; other kinds raise an error.",
+"Silently does nothing unless the call comes from a real click or key press of the player, the box is shown, large enough, and not nearly transparent. It does nothing right after the player pressed Escape.",
+"Call it from an OnClick or similar handler that the player's click or key press started. Called while loading, from a timer or from OnUpdate it does nothing.",
+"The player focuses an EditBox by clicking it; no call is needed. Enter fires OnEnterPressed and Escape fires OnEscapePressed; both release the focus.",
+"Check Frame:HasFocus afterwards if it matters."
+]
+},
+"Frame:SetMaxLetters":{
+"desc":"Sets the maximum text length of an EditBox.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"EditBox only. Existing text longer than the new value is cut."
+],
+"params":[
+{
+"desc":"Whole number of characters. 0 or less, or a value above the host limit, selects the host limit. Default for a new box is 256.",
+"name":"maxLetters",
+"type":"number"
+}
+]
+},
+"Frame:SetMovable":{
+"desc":"Allows the frame to be moved with StartMoving.",
+"group":"frames-input",
+"notes":[
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"true to allow moving; false, nil or absent to forbid. Any value other than nil and false counts as true.",
+"name":"movable",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:SetMultiLine":{
+"desc":"Switches an EditBox between single line and multi line editing.",
+"group":"frames-input",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"EditBox only."
+],
+"params":[
+{
+"desc":"true for multi line; false, nil or absent for single line.",
+"name":"multiLine",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:SetScript":{
+"desc":"Sets or clears the handler for a script type on this frame.",
+"group":"frames-input",
+"notes":[
+"Raises an error for an unknown script type, for a handler that is neither a function nor nil, and on UIParent.",
+"Handlers receive the frame as the first argument. OnUpdate also gets the seconds since its last call; see Frame:SetUpdateRate.",
+"Scripts used by widgets set here: OnReceiveDrag and OnItemDropWorld (item slots), OnVirtualRow (virtual lists), OnLabelBind, OnLabelUpdate and OnLabelUnbind (world labels)."
+],
+"params":[
+{
+"desc":"Handler name, such as OnEvent, OnUpdate, OnShow, OnHide, OnClick, OnEnter, OnLeave, OnValueChanged. Case matters.",
+"name":"scriptType",
+"type":"ScriptType"
+},
+{
+"desc":"The function, or nil to remove the handler.",
+"name":"handler",
+"optional":true,
+"type":"function?"
+}
+]
+},
+"Frame:SetText":{
+"desc":"Sets the text of a Button, CheckButton or EditBox, or replaces the content of a GameTooltip with one line.",
+"group":"frames-input",
+"kinds":[
+"Button",
+"CheckButton",
+"EditBox",
+"GameTooltip"
+],
+"notes":[
+"Button and CheckButton: sets the label text. The text is cleaned of control characters and cut to the text length cap; it raises an error when the addon's total text cap would be exceeded.",
+"EditBox: sets the content, cut to SetMaxLetters, newlines turned into spaces unless SetMultiLine(true). Fires OnTextChanged when the content changed.",
+"GameTooltip: clears all lines, then adds one line. Call Show afterwards to display it.",
+"Other frame kinds raise \"'SetText' is not available on a <kind>\". Raises an error for an argument that is not a string, number or nil."
+],
+"params":[
+{
+"desc":"The text. A number is converted to text. nil or absent gives an empty string.",
+"name":"text",
+"type":"string|number?"
+},
+{
+"desc":"GameTooltip only: red 0..1 of the line. Default 1.",
+"name":"r",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"GameTooltip only: green 0..1. Default 1.",
+"name":"g",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"GameTooltip only: blue 0..1. Default 1.",
+"name":"b",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetValueStep":{
+"desc":"Sets the step a Slider rounds its value to.",
+"group":"frames-input",
+"kinds":[
+"Slider"
+],
+"notes":[
+"Slider only; other kinds raise an error. Steps count from the slider's minimum.",
+"The default is no step: the value is continuous when dragged. With no step, the mouse wheel moves the value by one twentieth of the range."
+],
+"params":[
+{
+"desc":"Step size. 0 or less turns stepping off.",
+"name":"step",
+"type":"number"
+}
+]
+},
+"Frame:StartMoving":{
+"desc":"Starts moving the frame with the pointer. The frame follows the pointer until StopMovingOrSizing is called or the mouse button is released.",
+"group":"frames-input",
+"notes":[
+"Raises an error when the frame is not movable (call SetMovable(true) first) and on UIParent.",
+"Starting a second move stops the first. The move replaces all anchors with one bottom left anchor on UIParent.",
+"Call it from OnMouseDown or OnDragStart."
+]
+},
+"Frame:StopMovingOrSizing":{
+"desc":"Stops a move started by StartMoving.",
+"group":"frames-input",
+"notes":[
+"Does nothing when this frame is not being moved. Raises an error on UIParent.",
+"When SetUserPlaced(true) is on and the frame has a name, the position is saved for the addon."
+]
+}
+},
+"purpose":"Scripts and handlers, mouse and drag, buttons, check buttons, edit boxes and sliders.",
+"readWith":[
+"frames-core",
+"events"
+]
+}

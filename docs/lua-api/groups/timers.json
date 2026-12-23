@@ -1,0 +1,128 @@
+{
+"functions":{
+"C_Timer.After":{
+"desc":"Calls a function once after a delay.",
+"example":"C_Timer.After(2, function() print(\"two seconds later\") end)",
+"group":"timers",
+"notes":[
+"The delay is clamped to the range 0.05 to 86400 seconds.",
+"At most 64 live timers per addon (tickers and one-shot timers together); more raises an error.",
+"Raises an error when seconds is not a number or callback is not a function.",
+"Returns no handle; a one-shot timer cannot be cancelled.",
+"May be called anywhere Lua runs: at file level while loading, and inside event handlers, OnUpdate, slash commands and other timer callbacks. The delay counts from the call.",
+"Timers run on the UI frame, so the actual delay is rounded up to the next frame. They stop when the addon is reloaded or disabled."
+],
+"params":[
+{
+"desc":"delay in seconds",
+"name":"seconds",
+"type":"number"
+},
+{
+"desc":"called with no arguments (a ticker callback, in contrast, receives the ticker handle)",
+"name":"callback",
+"type":"function"
+}
+]
+},
+"C_Timer.NewTicker":{
+"desc":"Calls a function repeatedly at a fixed interval and returns a handle to cancel it.",
+"example":"local t = C_Timer.NewTicker(1, function(self) print(\"tick\") end, 5)",
+"group":"timers",
+"notes":[
+"The interval is clamped to 0.05 to 86400 seconds.",
+"iterations is clamped to 1 to 1000000.",
+"At most 64 live timers per addon; more raises an error.",
+"Raises an error when seconds is not a number, callback is not a function, or iterations is neither a number nor nil.",
+"The first call comes one full interval after NewTicker returns, not immediately. May be called anywhere Lua runs, including event handlers and other timer callbacks; a ticker counts toward the per-addon timer limit until it is cancelled or its iterations run out.",
+"A finite ticker is released just before its last call, so inside that last callback ticker:IsCancelled() already returns true.",
+"When the game falls behind, missed ticks are not replayed: the next tick is scheduled one interval after the current time."
+],
+"params":[
+{
+"desc":"interval in seconds",
+"name":"seconds",
+"type":"number"
+},
+{
+"desc":"called with the ticker handle as its only argument",
+"name":"callback",
+"type":"function"
+},
+{
+"desc":"number of calls, then the ticker ends; nil repeats until cancelled",
+"name":"iterations",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"handle with Cancel and IsCancelled methods",
+"name":"ticker",
+"type":"TimerHandle"
+}
+]
+},
+"GetServerTime":{
+"desc":"Returns the current server time as a whole number of seconds.",
+"group":"timers",
+"notes":[
+"Use GetTime for frame-to-frame timing; this is wall-clock time.",
+"The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It is taken from the UTC clock of the player's computer, so it is as accurate as that clock and has no time zone; there is no function for the local time zone.",
+"UTC time of day: local t = GetServerTime() % 86400; local text = string.format(\"%02d:%02d:%02d\", math.floor(t / 3600), math.floor(t / 60) % 60, t % 60). string.format accepts numbers with an integral value for %d; wrap other values in math.floor first."
+],
+"returns":[
+{
+"desc":"Unix time in whole seconds (UTC); 0 when unknown",
+"name":"serverTime",
+"type":"number"
+}
+]
+},
+"GetTime":{
+"desc":"Returns the addon clock in seconds as a number with fractions.",
+"group":"timers",
+"notes":[
+"The clock only moves forward and is not tied to wall-clock time; use it for differences. Combat event times and CombatGetState use the same clock.",
+"The value is stable within one frame."
+],
+"returns":[
+{
+"desc":"seconds on the addon clock",
+"name":"seconds",
+"type":"number"
+}
+]
+}
+},
+"globals":{
+"C_Timer":{
+"desc":"The timer namespace. C_Timer.After runs a callback once after a delay and C_Timer.NewTicker repeats it. Times are in seconds and are clamped to a minimum and maximum interval. Each addon has a fixed number of timers it can hold at once.",
+"group":"timers",
+"type":"{ After: fun(seconds: number, callback: fun()), NewTicker: fun(seconds: number, callback: fun(), iterations?: integer): TimerHandle }"
+}
+},
+"group":"timers",
+"methods":{
+"TimerHandle:Cancel":{
+"desc":"Stops the ticker. Does nothing when it already ended or was cancelled.",
+"group":"timers"
+},
+"TimerHandle:IsCancelled":{
+"desc":"Returns whether the ticker is no longer running.",
+"group":"timers",
+"returns":[
+{
+"desc":"true after Cancel or after the last iteration",
+"name":"cancelled",
+"type":"boolean"
+}
+]
+}
+},
+"purpose":"C_Timer.After, C_Timer.NewTicker and the ticker handle, plus GetTime and OnUpdate rate.",
+"readWith":[
+"limits-and-sandbox"
+]
+}

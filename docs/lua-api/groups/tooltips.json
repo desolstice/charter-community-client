@@ -1,0 +1,227 @@
+{
+"globals":{
+"GameTooltip":{
+"desc":"A shared tooltip frame created for each addon at load. It is a real frame of type GameTooltip, hidden until you call SetOwner and add lines. It does not count against your frame limits. It is private to your addon: other addons have their own. Use it like any tooltip: GameTooltip:SetOwner(frame, \"ANCHOR_RIGHT\"), GameTooltip:AddLine(text), GameTooltip:Show(). CreateFrame(\"GameTooltip\") makes additional tooltips.",
+"group":"tooltips",
+"type":"GameTooltip"
+}
+},
+"group":"tooltips",
+"methods":{
+"Frame:AddDoubleLine":{
+"desc":"Appends a line with a left text and a right text (right aligned) to the tooltip.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error.",
+"Colours are clamped to 0..1.",
+"Each text is cut to the tooltip text length limit. When the tooltip already holds its maximum number of lines the call is ignored without error."
+],
+"params":[
+{
+"desc":"Left text; numbers are converted to text, nil is empty.",
+"name":"left",
+"type":"string"
+},
+{
+"desc":"Right text.",
+"name":"right",
+"type":"string"
+},
+{
+"desc":"Left text red, 0..1. Default 1.",
+"name":"leftR",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Left text green, 0..1. Default 1.",
+"name":"leftG",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Left text blue, 0..1. Default 1.",
+"name":"leftB",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Right text red, 0..1. Default 1.",
+"name":"rightR",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Right text green, 0..1. Default 1.",
+"name":"rightG",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Right text blue, 0..1. Default 1.",
+"name":"rightB",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:AddLine":{
+"desc":"Appends one line of text to the tooltip.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error.",
+"Colours are clamped to 0..1.",
+"The text is cut to the tooltip text length limit. When the tooltip already holds its maximum number of lines the call is ignored without error."
+],
+"params":[
+{
+"desc":"Line text; numbers are converted to text, nil is empty.",
+"name":"text",
+"type":"string"
+},
+{
+"desc":"Red, 0..1. Default 1.",
+"name":"r",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Green, 0..1. Default 1.",
+"name":"g",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Blue, 0..1. Default 1.",
+"name":"b",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:ClearLines":{
+"desc":"Removes all lines from the tooltip.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error."
+]
+},
+"Frame:GetOwner":{
+"desc":"Returns the frame the tooltip is attached to (set by SetOwner), or nil when none.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error."
+],
+"returns":[
+{
+"desc":"The owner frame.",
+"name":"owner",
+"type":"Frame?"
+}
+]
+},
+"Frame:IsOwned":{
+"desc":"Returns true when the tooltip's owner is the given frame.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error."
+],
+"params":[
+{
+"desc":"The frame to compare, as a handle or the name of one of this addon's frames.",
+"name":"frame",
+"optional":true,
+"type":"Frame"
+}
+],
+"returns":[
+{
+"desc":"false when frame is nil or the tooltip has another or no owner.",
+"name":"owned",
+"type":"boolean"
+}
+]
+},
+"Frame:NumLines":{
+"desc":"Returns the number of lines currently in the tooltip.",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"Only on a GameTooltip frame; any other frame kind raises an error."
+],
+"returns":[
+{
+"desc":"Line count.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"Frame:SetOwner":{
+"desc":"Sets the frame a GameTooltip belongs to and where it appears relative to it. Clears the tooltip's lines.",
+"example":"GameTooltip:SetOwner(button, \"ANCHOR_RIGHT\")\nGameTooltip:AddLine(\"Title\")\nGameTooltip:Show()",
+"group":"tooltips",
+"kinds":[
+"GameTooltip"
+],
+"notes":[
+"GameTooltip only; other kinds raise an error. Raises an error for an unknown anchor.",
+"Does not show the tooltip: add lines, then call Show.",
+"While shown, the tooltip follows its owner when the owner moves, and the host hides it when the owner goes off screen. With ANCHOR_NONE or no owner it is not placed for you."
+],
+"params":[
+{
+"desc":"The frame the tooltip describes, as a handle or a frame name. nil for none.",
+"name":"owner",
+"optional":true,
+"type":"Frame|string?"
+},
+{
+"desc":"Placement. Default ANCHOR_RIGHT.",
+"name":"anchor",
+"optional":true,
+"type":"WidgetTooltipAnchor"
+}
+]
+}
+},
+"purpose":"The GameTooltip frame: owner, lines and anchoring.",
+"readWith":[
+"frames-core"
+],
+"types":{
+"WidgetTooltipAnchor":{
+"desc":"Where a GameTooltip is placed relative to its owner. Case does not matter. ANCHOR_NONE leaves placement to the addon (use SetPoint); ANCHOR_CURSOR places it at the pointer.",
+"group":"tooltips",
+"values":[
+"ANCHOR_NONE",
+"ANCHOR_RIGHT",
+"ANCHOR_LEFT",
+"ANCHOR_TOP",
+"ANCHOR_BOTTOM",
+"ANCHOR_CURSOR",
+"ANCHOR_TOPRIGHT",
+"ANCHOR_TOPLEFT",
+"ANCHOR_BOTTOMRIGHT",
+"ANCHOR_BOTTOMLEFT"
+]
+}
+}
+}

@@ -1,0 +1,139 @@
+{
+"cookbook":[
+{
+"files":{
+"CookCooldowns.toc":"## Title: Cook Cooldowns\n## Notes: Shows the cooldowns of your first four known abilities. /cookcd shows or hides it.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\nmain.lua\n",
+"main.lua":"local SLOTS = 4\n\nlocal panel = CreateFrame(\"Frame\", \"CookCooldownsPanel\", UIParent)\npanel:SetSize(SLOTS * 40 + 4, 44)\npanel:SetPoint(\"BOTTOM\", UIParent, \"BOTTOM\", 0, 140)\npanel:SetBackgroundColor(0.05, 0.08, 0.12, 0.7)\n\nlocal buttons = {}\nfor i = 1, SLOTS do\n  local button = CreateFrame(\"Button\", \"CookCooldownsButton\" .. i, panel)\n  button:SetSize(36, 36)\n  button:SetPoint(\"LEFT\", panel, \"LEFT\", 4 + (i - 1) * 40, 0)\n\n  button.icon = button:CreateTexture(nil, \"ARTWORK\")\n  button.icon:SetAllPoints(button)\n  button.timer = button:CreateFontString(nil, \"OVERLAY\", \"GameFontNormalLarge\")\n  button.timer:SetPoint(\"CENTER\", button, \"CENTER\", 0, 0)\n\n  button:SetScript(\"OnEnter\", function(self)\n    if not self.ability then return end\n    GameTooltip:SetOwner(self, \"ANCHOR_TOP\")\n    GameTooltip:AddLine(GetAbilityInfo(self.ability) or self.ability)\n    GameTooltip:Show()\n  end)\n  button:SetScript(\"OnLeave\", function() GameTooltip:Hide() end)\n  buttons[i] = button\nend\n\nlocal function refresh()\n  local known = C_Ability.GetKnownCount() or 0\n  for i, button in ipairs(buttons) do\n    local ability = i <= known and C_Ability.GetKnownAt(i) or nil\n    button.ability = ability\n    if ability then\n      local _, icon = GetAbilityInfo(ability)\n      button.icon:SetTexture(icon)\n      local start, duration = C_Ability.GetCooldown(ability)\n      local remaining = (start or 0) + (duration or 0) - GetTime()\n      button.timer:SetText(remaining > 0 and tostring(math.ceil(remaining)) or \"\")\n      button:Show()\n    else\n      button:Hide()\n    end\n  end\nend\n\nC_Timer.NewTicker(0.25, refresh)\n\nSLASH_COOKCD1 = \"/cookcd\"\nSlashCmdList[\"COOKCD\"] = function()\n  if panel:IsShown() then panel:Hide() else panel:Show() end\nend\n\nrefresh()\n"
+},
+"goal":"A row of up to four buttons for the first known abilities, each with its icon and the seconds left on its cooldown.",
+"id":"CookCooldowns",
+"notes":[
+"Uses C_Ability.GetKnownCount, GetKnownAt and GetCooldown, GetAbilityInfo for the icon and name, and a C_Timer ticker that refreshes four times a second.",
+"GetCooldown returns the start time and duration on the GetTime clock, so the remaining time is start + duration - GetTime(); a ready ability returns 0, 0.",
+"The C_Ability functions return nil when the capability is missing, so the counts and times are guarded with 'or'.",
+"Buttons beyond the number of known abilities are hidden.",
+"The icon id from GetAbilityInfo is passed to Texture:SetTexture.",
+"The buttons only display; casting an ability needs a protected action and a real click, which this recipe does not use.",
+"/cookcd hides the panel when it is shown and shows it when it is hidden. Nothing is saved between sessions."
+]
+},
+{
+"files":{
+"CookDpsMeter.toc":"## Title: Cook DPS Meter\n## Notes: A small damage meter that lists the top five damage dealers of the current fight with their DPS.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\nmain.lua\n",
+"main.lua":"local ROWS = 5\n-- flags bits 1, 2 and 4: the source is you, a group member or a pet.\nlocal OWN_SOURCE = 1 + 2 + 4\n\nlocal totals, names = {}, {}\n\nlocal panel = CreateFrame(\"Frame\", \"CookDpsMeterPanel\", UIParent)\npanel:SetSize(220, 20 + ROWS * 16)\npanel:SetPoint(\"RIGHT\", UIParent, \"RIGHT\", -20, 0)\npanel:SetBackgroundColor(0.05, 0.08, 0.12, 0.7)\n\nlocal header = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontNormalSmall\")\nheader:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 6, -4)\n\nlocal rows = {}\nfor i = 1, ROWS do\n  rows[i] = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\n  rows[i]:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 6, -4 - i * 16)\nend\n\nlocal function refresh()\n  local inFight, _, _, duration = CombatGetState()\n  duration = math.max(duration, 1)\n  header:SetText(string.format(\"%s %.0fs\", inFight and \"Fighting\" or \"Last fight\", duration))\n\n  local list = {}\n  for guid, total in pairs(totals) do\n    list[#list + 1] = { name = names[guid], total = total }\n  end\n  table.sort(list, function(a, b) return a.total > b.total end)\n\n  for i = 1, ROWS do\n    local entry = list[i]\n    rows[i]:SetText(entry and string.format(\"%d. %s  %.0f  (%.1f dps)\", i, entry.name, entry.total, entry.total / duration) or \"\")\n  end\nend\n\nlocal events = CreateFrame(\"Frame\", \"CookDpsMeterEvents\")\nevents:RegisterEvent(\"COMBAT_EVENT\")\nevents:RegisterEvent(\"COMBAT_FIGHT_START\")\nevents:RegisterEvent(\"COMBAT_FIGHT_END\")\nevents:SetScript(\"OnEvent\", function(self, event, ...)\n  if event == \"COMBAT_FIGHT_START\" then\n    totals, names = {}, {}\n  elseif event == \"COMBAT_EVENT\" then\n    local source, _, kind, amount, _, _, flags = ...\n    if kind == \"damage\" and source and bit32.band(flags, OWN_SOURCE) ~= 0 then\n      totals[source] = (totals[source] or 0) + amount\n      names[source] = names[source] or CombatGetUnitInfo(source) or \"Unknown\"\n    end\n  else\n    refresh()\n  end\nend)\n\nC_Timer.NewTicker(0.5, refresh)\nrefresh()\n"
+},
+"goal":"A damage meter that totals damage per source during a fight and shows the top five with their damage per second.",
+"id":"CookDpsMeter",
+"notes":[
+"Uses the COMBAT_EVENT, COMBAT_FIGHT_START and COMBAT_FIGHT_END events, CombatGetState, CombatGetUnitInfo and a C_Timer ticker.",
+"COMBAT_EVENT delivers (sourceGuid, targetGuid, kind, amount, ability, crit, flags, time). Only kind \"damage\" is counted.",
+"Damage taken from enemies is also delivered, so the flags bit mask is checked: bits 1, 2 and 4 mean the source is you, a group member or a pet.",
+"COMBAT_FIGHT_START is delivered before the COMBAT_EVENT of the hit that started the fight, so clearing the totals there loses nothing.",
+"The elapsed time comes from CombatGetState, which keeps the length of the last fight after it ends, so the numbers stay put until the next fight.",
+"Names are looked up once per source with CombatGetUnitInfo and stored; guids are only valid for the current session and are never saved.",
+"The meter only sees events inside the player's combat scope (your group); other players nearby need a capability that player installed addons do not get.",
+"Nothing is saved between sessions."
+]
+},
+{
+"files":{
+"CookHealthBar.toc":"## Title: Cook Health Bar\n## Notes: A small player health bar with name, level and a colour that follows the health percentage.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\nmain.lua\n",
+"main.lua":"local panel = CreateFrame(\"Frame\", \"CookHealthBarPanel\", UIParent)\npanel:SetSize(200, 40)\npanel:SetPoint(\"TOP\", UIParent, \"TOP\", 0, -80)\npanel:SetBackgroundColor(0.05, 0.08, 0.12, 0.8)\n\nlocal label = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\nlabel:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 6, -4)\n\nlocal bar = CreateFrame(\"StatusBar\", \"CookHealthBar\", panel)\nbar:SetSize(188, 12)\nbar:SetPoint(\"BOTTOMLEFT\", panel, \"BOTTOMLEFT\", 6, 6)\nbar:SetMinMaxValues(0, 1)\n\nlocal function colourFor(fraction)\n  if fraction > 0.5 then return 0.2, 0.8, 0.2 end\n  if fraction > 0.25 then return 0.9, 0.7, 0.1 end\n  return 0.85, 0.15, 0.15\nend\n\nlocal function refresh()\n  local health, max = UnitHealth(\"player\"), UnitHealthMax(\"player\")\n  local fraction = max > 0 and health / max or 0\n  bar:SetMinMaxValues(0, math.max(max, 1))\n  bar:SetValue(health)\n  bar:SetStatusBarColor(colourFor(fraction))\n  label:SetText(string.format(\"%s  Lv %d  %.0f / %.0f\", UnitName(\"player\") or \"?\", UnitLevel(\"player\"), health, max))\nend\n\nlocal events = CreateFrame(\"Frame\", \"CookHealthBarEvents\")\nevents:RegisterEvent(\"PLAYER_LOGIN\")\nevents:RegisterEvent(\"UNIT_HEALTH\")\nevents:SetScript(\"OnEvent\", function(self, event, unit)\n  if event == \"UNIT_HEALTH\" and unit ~= \"player\" then return end\n  refresh()\nend)\n\nrefresh()\n"
+},
+"goal":"A compact health bar for the player that shows name, level and health and changes colour as health drops.",
+"id":"CookHealthBar",
+"notes":[
+"Uses a StatusBar with SetMinMaxValues, SetValue and SetStatusBarColor, plus UnitName, UnitLevel, UnitHealth and UnitHealthMax.",
+"UNIT_HEALTH is also sent for the target and party members, so the handler ignores every unit except player.",
+"The bar range is set from UnitHealthMax on every refresh because the maximum can change; UnitHealthMax is 0 for an unknown unit, so the fraction is guarded.",
+"The first refresh runs when the addon loads and again on PLAYER_LOGIN, because the character name may not be known at load time.",
+"Nothing is saved between sessions."
+]
+},
+{
+"files":{
+"CookInfoReadout.toc":"## Title: Cook Info Readout\n## Notes: A small movable readout with the current zone, sub-zone and server time.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\nmain.lua\n",
+"main.lua":"local panel = CreateFrame(\"Frame\", \"CookInfoReadout\", UIParent)\npanel:SetSize(200, 40)\npanel:SetPoint(\"TOPRIGHT\", UIParent, \"TOPRIGHT\", -20, -20)\npanel:SetBackgroundColor(0.05, 0.08, 0.12, 0.7)\npanel:SetMovable(true)\npanel:EnableMouse(true)\npanel:RegisterForDrag(\"LeftButton\")\npanel:SetClampedToScreen(true)\npanel:SetScript(\"OnDragStart\", function(self) self:StartMoving() end)\npanel:SetScript(\"OnDragStop\", function(self) self:StopMovingOrSizing() end)\n\nlocal place = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\nplace:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 6, -5)\n\nlocal clock = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontNormalSmall\")\nclock:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 6, -22)\n\nlocal function refreshPlace()\n  local zone, subZone = GetZoneText(), GetSubZoneText()\n  if zone == \"\" then zone = \"Unknown\" end\n  place:SetText(subZone ~= \"\" and (zone .. \" - \" .. subZone) or zone)\nend\n\n-- GetServerTime is wall-clock seconds; this shows the time of day of that clock.\nlocal function refreshClock()\n  local seconds = GetServerTime() % 86400\n  clock:SetText(string.format(\"%02d:%02d:%02d\", math.floor(seconds / 3600), math.floor(seconds / 60) % 60, seconds % 60))\nend\n\nlocal events = CreateFrame(\"Frame\", \"CookInfoReadoutEvents\")\nevents:RegisterEvent(\"ZONE_CHANGED\")\nevents:SetScript(\"OnEvent\", refreshPlace)\n\nC_Timer.NewTicker(1, function()\n  refreshClock()\n  refreshPlace()\nend)\n\nrefreshPlace()\nrefreshClock()\n"
+},
+"goal":"A small movable readout of the current zone and sub-zone with a clock taken from the server time.",
+"id":"CookInfoReadout",
+"notes":[
+"Uses GetZoneText, GetSubZoneText, GetServerTime, the ZONE_CHANGED event and a C_Timer ticker that runs once a second.",
+"There is only one zone event and no sub-zone event, so the ticker also re-reads GetSubZoneText to catch sub-zone changes.",
+"GetServerTime returns whole seconds of wall-clock time; the time of day is its remainder modulo 86400. There is no date or timezone function in the sandbox.",
+"GetZoneText and GetSubZoneText return an empty string when unknown.",
+"The frame can be dragged with StartMoving; its position is not saved (see the CookMovableFrame recipe for saving it).",
+"The ZONE_CHANGED handler is the refresh function itself; it ignores the zone argument and reads the current state."
+]
+},
+{
+"files":{
+"CookMovableFrame.toc":"## Title: Cook Movable Frame\n## Notes: A draggable frame whose position is saved and restored. /cookmove reset puts it back in the centre.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\n## SavedVariables: CookMovableFrameDB\nmain.lua\n",
+"main.lua":"-- The position is stored as the bottom left corner of the frame in UIParent units.\nCookMovableFrameDB = CookMovableFrameDB or {}\nlocal db = CookMovableFrameDB\n\nlocal frame = CreateFrame(\"Frame\", \"CookMovableFrame\", UIParent)\nframe:SetSize(180, 50)\nframe:SetBackgroundColor(0.05, 0.08, 0.12, 0.8)\nframe:SetMovable(true)\nframe:EnableMouse(true)\nframe:RegisterForDrag(\"LeftButton\")\nframe:SetClampedToScreen(true)\n\nlocal title = frame:CreateFontString(nil, \"OVERLAY\", \"GameFontNormal\")\ntitle:SetPoint(\"TOPLEFT\", frame, \"TOPLEFT\", 8, -6)\ntitle:SetText(\"Cook Movable Frame\")\n\nlocal hint = frame:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\nhint:SetPoint(\"TOPLEFT\", frame, \"TOPLEFT\", 8, -26)\nhint:SetText(\"Drag me\")\n\nlocal function place()\n  frame:ClearAllPoints()\n  if db.x and db.y then\n    frame:SetPoint(\"BOTTOMLEFT\", UIParent, \"BOTTOMLEFT\", db.x, db.y)\n  else\n    frame:SetPoint(\"CENTER\", UIParent, \"CENTER\", 0, 0)\n  end\nend\n\nframe:SetScript(\"OnDragStart\", function(self) self:StartMoving() end)\nframe:SetScript(\"OnDragStop\", function(self)\n  self:StopMovingOrSizing()\n  db.x, db.y = self:GetLeft(), self:GetBottom()\nend)\n\nSLASH_COOKMOVE1 = \"/cookmove\"\nSlashCmdList[\"COOKMOVE\"] = function(msg)\n  if msg == \"reset\" then\n    db.x, db.y = nil, nil\n    place()\n    print(\"CookMovableFrame: reset to the centre\")\n  elseif msg == \"pos\" then\n    print(string.format(\"CookMovableFrame: now at %.0f, %.0f\", frame:GetLeft(), frame:GetBottom()))\n  else\n    local x, y = msg:match(\"^(-?%d+)%s+(-?%d+)$\")\n    if x then\n      db.x, db.y = tonumber(x), tonumber(y)\n      place()\n      print(\"CookMovableFrame: moved to \" .. x .. \", \" .. y)\n    else\n      print(\"CookMovableFrame: /cookmove reset | pos | <x> <y>\")\n    end\n  end\nend\n\nplace()\n"
+},
+"goal":"A draggable titled frame that remembers where the player put it and has a slash command to reset it.",
+"id":"CookMovableFrame",
+"notes":[
+"Uses CreateFrame, SetMovable, EnableMouse, RegisterForDrag, StartMoving, StopMovingOrSizing, GetLeft, GetBottom and SlashCmdList.",
+"The position is saved by the addon in its SavedVariables table as the bottom left corner in UIParent units and restored with SetPoint when the addon loads.",
+"StartMoving replaces all anchors with one bottom left anchor on UIParent, so GetLeft and GetBottom after StopMovingOrSizing give the values to store.",
+"SetUserPlaced is an alternative that saves the position for named frames without any saved variable; this recipe keeps the position itself so it can offer an exact /cookmove x y and a reset.",
+"SetClampedToScreen(true) keeps the whole frame on screen while dragging."
+]
+},
+{
+"files":{
+"CookPartyFrames.toc":"## Title: Cook Party Frames\n## Notes: A compact party list with a name and health bar per member and a tooltip with details.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\nmain.lua\n",
+"main.lua":"local MAX_MEMBERS = 4\nlocal ROW_HEIGHT = 22\n\nlocal panel = CreateFrame(\"Frame\", \"CookPartyPanel\", UIParent)\npanel:SetSize(160, MAX_MEMBERS * ROW_HEIGHT)\npanel:SetPoint(\"LEFT\", UIParent, \"LEFT\", 20, 0)\n\nlocal info = {}\n\nlocal function showTooltip(row)\n  local member = C_Party.GetMemberInfo(row.index, info)\n  if not member then return end\n  GameTooltip:SetOwner(row, \"ANCHOR_RIGHT\")\n  GameTooltip:AddLine(member.name)\n  GameTooltip:AddDoubleLine(\"Level \" .. member.level, member.class)\n  GameTooltip:AddLine(string.format(\"Health %.0f / %.0f\", member.health, member.healthMax))\n  if not member.isOnline then GameTooltip:AddLine(\"Offline\", 0.6, 0.6, 0.6) end\n  GameTooltip:Show()\nend\n\nlocal rows = {}\nfor i = 1, MAX_MEMBERS do\n  local row = CreateFrame(\"Frame\", \"CookPartyRow\" .. i, panel)\n  row.index = i\n  row:SetSize(160, ROW_HEIGHT - 2)\n  row:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 0, -(i - 1) * ROW_HEIGHT)\n  row:SetBackgroundColor(0.05, 0.08, 0.12, 0.7)\n  row:EnableMouse(true)\n\n  row.bar = CreateFrame(\"StatusBar\", \"CookPartyBar\" .. i, row)\n  row.bar:SetSize(152, 6)\n  row.bar:SetPoint(\"BOTTOMLEFT\", row, \"BOTTOMLEFT\", 4, 3)\n\n  row.name = row:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\n  row.name:SetPoint(\"TOPLEFT\", row, \"TOPLEFT\", 4, -2)\n\n  row:SetScript(\"OnEnter\", showTooltip)\n  row:SetScript(\"OnLeave\", function() GameTooltip:Hide() end)\n  rows[i] = row\nend\n\nlocal function refresh()\n  local count = C_Party.GetNumMembers() or 0\n  for i, row in ipairs(rows) do\n    local member = i <= count and C_Party.GetMemberInfo(i, info) or nil\n    if member then\n      row.name:SetText(member.isDead and (member.name .. \" (dead)\") or member.name)\n      row.bar:SetMinMaxValues(0, math.max(member.healthMax, 1))\n      row.bar:SetValue(member.health)\n      row:Show()\n    else\n      row:Hide()\n    end\n  end\nend\n\nlocal events = CreateFrame(\"Frame\", \"CookPartyEvents\")\nevents:RegisterEvent(\"GROUP_ROSTER_UPDATE\")\nevents:RegisterEvent(\"UNIT_HEALTH\")\nevents:SetScript(\"OnEvent\", function(self, event, unit)\n  if event == \"UNIT_HEALTH\" and not (unit and unit:find(\"^party\")) then return end\n  refresh()\nend)\n\nrefresh()\n"
+},
+"goal":"A compact party list with one row per other party member showing name and health bar, with a tooltip on hover.",
+"id":"CookPartyFrames",
+"notes":[
+"Uses C_Party.GetNumMembers and C_Party.GetMemberInfo, StatusBar rows, the GROUP_ROSTER_UPDATE and UNIT_HEALTH events and the shared GameTooltip frame.",
+"C_Party counts only the other members (you are not in the list) and returns at most four; the rows are created once and hidden when there is no member for them.",
+"GetMemberInfo fills a table you pass in, so one table is reused for every call instead of creating garbage.",
+"UNIT_HEALTH is also sent for the player and target; the handler refreshes only for party1 to party4 tokens.",
+"GROUP_ROSTER_UPDATE can arrive when nothing visible changed, so the refresh simply redraws everything.",
+"The tooltip calls SetOwner (which clears the lines), adds lines and then Show; rows need EnableMouse(true) to receive OnEnter and OnLeave.",
+"C_Party needs the party.read capability, which every running addon has; the count is guarded with 'or 0' in case it is missing."
+]
+},
+{
+"files":{
+"CookSettings.toc":"## Title: Cook Settings\n## Notes: A preview text with a settings panel (checkbox, slider and text box) that is saved and applied live. Open it with /cooksettings.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\n## SavedVariables: CookSettingsDB\nmain.lua\n",
+"main.lua":"local defaults = { show = true, alpha = 1, text = \"Hello from Cook Settings\" }\n\nCookSettingsDB = CookSettingsDB or {}\nlocal db = CookSettingsDB\nfor key, value in pairs(defaults) do\n  if db[key] == nil then db[key] = value end\nend\n\nlocal preview = CreateFrame(\"Frame\", \"CookSettingsPreview\", UIParent)\npreview:SetSize(220, 28)\npreview:SetPoint(\"TOP\", UIParent, \"TOP\", 0, -40)\npreview:SetBackgroundColor(0.05, 0.08, 0.12, 0.8)\nlocal previewText = preview:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlight\")\npreviewText:SetPoint(\"LEFT\", preview, \"LEFT\", 8, 0)\n\nlocal function apply()\n  previewText:SetText(db.text)\n  preview:SetAlpha(db.alpha)\n  if db.show then preview:Show() else preview:Hide() end\nend\n\nlocal panel = CreateFrame(\"Frame\", \"CookSettingsPanel\", UIParent)\npanel:SetSize(260, 150)\npanel:SetPoint(\"CENTER\", UIParent, \"CENTER\", 0, 0)\npanel:SetBackgroundColor(0.08, 0.1, 0.16, 0.95)\npanel:EnableMouse(true)\npanel:Hide()\n\nlocal title = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontNormal\")\ntitle:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 10, -8)\ntitle:SetText(\"Cook Settings\")\n\nlocal showBox = CreateFrame(\"CheckButton\", \"CookSettingsShow\", panel)\nshowBox:SetSize(200, 22)\nshowBox:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 10, -32)\nshowBox:SetControlStyle(\"button\")\n\nlocal function labelShow()\n  showBox:SetText((showBox:GetChecked() and \"[x]\" or \"[ ]\") .. \" Show the preview\")\nend\nshowBox:SetChecked(db.show)\nlabelShow()\nshowBox:SetScript(\"OnClick\", function(self)\n  db.show = self:GetChecked()\n  labelShow()\n  apply()\nend)\n\nlocal alphaLabel = panel:CreateFontString(nil, \"OVERLAY\", \"GameFontHighlightSmall\")\nalphaLabel:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 10, -64)\n\nlocal alphaSlider = CreateFrame(\"Slider\", \"CookSettingsAlpha\", panel)\nalphaSlider:SetSize(240, 14)\nalphaSlider:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 10, -82)\nalphaSlider:SetBackgroundColor(0.2, 0.25, 0.35, 1)\nalphaSlider:SetMinMaxValues(0.2, 1)\nalphaSlider:SetValueStep(0.1)\nalphaSlider:SetValue(db.alpha)\nalphaSlider:SetScript(\"OnValueChanged\", function(self, value)\n  db.alpha = value\n  alphaLabel:SetText(string.format(\"Opacity %d%%\", math.floor(value * 100 + 0.5)))\n  apply()\nend)\nalphaLabel:SetText(string.format(\"Opacity %d%%\", math.floor(db.alpha * 100 + 0.5)))\n\nlocal textBox = CreateFrame(\"EditBox\", \"CookSettingsText\", panel)\ntextBox:SetSize(240, 22)\ntextBox:SetPoint(\"TOPLEFT\", panel, \"TOPLEFT\", 10, -108)\ntextBox:SetControlStyle(\"input\")\ntextBox:SetMaxLetters(40)\ntextBox:SetText(db.text)\ntextBox:SetScript(\"OnTextChanged\", function(self, userInput)\n  if not userInput then return end\n  db.text = self:GetText()\n  apply()\nend)\ntextBox:SetScript(\"OnEnterPressed\", function(self) self:ClearFocus() end)\ntextBox:SetScript(\"OnEscapePressed\", function(self) self:ClearFocus() end)\n\nSLASH_COOKSETTINGS1 = \"/cooksettings\"\nSlashCmdList[\"COOKSETTINGS\"] = function()\n  if panel:IsShown() then panel:Hide() else panel:Show() end\nend\n\napply()\n"
+},
+"goal":"A settings panel with a checkbox, a slider and a text box that change a preview text live and are saved between sessions.",
+"id":"CookSettings",
+"notes":[
+"Uses CheckButton (SetChecked, GetChecked, OnClick), Slider (SetMinMaxValues, SetValueStep, SetValue, OnValueChanged) and EditBox (SetText, GetText, SetMaxLetters, OnTextChanged, OnEnterPressed), with SetControlStyle for the game's control look.",
+"Defaults are merged into the SavedVariables table key by key, so a setting added in a later version still gets its default.",
+"A CheckButton has already toggled its checked state when OnClick runs, so the handler only reads GetChecked.",
+"OnValueChanged is not sent when the value does not change, and EditBox:SetText also fires OnTextChanged with userInput false, so the text box saves only for typing by the player.",
+"A CheckButton draws no check mark of its own in this recipe; the label shows [x] or [ ] instead.",
+"EditBox:SetFocus works only inside a player-caused script and is not used here; the player clicks the box to type.",
+"/cooksettings shows the panel when it is hidden and hides it when it is shown."
+]
+},
+{
+"files":{
+"CookSlashCommand.toc":"## Title: Cook Slash Command\n## Notes: A /cooknote command with subcommands to keep short notes that are saved between sessions.\n## Author: Charter community\n## Version: 1.0.0\n## Interface: 1\n## SavedVariables: CookSlashCommandDB\nmain.lua\n",
+"main.lua":"CookSlashCommandDB = CookSlashCommandDB or { notes = {} }\nlocal notes = CookSlashCommandDB.notes\n\nlocal commands = {}\n\nfunction commands.add(text)\n  if text == \"\" then return print(\"Usage: /cooknote add <text>\") end\n  notes[#notes + 1] = text\n  print(\"Added note \" .. #notes)\nend\n\nfunction commands.list()\n  if #notes == 0 then return print(\"No notes\") end\n  for i, text in ipairs(notes) do\n    print(i .. \". \" .. text)\n  end\nend\n\nfunction commands.remove(arg)\n  local index = tonumber(arg)\n  if not index or not notes[index] then return print(\"Usage: /cooknote remove <number>\") end\n  table.remove(notes, index)\n  print(\"Removed note \" .. index)\nend\n\n-- ReportToChatBox only fills the chat input box, and only while a slash command or click runs.\nfunction commands.say(arg)\n  local text = notes[tonumber(arg) or 0]\n  if not text then return print(\"Usage: /cooknote say <number>\") end\n  if not ReportToChatBox(text) then print(\"The chat box did not take the text\") end\nend\n\nfunction commands.clear()\n  for i = #notes, 1, -1 do notes[i] = nil end\n  print(\"Cleared all notes\")\nend\n\nSLASH_COOKNOTE1 = \"/cooknote\"\nSlashCmdList[\"COOKNOTE\"] = function(msg)\n  local name, rest = msg:match(\"^(%S*)%s*(.-)$\")\n  local run = commands[name:lower()]\n  if run then\n    run(rest)\n  else\n    print(\"Usage: /cooknote add <text> | list | remove <number> | say <number> | clear\")\n  end\nend\n"
+},
+"goal":"A /cooknote slash command with add, list, remove, say and clear subcommands that keeps notes between sessions.",
+"id":"CookSlashCommand",
+"notes":[
+"Uses SlashCmdList with SLASH_COOKNOTE1, string.match to split the subcommand from its argument, and a table of handler functions.",
+"The handler receives the text after the command word, or an empty string, and runs a moment later on the game tick.",
+"The notes live in a SavedVariables table; the list is edited in place so the local reference stays the saved table.",
+"ReportToChatBox only places text in the chat input box (the player still presses Enter), works only while a slash command or click handler runs, and is limited to one accepted call per second. It returns false otherwise, which the say subcommand reports.",
+"A command word may only contain letters and digits."
+]
+}
+],
+"group":"cookbook",
+"purpose":"Complete working addons for common tasks (movable frame, health bar, cooldown button, damage meter, slash command, settings panel).",
+"readWith":[
+"overview"
+]
+}

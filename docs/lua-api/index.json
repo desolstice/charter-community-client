@@ -1,0 +1,344 @@
+{
+"files":{
+"charter-lua-api.d.lua":{
+"bytes":305961,
+"purpose":"All library/*.lua files in one: LuaLS annotations for editors and prompts."
+},
+"charter-lua-api.json":{
+"bytes":413686,
+"purpose":"The complete spec in one file: everything below, merged. Paste this one into an LLM prompt."
+},
+"events.json":{
+"bytes":31270,
+"purpose":"Every event: when it fires, its payload, throttling, order, plus the load sequence and events that do not exist.",
+"readWith":[
+"frames-input",
+"units"
+]
+},
+"groups/c-abilities.json":{
+"bytes":10326,
+"purpose":"C_Ability, C_ActionBar, C_Aura and C_Cast: cooldowns, action bars, auras and casts.",
+"readWith":[
+"units",
+"events"
+]
+},
+"groups/c-content.json":{
+"bytes":20906,
+"purpose":"C_Content, C_Locale and the item, ability and class info functions: game definitions, strings and fonts.",
+"readWith":[
+"constants"
+]
+},
+"groups/c-inventory.json":{
+"bytes":8186,
+"purpose":"C_Container: bags, equipment, tools and open containers.",
+"readWith":[
+"events",
+"shared-types"
+]
+},
+"groups/c-player.json":{
+"bytes":12327,
+"purpose":"C_Player, C_Party and C_Input: own character, party roster and modifier keys.",
+"readWith":[
+"units",
+"events"
+]
+},
+"groups/c-world.json":{
+"bytes":13467,
+"purpose":"C_Map, C_Quest, C_TownQuest, C_Housing and C_Build: map, quests, housing and build mode.",
+"readWith":[
+"events"
+]
+},
+"groups/capabilities-and-actions.json":{
+"bytes":26977,
+"purpose":"Capabilities an addon can request and the protected actions with their tiers.",
+"readWith":[
+"saved-variables-and-toc",
+"ui-replacement"
+]
+},
+"groups/combat.json":{
+"bytes":4266,
+"purpose":"Combat events and the Combat* functions for damage meters and fight tracking.",
+"readWith":[
+"events",
+"units"
+]
+},
+"groups/constants.json":{
+"bytes":13074,
+"purpose":"Valid values: anchor points, strata, layers, fonts, class colours and other fixed lists.",
+"readWith":[
+"frames-core",
+"frames-drawing"
+]
+},
+"groups/cookbook.json":{
+"bytes":25496,
+"purpose":"Complete working addons for common tasks (movable frame, health bar, cooldown button, damage meter, slash command, settings panel).",
+"readWith":[
+"overview"
+]
+},
+"groups/frames-core.json":{
+"bytes":27650,
+"purpose":"Frame creation, parenting, show and hide, size, alpha, strata, scale, anchoring (SetPoint) and layout.",
+"readWith":[
+"frames-input",
+"frames-drawing"
+]
+},
+"groups/frames-drawing.json":{
+"bytes":37727,
+"purpose":"Textures, font strings, colours, gradients, skins, backdrops, blend modes, shadows, outlines, pie charts and bar trails.",
+"readWith":[
+"frames-core",
+"constants"
+]
+},
+"groups/frames-input.json":{
+"bytes":25125,
+"purpose":"Scripts and handlers, mouse and drag, buttons, check buttons, edit boxes and sliders.",
+"readWith":[
+"frames-core",
+"events"
+]
+},
+"groups/frames-widgets.json":{
+"bytes":27715,
+"purpose":"Status bars, scroll frames, item slots, virtual lists, unit frames and world labels.",
+"readWith":[
+"frames-core",
+"frames-drawing"
+]
+},
+"groups/limits-and-sandbox.json":{
+"bytes":36475,
+"purpose":"Every numeric limit, the sandbox rules, available Lua libraries and error behaviour.",
+"readWith":[
+"overview"
+]
+},
+"groups/messaging.json":{
+"bytes":6424,
+"purpose":"Slash commands, the addon message bus, ExportAPI and ImportAPI, chat output.",
+"readWith":[
+"limits-and-sandbox"
+]
+},
+"groups/overview.json":{
+"bytes":21678,
+"purpose":"What the addon system is, how addons load, what is and is not available. Start here.",
+"readWith":[]
+},
+"groups/saved-variables-and-toc.json":{
+"bytes":15778,
+"purpose":"The .toc manifest format, file layout, load order and saved variables.",
+"readWith":[
+"overview",
+"limits-and-sandbox"
+]
+},
+"groups/shared-types.json":{
+"bytes":928,
+"purpose":"Type names used by the other files (unit tokens, info tables).",
+"readWith":[]
+},
+"groups/timers.json":{
+"bytes":4615,
+"purpose":"C_Timer.After, C_Timer.NewTicker and the ticker handle, plus GetTime and OnUpdate rate.",
+"readWith":[
+"limits-and-sandbox"
+]
+},
+"groups/tooltips.json":{
+"bytes":5194,
+"purpose":"The GameTooltip frame: owner, lines and anchoring.",
+"readWith":[
+"frames-core"
+]
+},
+"groups/ui-replacement.json":{
+"bytes":32350,
+"purpose":"Charter.UI: replacing parts of the game interface (addons with ## Replaces only).",
+"readWith":[
+"capabilities-and-actions",
+"frames-core"
+]
+},
+"groups/units.json":{
+"bytes":5809,
+"purpose":"Unit* functions, group queries and unit tokens.",
+"readWith":[
+"events",
+"shared-types"
+]
+},
+"library/c-abilities.lua":{
+"bytes":8826,
+"purpose":"C_Ability, C_ActionBar, C_Aura and C_Cast: cooldowns, action bars, auras and casts.",
+"readWith":[
+"units",
+"events"
+]
+},
+"library/c-content.lua":{
+"bytes":16467,
+"purpose":"C_Content, C_Locale and the item, ability and class info functions: game definitions, strings and fonts.",
+"readWith":[
+"constants"
+]
+},
+"library/c-inventory.lua":{
+"bytes":7101,
+"purpose":"C_Container: bags, equipment, tools and open containers.",
+"readWith":[
+"events",
+"shared-types"
+]
+},
+"library/c-player.lua":{
+"bytes":10827,
+"purpose":"C_Player, C_Party and C_Input: own character, party roster and modifier keys.",
+"readWith":[
+"units",
+"events"
+]
+},
+"library/c-world.lua":{
+"bytes":11664,
+"purpose":"C_Map, C_Quest, C_TownQuest, C_Housing and C_Build: map, quests, housing and build mode.",
+"readWith":[
+"events"
+]
+},
+"library/capabilities-and-actions.lua":{
+"bytes":7300,
+"purpose":"Capabilities an addon can request and the protected actions with their tiers.",
+"readWith":[
+"saved-variables-and-toc",
+"ui-replacement"
+]
+},
+"library/combat.lua":{
+"bytes":3846,
+"purpose":"Combat events and the Combat* functions for damage meters and fight tracking.",
+"readWith":[
+"events",
+"units"
+]
+},
+"library/constants.lua":{
+"bytes":11256,
+"purpose":"Valid values: anchor points, strata, layers, fonts, class colours and other fixed lists.",
+"readWith":[
+"frames-core",
+"frames-drawing"
+]
+},
+"library/events.lua":{
+"bytes":37023,
+"purpose":"Every event: when it fires, its payload, throttling, order, plus the load sequence and events that do not exist.",
+"readWith":[
+"frames-input",
+"units"
+]
+},
+"library/frames-core.lua":{
+"bytes":24170,
+"purpose":"Frame creation, parenting, show and hide, size, alpha, strata, scale, anchoring (SetPoint) and layout.",
+"readWith":[
+"frames-input",
+"frames-drawing"
+]
+},
+"library/frames-drawing.lua":{
+"bytes":29408,
+"purpose":"Textures, font strings, colours, gradients, skins, backdrops, blend modes, shadows, outlines, pie charts and bar trails.",
+"readWith":[
+"frames-core",
+"constants"
+]
+},
+"library/frames-input.lua":{
+"bytes":24499,
+"purpose":"Scripts and handlers, mouse and drag, buttons, check buttons, edit boxes and sliders.",
+"readWith":[
+"frames-core",
+"events"
+]
+},
+"library/frames-widgets.lua":{
+"bytes":24115,
+"purpose":"Status bars, scroll frames, item slots, virtual lists, unit frames and world labels.",
+"readWith":[
+"frames-core",
+"frames-drawing"
+]
+},
+"library/limits-and-sandbox.lua":{
+"bytes":31744,
+"purpose":"Every numeric limit, the sandbox rules, available Lua libraries and error behaviour.",
+"readWith":[
+"overview"
+]
+},
+"library/messaging.lua":{
+"bytes":5408,
+"purpose":"Slash commands, the addon message bus, ExportAPI and ImportAPI, chat output.",
+"readWith":[
+"limits-and-sandbox"
+]
+},
+"library/saved-variables-and-toc.lua":{
+"bytes":12851,
+"purpose":"The .toc manifest format, file layout, load order and saved variables.",
+"readWith":[
+"overview",
+"limits-and-sandbox"
+]
+},
+"library/shared-types.lua":{
+"bytes":1190,
+"purpose":"Type names used by the other files (unit tokens, info tables).",
+"readWith":[]
+},
+"library/timers.lua":{
+"bytes":3837,
+"purpose":"C_Timer.After, C_Timer.NewTicker and the ticker handle, plus GetTime and OnUpdate rate.",
+"readWith":[
+"limits-and-sandbox"
+]
+},
+"library/tooltips.lua":{
+"bytes":4265,
+"purpose":"The GameTooltip frame: owner, lines and anchoring.",
+"readWith":[
+"frames-core"
+]
+},
+"library/ui-replacement.lua":{
+"bytes":25767,
+"purpose":"Charter.UI: replacing parts of the game interface (addons with ## Replaces only).",
+"readWith":[
+"capabilities-and-actions",
+"frames-core"
+]
+},
+"library/units.lua":{
+"bytes":4445,
+"purpose":"Unit* functions, group queries and unit tokens.",
+"readWith":[
+"events",
+"shared-types"
+]
+}
+},
+"generatedFor":"0.1.12-alpha",
+"notice":"Unofficial community-made client, not affiliated with the game's developers."
+}

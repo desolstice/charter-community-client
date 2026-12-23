@@ -1,0 +1,509 @@
+{
+"actions":{
+"bar.use":{
+"args":[
+{
+"max":3,
+"min":1,
+"name":"bar",
+"type":"integer"
+},
+{
+"max":12,
+"min":1,
+"name":"slot",
+"type":"integer"
+}
+],
+"components":[
+"HudBar"
+],
+"desc":"Presses a slot of the action bar as if the player clicked it: casts the ability, uses the tool or consumes the item in that slot. Arguments: bar (1 main bar, 2 second bar, 3 consumables bar) and slot (1-based slot number on that bar).",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of an active replacement component of class action bar.",
+"Returns false with FAILED when the slot is empty, the second bar is not shown, you are dead or you are not in the world."
+],
+"perSecond":6,
+"tier":"T2"
+},
+"companions.dismiss":{
+"components":[
+"UnitFrame"
+],
+"desc":"Dismisses your companions, the same as the dismiss button of the default player frame. Takes no arguments.",
+"minSpacing":0.3,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame component.",
+"Returns false with FAILED when you have no companions."
+],
+"perSecond":2,
+"tier":"T2"
+},
+"companions.heel":{
+"components":[
+"UnitFrame"
+],
+"desc":"Calls your companions to heel, the same as the heel button of the default player frame. Takes no arguments.",
+"minSpacing":0.3,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame component.",
+"Returns false with FAILED when you have no companions."
+],
+"perSecond":2,
+"tier":"T2"
+},
+"equip.set":{
+"args":[
+{
+"max":399,
+"min":0,
+"name":"slot",
+"type":"integer"
+},
+{
+"name":"to",
+"type":"string",
+"values":[
+"weapon",
+"offhand",
+"head",
+"chest",
+"hands",
+"legs",
+"feet",
+"neck",
+"back",
+"ring1",
+"ring2"
+]
+}
+],
+"components":[
+"Inventory"
+],
+"desc":"Wears the item in a bag slot in the named equipment slot. Arguments: slot (0-based bag slot index of the item) and to (equipment slot name, see the actionEquipTargets constant).",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of an active bag window component.",
+"Returns false with FAILED when the bag slot is empty or the item does not fit the slot."
+],
+"perSecond":5,
+"tier":"T2"
+},
+"equip.unequip":{
+"args":[
+{
+"name":"slot",
+"type":"string",
+"values":[
+"weapon",
+"offhand",
+"head",
+"chest",
+"hands",
+"legs",
+"feet",
+"neck",
+"back",
+"ring1",
+"ring2",
+"tool"
+]
+}
+],
+"components":[
+"Inventory"
+],
+"desc":"Takes off the item worn in an equipment slot (or puts away the held tool). Argument: slot (equipment slot name, see the actionUnequipSlots constant).",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of an active bag window component.",
+"Returns false with FAILED when nothing is worn in that slot."
+],
+"perSecond":5,
+"tier":"T2"
+},
+"item.drop":{
+"args":[
+{
+"max":399,
+"min":0,
+"name":"slot",
+"type":"integer"
+}
+],
+"components":[
+"Inventory"
+],
+"desc":"Drops (or destroys, for unique items) the stack in a bag slot. Argument: slot (0-based bag slot index). The call does not drop anything itself: it makes the game open its own confirmation dialog describing the stack, and the item is dropped only if the player accepts that dialog.",
+"minSpacing":0.5,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Returns false, \"NEEDS_CONFIRM\" when the confirmation dialog was opened. This is the normal outcome, not an error. The addon cannot answer the dialog.",
+"Only one confirmation can be open; another call meanwhile returns BUSY. An unanswered dialog expires after 30 seconds.",
+"If the stack changes before the player accepts, nothing is dropped.",
+"Needs a real player click or key press on a frame of an active bag window component.",
+"Returns false with FAILED when the slot is empty."
+],
+"perSecond":2,
+"tier":"T3"
+},
+"item.move":{
+"args":[
+{
+"max":399,
+"min":0,
+"name":"from",
+"type":"integer"
+},
+{
+"max":399,
+"min":0,
+"name":"to",
+"type":"integer"
+},
+{
+"max":9999,
+"min":1,
+"name":"count",
+"optional":true,
+"type":"integer"
+}
+],
+"components":[
+"Inventory"
+],
+"desc":"Moves or splits a stack inside your bags, as a drag does. Arguments: from (0-based source slot), to (0-based destination slot) and optional count (how many to move; the whole stack when omitted).",
+"minSpacing":0.05,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of an active bag window component.",
+"Returns false with FAILED when the source slot is empty, the destination does not exist, both slots are the same or the count is larger than the stack."
+],
+"perSecond":10,
+"tier":"T2"
+},
+"item.use":{
+"args":[
+{
+"max":399,
+"min":0,
+"name":"slot",
+"type":"integer"
+}
+],
+"components":[
+"HudBar",
+"Inventory"
+],
+"desc":"Uses, equips, places or rides the stack in a bag slot, the same as clicking it in the default bag window. Argument: slot (0-based bag slot index).",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of an active bag window or action bar component.",
+"Returns false with FAILED when the slot is empty."
+],
+"perSecond":5,
+"tier":"T2"
+},
+"party.invite":{
+"components":[
+"UnitFrame"
+],
+"desc":"Invites your current target to your party, the same as the Invite button of the default target frame. Takes no arguments; the player to invite is whatever you currently target.",
+"minSpacing":0.5,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame component.",
+"Returns false with FAILED when you target no player, target yourself or that player cannot be invited right now."
+],
+"perSecond":2,
+"tier":"T2"
+},
+"target.clear":{
+"components":[
+"UnitFrame",
+"WorldLabel"
+],
+"desc":"Clears your current target. Takes no arguments. Succeeds even when nothing is targeted.",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame or world label component."
+],
+"perSecond":5,
+"tier":"T2"
+},
+"target.set":{
+"args":[
+{
+"name":"unit",
+"type":"string",
+"values":[
+"pet",
+"party1",
+"party2",
+"party3",
+"party4"
+]
+}
+],
+"components":[
+"UnitFrame",
+"WorldLabel"
+],
+"desc":"Targets your pet or a party member. Argument: unit (see the actionTargetUnits constant).",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame or world label component.",
+"Returns false with FAILED when that unit does not exist."
+],
+"perSecond":5,
+"tier":"T2"
+},
+"unit.menu":{
+"components":[
+"UnitFrame"
+],
+"desc":"Opens the context menu of your current target (trade, inspect, follow, party) at the pointer, as a right click on the default unit frame does. Takes no arguments.",
+"minSpacing":0.1,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click on a frame of an active unit frame component.",
+"Returns false with FAILED when you have no target."
+],
+"perSecond":4,
+"tier":"T0"
+},
+"window.toggle":{
+"args":[
+{
+"name":"id",
+"type":"string",
+"values":[
+"inventory",
+"character",
+"quests",
+"skills",
+"map",
+"crafting",
+"help"
+]
+}
+],
+"components":[
+"Chat",
+"HudBar",
+"Inventory",
+"Map",
+"Meter",
+"Tracker",
+"UnitFrame",
+"WindowAction",
+"WindowInfo"
+],
+"desc":"Opens or closes one of the game's own windows. Argument: id (window name, see the windowIds constant).",
+"minSpacing":0.05,
+"notes":[
+"Protected actions are called with Charter.UI.Do(actionId, args) and return true on success or false plus a reason string (see the doResults constant). Charter.UI.CanDo(actionId) tells whether the call would currently be allowed.",
+"Every action needs a fresh real input: the call must run inside a handler (OnClick, OnMouseDown, OnMouseUp, OnEnterPressed) triggered by the player clicking or pressing Enter on a visible, large enough control of one of your replacement components, and within 0.25 seconds of that input. One input buys exactly one action. Calls from timers, events, coroutines or OnUpdate return NO_GESTURE.",
+"The action must be listed in the toc line RequestedActions and the calling component must be of a class allowed for that action; otherwise the call returns NOT_PERMITTED. A second such violation within 10 seconds (or a third within 600 seconds) revokes the addon's right to replace windows for the session and returns all its components to the game's defaults.",
+"Needs a real player click or key press on a frame of any active replacement component of a window, bar, chat, map, tracker, meter or unit frame class."
+],
+"perSecond":4,
+"tier":"T0"
+}
+},
+"capabilities":{
+"abilities.read":{
+"default":true,
+"desc":"Grants read access to your own ability cooldowns, action bars and cast state (C_Ability, C_ActionBar, C_Cast). Never exposes other players' cooldowns or casts. Functions return nil while it is missing. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Ability.GetCooldown",
+"C_Ability.GetGlobalCooldown",
+"C_Ability.GetKnownAt",
+"C_Ability.GetKnownCount",
+"C_Ability.IsKnown",
+"C_Ability.IsUsable",
+"C_ActionBar.GetBar",
+"C_ActionBar.GetCurrentBar",
+"C_ActionBar.GetNumBars",
+"C_ActionBar.GetSlot",
+"C_ActionBar.GetSlotsPerBar",
+"C_Cast.GetInfo"
+]
+},
+"auras.read":{
+"default":true,
+"desc":"Grants read access to the buffs and debuffs on yourself, your target and your party members (C_Aura). Never exposes auras of anyone else. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Aura.Get",
+"C_Aura.GetCount",
+"C_Aura.GetInfo"
+]
+},
+"combat.thirdparty":{
+"default":false,
+"desc":"Grants delivery of COMBAT_EVENT entries where neither side is you, your pet or your group (strangers fighting nearby). Without it those events are silently dropped before they reach the addon; events involving you or your group are always delivered. Only meaningful for damage meters. Granted by the host: only to addons shipped with the client, not to addons the player installed. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"optIn":true
+},
+"content.read":{
+"default":true,
+"desc":"Grants read access to game definitions: items, abilities, effects (auras) and quests, and their tooltip lines (C_Content, GetItemInfo, GetAbilityInfo, GetClassInfo). Exposes static game data only, never account or other players' data. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Content.GetCount",
+"C_Content.GetIdAt",
+"C_Content.GetInfo",
+"C_Content.GetQualityColor",
+"C_Content.GetTooltipLines",
+"C_Content.GetVersion"
+]
+},
+"housing.read":{
+"default":true,
+"desc":"Grants read access to your own housing lot and build mode state (C_Housing, C_Build). Never exposes other players' lots. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Build.GetState",
+"C_Housing.GetOwnLot"
+]
+},
+"input.read":{
+"default":true,
+"desc":"Grants read access to modifier key state and whether the pointer is over the game interface (C_Input). Never exposes typed text or other key presses. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Input.IsAltKeyDown",
+"C_Input.IsControlKeyDown",
+"C_Input.IsMouseLocked",
+"C_Input.IsPhotoModeActive",
+"C_Input.IsPointerOverUI",
+"C_Input.IsShiftKeyDown",
+"C_Input.IsTypingText"
+]
+},
+"inventory.read":{
+"default":true,
+"desc":"Grants read access to your own bags, equipment, held tools and the container you currently have open (C_Container). Never exposes other players' inventories. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Container.GetDirtySlots",
+"C_Container.GetEquipment",
+"C_Container.GetEquippedItem",
+"C_Container.GetItemCount",
+"C_Container.GetNumFreeSlots",
+"C_Container.GetNumSlots",
+"C_Container.GetOpenContainer",
+"C_Container.GetOpenContainerSlot",
+"C_Container.GetSlotInfo",
+"C_Container.GetSlotItemID",
+"C_Container.GetTools"
+]
+},
+"locale.read":{
+"default":true,
+"desc":"Grants read access to the current locale, shared game strings, coin text and the font role list (C_Locale). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Locale.GetCoinText",
+"C_Locale.GetFontRoles",
+"C_Locale.GetLocale",
+"C_Locale.GetString",
+"GetLocale"
+]
+},
+"map.read":{
+"default":true,
+"desc":"Grants read access to your own position band, points of interest and map pins (C_Map). Never exposes the positions of other players. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Map.GetCorpse",
+"C_Map.GetMapInfo",
+"C_Map.GetNumPOIs",
+"C_Map.GetNumPins",
+"C_Map.GetPOI",
+"C_Map.GetPin",
+"C_Map.GetPlayerFacing",
+"C_Map.GetPlayerPosition"
+]
+},
+"party.read":{
+"default":true,
+"desc":"Grants read access to your party roster, leader and the unit data of party members (C_Party, party1 to party4 unit tokens). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Party.GetLeader",
+"C_Party.GetMemberInfo",
+"C_Party.GetNumMembers",
+"C_Party.IsLeader"
+]
+},
+"player.read":{
+"default":true,
+"desc":"Grants read access to your own experience, coin, stats, stamina, breath and power values (C_Player). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Player.GetBreath",
+"C_Player.GetFlags",
+"C_Player.GetGrace",
+"C_Player.GetLevel",
+"C_Player.GetMoney",
+"C_Player.GetPowerType",
+"C_Player.GetStamina",
+"C_Player.GetStat",
+"C_Player.GetStats",
+"C_Player.GetTitle",
+"C_Player.GetXP",
+"C_Player.IsDead"
+]
+},
+"quests.read":{
+"default":true,
+"desc":"Grants read access to your own quest log and the town quest state (C_Quest, C_TownQuest). Never exposes other players' quests. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.",
+"functions":[
+"C_Quest.GetCompletedCount",
+"C_Quest.GetEntryInfo",
+"C_Quest.GetNumLogEntries",
+"C_Quest.GetObjective",
+"C_Quest.IsCompleted",
+"C_TownQuest.GetNumQuests",
+"C_TownQuest.GetQuest",
+"C_TownQuest.GetState"
+]
+},
+"units.anchor":{
+"default":true,
+"desc":"Grants frames that follow the head of the player, target or a party member on screen (world labels and unit anchors). The addon never receives screen or world coordinates, only a frame that moves. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it."
+}
+},
+"group":"capabilities-and-actions",
+"purpose":"Capabilities an addon can request and the protected actions with their tiers.",
+"readWith":[
+"saved-variables-and-toc",
+"ui-replacement"
+]
+}

@@ -1,0 +1,307 @@
+---@meta
+-- Charter addon API: events. Every event: when it fires, its payload, throttling, order, plus the load sequence and events that do not exist.
+-- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
+-- Unofficial community-made client, not affiliated with the game's developers.
+-- Read with: frames-input, units
+
+---Every event name RegisterEvent accepts. See the per-event description for the payload.
+---@alias EventName
+---| "ACTIONBAR_UPDATE" # () When the game's action bar layout differs from the previous poll: a slot gained, lost or swapped its ability, or the current bar number changed. Not sent for the first state seen.
+---| "ADDON_LOADED" # (addonId: string) After every file in the addon's toc ran without a load error. It is sent only to frames that belong to the addon that just loaded, never to other addons.
+---| "BAG_UPDATE" # (dirtySlotCount: number) When the item, count, star, gift or crafted flag or progress of at least one bag slot differs from the previous poll, or the number of bag slots changed (a bag was equipped or removed). Not sent for the first state seen.
+---| "BUILD_MODE_CHANGED" # () When build mode switches between active and inactive. Changes of the selected piece, style or tool while build mode stays active do not send it. Not sent for the first state seen.
+---| "COMBAT_EVENT" # (sourceGuid: string?, targetGuid: string?, kind: "damage"|"heal"|"absorb"|"miss"|"death", amount: number, abilityId: string?, crit: boolean, flags: number, time: number) For each combat event the game reports where the source or the target is you or a member of your group (including pets). Events that involve only strangers are delivered only when the user turned on the nearby setting and the addon holds the combat.thirdparty capability.
+---| "COMBAT_FIGHT_END" # (fightId: number, duration: number) After no hostile event (damage or miss in your group scope) arrived for the fight gap of 5 seconds, or immediately when the zone changes while a fight is running.
+---| "COMBAT_FIGHT_START" # (fightId: number, startTime: number) On the first hostile event (damage or miss) in your group scope when no fight is running, or when the previous fight went quiet for the fight gap of 5 seconds before it.
+---| "CONTAINER_UPDATE" # () When a container window opens, closes, or the name, slot count or any slot of the open container differs from the previous poll. Not sent for the first state seen.
+---| "GROUP_ROSTER_UPDATE" # () When the game receives a party update from the server (members joined, left, or the roster was refreshed). Not tied to a comparison, so it can also arrive when nothing visible changed.
+---| "LOCALE_CHANGED" # () When the locale code reported by the game differs from the previous poll. Not sent for the first locale seen.
+---| "LOT_CHANGED" # () When the id, claimed state or width of your own lot differs from the previous poll, including gaining or losing a lot. Not sent for the first state seen.
+---| "MAP_UPDATE" # () When a map pin appeared, disappeared or moved by at least a tenth of a unit, a quest target pin changed, or your own corpse marker appeared, vanished or moved to another zone. Not sent for the first state seen.
+---| "MODIFIER_STATE_CHANGED" # (key: "SHIFT"|"ALT"|"CTRL", isDown: number) When the pressed state of Shift, Alt or Ctrl differs from the previous frame. One event per key that changed. The state at the first poll is only recorded, no event is sent for it.
+---| "PARTY_LEADER_CHANGED" # () When the leader of your group is someone else than at the previous poll, including you becoming or ceasing to be leader. Not sent for the first state seen.
+---| "PLAYER_ALIVE" # () When the dead flag of your character changes from dead to alive. Not sent for the first state seen.
+---| "PLAYER_DEAD" # () When the dead flag of your character changes from alive to dead. Not sent for the first state seen.
+---| "PLAYER_ENTERING_WORLD" # () On the first world snapshot after login, once all enabled addons finished loading, and again after each reload while the player is in the world. It is not sent on zone changes.
+---| "PLAYER_EQUIPMENT_CHANGED" # (slotName: string) When the item worn in an equipment slot differs from the previous poll, including equipping into an empty slot and removing an item. Not sent for the first state seen.
+---| "PLAYER_LEVEL_UP" # (newLevel: number) When the level of your character is higher than at the previous poll. Not sent for the first state seen, so logging in at a new level sends nothing.
+---| "PLAYER_LOGIN" # () Once the game reports that the player entered the world and all enabled addons have finished loading (events wait until the last addon is loaded). Sent again after each reload while the player is in the world.
+---| "PLAYER_MONEY" # () When the coin of your character differs from the previous poll. Not sent for the first state seen.
+---| "PLAYER_REGEN_DISABLED" # () When the game reports your character as in combat after it was not. The state is checked about 10 times per second.
+---| "PLAYER_REGEN_ENABLED" # () When the game reports your character as no longer in combat after it was. The state is checked about 10 times per second.
+---| "PLAYER_STATS_UPDATE" # () When strength, spirit, dexterity, armor, crit, crit multiplier, heal crit multiplier, haste, hit, dodge, parry, block, block value or maximum stamina differs from the previous poll. Not sent for the first state seen.
+---| "PLAYER_TARGET_CHANGED" # () When the id of your target differs from the last check, including losing the target. The first target state seen after login sends nothing.
+---| "PLAYER_XP_UPDATE" # () When experience, experience needed for the next level, rested experience or the level differs from the previous poll. Not sent for the first state seen.
+---| "QUEST_LOG_UPDATE" # () When the number of log entries changed, or an entry changed its quest, complete flag, tracked flag or objective progress since the previous poll. Not sent for the first state seen.
+---| "QUEST_PROGRESS" # (questId: string) When an existing log entry keeps its quest but its complete flag, tracked flag or objective progress changed. Accepting or abandoning a quest sends only QUEST_LOG_UPDATE. Not sent for the first state seen.
+---| "SPELLS_CHANGED" # () When the set or order of known abilities differs from the previous poll (an ability was learned or lost). Not sent for the first state seen.
+---| "SPELL_UPDATE_COOLDOWN" # () When the cooldown start or duration of any ability, or of the global cooldown, differs from the previous poll (started, finished early or changed length). Not sent for the first state seen.
+---| "TOWN_QUEST_UPDATE" # () When the town quest started or ended, or its points, completed count, your points or the done state or progress of any listed quest differs from the previous poll. Not sent for the first state seen.
+---| "UNIT_AURA" # (unit: UnitToken) When the list of auras on you, your target or a party member, or the stacks, expiry time or absorb value of one of them, differs from the previous poll. Not sent for the first state seen. Only these units are watched: player, target, party1 to party4.
+---| "UNIT_HEALTH" # (unit: UnitToken) When the health value of you, your target or a party member differs from the previous check. Right after the target changes, the first health value of the new target also sends it.
+---| "UNIT_POWER_UPDATE" # (unit: UnitToken) When the current power, maximum power or power type of you, or the current or maximum power of a party member, differs from the previous poll. Not sent for the first state seen. Not sent for the target.
+---| "UNIT_SPELLCAST_START" # (unit: UnitToken) When a cast begins on you, your target or a party member, or when a different cast replaces the previous one. Not sent for the first state seen. Only these units are watched: player, target, party1 to party4.
+---| "UNIT_SPELLCAST_STOP" # (unit: UnitToken) When the cast on you, your target or a party member ends for any reason (finished, interrupted or cancelled), or is replaced by another cast. The event does not tell which. Not sent for the first state seen.
+---| "ZONE_CHANGED" # (zone: string) When the game receives a zone change message from the server. The addons' saved variables are written at the same time (at most once every 30 seconds), and a running combat fight is ended right after.
+
+-- ACTIONBAR_UPDATE: When the game's action bar layout differs from the previous poll: a slot gained, lost or swapped its ability, or the current bar number changed. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After SPELL_UPDATE_COOLDOWN and before SPELLS_CHANGED when several change in the same poll.
+--   Read the new state with: C_ActionBar.GetNumBars, C_ActionBar.GetCurrentBar, C_ActionBar.GetBar, C_ActionBar.GetSlot
+-- ADDON_LOADED: After every file in the addon's toc ran without a load error. It is sent only to frames that belong to the addon that just loaded, never to other addons.
+--   Frequency: once per addon load (again after each reload)
+--   Availability: all addons
+--   Order: After the addon's saved variables are set as globals and all its files ran; before PLAYER_LOGIN. At most one addon is loaded per rendered frame, in dependency order.
+--   arg addonId: string Id (folder name) of the addon that finished loading; equal to the id of the receiving addon.
+--   Read the new state with: IsAddonLoaded
+-- BAG_UPDATE: When the item, count, star, gift or crafted flag or progress of at least one bag slot differs from the previous poll, or the number of bag slots changed (a bag was equipped or removed). Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second; at most one event per poll
+--   Availability: all addons
+--   Order: Before PLAYER_EQUIPMENT_CHANGED and CONTAINER_UPDATE when several change in the same poll.
+--   arg dirtySlotCount: number How many slots changed in that poll. When several BAG_UPDATE events wait in the queue next to each other they merge and the newest count is delivered.
+--   Read the new state with: C_Container.GetDirtySlots, C_Container.GetSlotInfo, C_Container.GetNumSlots
+-- BUILD_MODE_CHANGED: When build mode switches between active and inactive. Changes of the selected piece, style or tool while build mode stays active do not send it. Not sent for the first state seen.
+--   Frequency: on change; polled up to 4 times per second
+--   Availability: all addons
+--   Order: After MAP_UPDATE and before LOT_CHANGED when several change in the same poll.
+--   Read the new state with: C_Build.GetState
+-- COMBAT_EVENT: For each combat event the game reports where the source or the target is you or a member of your group (including pets). Events that involve only strangers are delivered only when the user turned on the nearby setting and the addon holds the combat.thirdparty capability.
+--   Frequency: per combat event; at most 256 deliveries per rendered frame, the rest are dropped and counted (see CombatDroppedCount)
+--   Availability: all addons
+--   Order: For the hit that starts a fight, COMBAT_FIGHT_START is queued before the COMBAT_EVENT of that hit. Events keep the order the game reported them in.
+--   Capability: combat.thirdparty
+--   arg sourceGuid: string? GUID of the unit that caused the event; nil when the game named nobody. Pass it to CombatGetUnitInfo for name and class.
+--   arg targetGuid: string? GUID of the unit that received the event; nil when the game named nobody.
+--   arg kind: "damage"|"heal"|"absorb"|"miss"|"death" What happened. Other kinds are not delivered. The game currently sends only damage, heal, absorb and miss; death is part of the contract but is not sent yet. A miss has amount 0 and the avoidance reason in flags.
+--   arg amount: number Points of damage, healing or absorb as sent by the game.
+--   arg abilityId: string? Game id of the ability (an id, not a display name), for example "fireball"; nil for a plain attack, environment damage or an id longer than 64 characters. Get the display name with GetAbilityInfo(abilityId); cache the result.
+--   arg crit: boolean True when the event was a critical hit or critical heal.
+--   arg flags: number Bit mask: 1 source is you, 2 source is in your group, 4 source is a pet, 8 target is you, 16 target is in your group, 32 target is a pet, 64 neither side is you or your pet, 128 neither side is in your group (nearby setting), 256 dodge, 512 parry, 1024 resist, 2048 other avoid, 4096 interrupted (a cast was interrupted). Bit 1 and bit 2 are exclusive (you set bit 1 only); bit 4 is set for your own pet and for pets of group members, so to count only your own pet read CombatGetUnitInfo(sourceGuid) and compare ownerGuid with UnitGUID("player"). Damage you dealt, pets included: kind == "damage" and flags has bit 1 or bit 4 (test with bit32.band). Damage you take has bit 8. An event whose source and target are both you (flags 1 and 8) is delivered like any other, so compare the two guids to leave self damage out. Environment damage has a nil sourceGuid.
+--   arg time: number Time of the event in seconds on the same clock as GetTime().
+--   Read the new state with: CombatGetUnitInfo, CombatGetState, CombatGetScope, CombatDroppedCount
+-- COMBAT_FIGHT_END: After no hostile event (damage or miss in your group scope) arrived for the fight gap of 5 seconds, or immediately when the zone changes while a fight is running.
+--   Frequency: once per fight
+--   Availability: all addons
+--   Order: Delivered in queue order with COMBAT_EVENT; the last COMBAT_EVENT of the fight is delivered before it.
+--   arg fightId: number Id of the fight that ended; ids count up from 1 for each fight in the session.
+--   arg duration: number Length of the fight in seconds, from its first hostile event to its last event of any kind (damage, miss, heal or absorb). The quiet gap of 5 seconds that ended the fight is not included, so damage divided by this duration is the fight's DPS. While a fight is still running, CombatGetState returns the elapsed time so far in its fourth value.
+--   Read the new state with: CombatGetState, CombatGetFightId
+-- COMBAT_FIGHT_START: On the first hostile event (damage or miss) in your group scope when no fight is running, or when the previous fight went quiet for the fight gap of 5 seconds before it.
+--   Frequency: once per fight
+--   Availability: all addons
+--   Order: Before the COMBAT_EVENT of the hit that started the fight.
+--   arg fightId: number Id of the new fight; ids count up from 1 for each fight in the session.
+--   arg startTime: number Start of the fight in seconds on the same clock as GetTime().
+--   Read the new state with: CombatGetState, CombatGetFightId
+-- CONTAINER_UPDATE: When a container window opens, closes, or the name, slot count or any slot of the open container differs from the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After BAG_UPDATE and PLAYER_EQUIPMENT_CHANGED when several change in the same poll.
+--   Read the new state with: C_Container.GetOpenContainer, C_Container.GetOpenContainerSlot
+-- GROUP_ROSTER_UPDATE: When the game receives a party update from the server (members joined, left, or the roster was refreshed). Not tied to a comparison, so it can also arrive when nothing visible changed.
+--   Frequency: per party update message; identical neighbouring events in the queue merge into one
+--   Availability: all addons
+--   Order: Independent of PARTY_LEADER_CHANGED, which is detected separately.
+--   Read the new state with: IsInGroup, GetNumGroupMembers, C_Party.GetNumMembers, C_Party.GetMemberInfo
+-- LOCALE_CHANGED: When the locale code reported by the game differs from the previous poll. Not sent for the first locale seen.
+--   Frequency: on change; polled up to 2 times per second
+--   Availability: all addons
+--   Order: No ordering with other events.
+--   Read the new state with: GetLocale, C_Locale.GetLocale, C_Locale.GetString
+-- LOT_CHANGED: When the id, claimed state or width of your own lot differs from the previous poll, including gaining or losing a lot. Not sent for the first state seen.
+--   Frequency: on change; polled up to 4 times per second
+--   Availability: all addons
+--   Order: After MAP_UPDATE and BUILD_MODE_CHANGED when several change in the same poll.
+--   Read the new state with: C_Housing.GetOwnLot
+-- MAP_UPDATE: When a map pin appeared, disappeared or moved by at least a tenth of a unit, a quest target pin changed, or your own corpse marker appeared, vanished or moved to another zone. Not sent for the first state seen.
+--   Frequency: on change; polled up to 4 times per second
+--   Availability: all addons
+--   Order: Before BUILD_MODE_CHANGED and LOT_CHANGED when several change in the same poll.
+--   Read the new state with: C_Map.GetNumPins, C_Map.GetPin, C_Map.GetCorpse, C_Map.GetNumPOIs, C_Map.GetPOI
+-- MODIFIER_STATE_CHANGED: When the pressed state of Shift, Alt or Ctrl differs from the previous frame. One event per key that changed. The state at the first poll is only recorded, no event is sent for it.
+--   Frequency: on change; checked every rendered frame
+--   Availability: all addons
+--   Order: When several modifiers change in the same frame: SHIFT, then ALT, then CTRL. Neighbouring events for the same key in the queue merge and the newest state wins.
+--   arg key: "SHIFT"|"ALT"|"CTRL" Which modifier changed.
+--   arg isDown: number 1 when the key is now down, 0 when it was released. A number, not a boolean.
+--   Read the new state with: C_Input.IsShiftKeyDown, C_Input.IsAltKeyDown, C_Input.IsControlKeyDown
+-- PARTY_LEADER_CHANGED: When the leader of your group is someone else than at the previous poll, including you becoming or ceasing to be leader. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After the UNIT_HEALTH and UNIT_POWER_UPDATE events of party members from the same poll.
+--   Read the new state with: C_Party.GetLeader, C_Party.IsLeader
+-- PLAYER_ALIVE: When the dead flag of your character changes from dead to alive. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After PLAYER_MONEY and PLAYER_STATS_UPDATE, before UNIT_POWER_UPDATE when several change in the same poll.
+--   Read the new state with: C_Player.IsDead, UnitIsDead
+-- PLAYER_DEAD: When the dead flag of your character changes from alive to dead. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After PLAYER_MONEY and PLAYER_STATS_UPDATE, before UNIT_POWER_UPDATE when several change in the same poll.
+--   Read the new state with: C_Player.IsDead, UnitIsDead
+-- PLAYER_ENTERING_WORLD: On the first world snapshot after login, once all enabled addons finished loading, and again after each reload while the player is in the world. It is not sent on zone changes.
+--   Frequency: once per login or reload
+--   Availability: all addons
+--   Order: Directly after PLAYER_LOGIN.
+--   Read the new state with: GetZoneText, UnitName, C_Player.GetLevel
+-- PLAYER_EQUIPMENT_CHANGED: When the item worn in an equipment slot differs from the previous poll, including equipping into an empty slot and removing an item. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second; one event per changed slot
+--   Availability: all addons
+--   Order: After BAG_UPDATE and before CONTAINER_UPDATE when several change in the same poll. Neighbouring events for the same slot merge.
+--   arg slotName: string Name of the equipment slot that changed, for example "head", "weapon" or "ring1".
+--   Read the new state with: C_Container.GetEquippedItem, C_Container.GetEquipment
+-- PLAYER_LEVEL_UP: When the level of your character is higher than at the previous poll. Not sent for the first state seen, so logging in at a new level sends nothing.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: Before PLAYER_XP_UPDATE of the same poll.
+--   arg newLevel: number The level the character has now.
+--   Read the new state with: C_Player.GetLevel, C_Player.GetXP, C_Player.GetStats
+-- PLAYER_LOGIN: Once the game reports that the player entered the world and all enabled addons have finished loading (events wait until the last addon is loaded). Sent again after each reload while the player is in the world.
+--   Frequency: once per login or reload
+--   Availability: all addons
+--   Order: After ADDON_LOADED of every addon; directly before PLAYER_ENTERING_WORLD.
+--   Read the new state with: UnitName, C_Player.GetLevel, GetZoneText
+-- PLAYER_MONEY: When the coin of your character differs from the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After PLAYER_XP_UPDATE and before PLAYER_STATS_UPDATE when several change in the same poll.
+--   Read the new state with: C_Player.GetMoney, C_Locale.GetCoinText
+-- PLAYER_REGEN_DISABLED: When the game reports your character as in combat after it was not. The state is checked about 10 times per second.
+--   Frequency: on change; at most about 10 per second
+--   Availability: all addons
+--   Order: Independent of COMBAT_FIGHT_START, which is based on combat events in your group.
+--   Read the new state with: InCombat, UnitAffectingCombat
+-- PLAYER_REGEN_ENABLED: When the game reports your character as no longer in combat after it was. The state is checked about 10 times per second.
+--   Frequency: on change; at most about 10 per second
+--   Availability: all addons
+--   Order: Independent of COMBAT_FIGHT_END, which is based on combat events in your group.
+--   Read the new state with: InCombat, UnitAffectingCombat
+-- PLAYER_STATS_UPDATE: When strength, spirit, dexterity, armor, crit, crit multiplier, heal crit multiplier, haste, hit, dodge, parry, block, block value or maximum stamina differs from the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After PLAYER_MONEY and before PLAYER_DEAD / PLAYER_ALIVE when several change in the same poll.
+--   Read the new state with: C_Player.GetStats, C_Player.GetStat
+-- PLAYER_TARGET_CHANGED: When the id of your target differs from the last check, including losing the target. The first target state seen after login sends nothing.
+--   Frequency: on change; checked about 10 times per second; identical neighbouring events in the queue merge into one
+--   Availability: all addons
+--   Order: A UNIT_HEALTH event for "target" follows when the new target has a health value.
+--   Read the new state with: UnitExists, UnitName, UnitHealth, UnitHealthMax
+-- PLAYER_XP_UPDATE: When experience, experience needed for the next level, rested experience or the level differs from the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After PLAYER_LEVEL_UP and before PLAYER_MONEY when several change in the same poll.
+--   Read the new state with: C_Player.GetXP, C_Player.GetLevel
+-- QUEST_LOG_UPDATE: When the number of log entries changed, or an entry changed its quest, complete flag, tracked flag or objective progress since the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second; at most one event per poll
+--   Availability: all addons
+--   Order: After the QUEST_PROGRESS events of the same poll and before TOWN_QUEST_UPDATE.
+--   Read the new state with: C_Quest.GetNumLogEntries, C_Quest.GetEntryInfo, C_Quest.GetObjective
+-- QUEST_PROGRESS: When an existing log entry keeps its quest but its complete flag, tracked flag or objective progress changed. Accepting or abandoning a quest sends only QUEST_LOG_UPDATE. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second; one event per changed entry
+--   Availability: all addons
+--   Order: Before QUEST_LOG_UPDATE of the same poll.
+--   arg questId: string Id of the quest that changed.
+--   Read the new state with: C_Quest.GetEntryInfo, C_Quest.GetObjective, C_Quest.IsCompleted
+-- SPELLS_CHANGED: When the set or order of known abilities differs from the previous poll (an ability was learned or lost). Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After ACTIONBAR_UPDATE and before UNIT_AURA when several change in the same poll.
+--   Read the new state with: C_Ability.GetKnownCount, C_Ability.GetKnownAt, C_Ability.IsKnown
+-- SPELL_UPDATE_COOLDOWN: When the cooldown start or duration of any ability, or of the global cooldown, differs from the previous poll (started, finished early or changed length). Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second; at most one event per poll
+--   Availability: all addons
+--   Order: First of the ability events when several change in the same poll.
+--   Read the new state with: C_Ability.GetCooldown, C_Ability.GetGlobalCooldown
+-- TOWN_QUEST_UPDATE: When the town quest started or ended, or its points, completed count, your points or the done state or progress of any listed quest differs from the previous poll. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: After QUEST_LOG_UPDATE of the same poll.
+--   Read the new state with: C_TownQuest.GetState, C_TownQuest.GetNumQuests, C_TownQuest.GetQuest
+-- UNIT_AURA: When the list of auras on you, your target or a party member, or the stacks, expiry time or absorb value of one of them, differs from the previous poll. Not sent for the first state seen. Only these units are watched: player, target, party1 to party4.
+--   Frequency: on change; polled up to 10 times per second; one event per changed unit
+--   Availability: all addons
+--   Order: After SPELLS_CHANGED. Units are processed in the order player, target, party1 to party4; for each unit UNIT_AURA comes before its cast events.
+--   arg unit: UnitToken The unit whose auras changed: "player", "target" or "party1" to "party4". Neighbouring events for the same unit merge.
+--   Read the new state with: C_Aura.GetCount, C_Aura.Get, C_Aura.GetInfo
+-- UNIT_HEALTH: When the health value of you, your target or a party member differs from the previous check. Right after the target changes, the first health value of the new target also sends it.
+--   Frequency: throttled to 1 per unit per 0.1 seconds; changes inside the interval are held and delivered once when the interval ends, so the last change is never lost; checked about 10 times per second
+--   Availability: all addons
+--   Order: No fixed order against UNIT_POWER_UPDATE. After PLAYER_TARGET_CHANGED when the target changed.
+--   arg unit: UnitToken "player", "target" or "party1" to "party4". Neighbouring events for the same unit merge.
+--   Read the new state with: UnitHealth, UnitHealthMax, UnitIsDead
+-- UNIT_POWER_UPDATE: When the current power, maximum power or power type of you, or the current or maximum power of a party member, differs from the previous poll. Not sent for the first state seen. Not sent for the target.
+--   Frequency: on change; polled up to 10 times per second; one event per changed unit
+--   Availability: all addons
+--   Order: After PLAYER_DEAD / PLAYER_ALIVE for yourself. Party members come from a separate poll.
+--   arg unit: UnitToken "player" or "party1" to "party4". Neighbouring events for the same unit merge.
+--   Read the new state with: UnitPower, UnitPowerMax, C_Player.GetPowerType
+-- UNIT_SPELLCAST_START: When a cast begins on you, your target or a party member, or when a different cast replaces the previous one. Not sent for the first state seen. Only these units are watched: player, target, party1 to party4.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: A cast that replaces another sends UNIT_SPELLCAST_STOP first, then UNIT_SPELLCAST_START, for the same unit.
+--   arg unit: UnitToken "player", "target" or "party1" to "party4".
+--   Read the new state with: C_Cast.GetInfo
+-- UNIT_SPELLCAST_STOP: When the cast on you, your target or a party member ends for any reason (finished, interrupted or cancelled), or is replaced by another cast. The event does not tell which. Not sent for the first state seen.
+--   Frequency: on change; polled up to 10 times per second
+--   Availability: all addons
+--   Order: Before UNIT_SPELLCAST_START when one cast replaces another.
+--   arg unit: UnitToken "player", "target" or "party1" to "party4".
+--   Read the new state with: C_Cast.GetInfo
+-- ZONE_CHANGED: When the game receives a zone change message from the server. The addons' saved variables are written at the same time (at most once every 30 seconds), and a running combat fight is ended right after.
+--   Frequency: per zone change; queued events merge and the newest zone name wins
+--   Availability: all addons
+--   Order: COMBAT_FIGHT_END of a running fight is queued right after the zone message is handled.
+--   arg zone: string Name of the new zone; an empty string when the game has no name for it.
+--   Read the new state with: GetZoneText, GetSubZoneText
+
+-- Load sequence
+--   1. Discovery: the host scans the folder of addons shipped with the client first, then the user addons folder. Each subfolder with a toc file is one addon; folders are processed in alphabetical order, ignoring case. Nothing of an addon runs yet.
+--   2. Toc parse: each toc is parsed and checked (required Interface line, file list, dependencies, saved variable names, size limits). A toc or file that breaks a rule is reported as a problem and the addon is not loaded.
+--   3. Enable check: addons shipped with the client follow the DefaultState line of their toc. Addons installed by the user are off until the user enables them in the Addons window. A global switch turns every addon off. Enable changes apply at the next reload.
+--   4. Load order: the host orders the enabled addons so that required dependencies load first; optional dependencies only order addons when present; ties are broken by addon id. An addon whose required dependency is missing, disabled or failed is not loaded and gets a reason in the Addons list.
+--   5. Loading is spread over frames: at most one addon is loaded per rendered frame, in load order. Events cannot be delivered to an addon before its own load finished.
+--   6. For the addon being loaded: a fresh sandboxed Lua state is created, the API (frames, C_ namespaces, Unit functions, timers, messaging, Charter.UI) is installed, then the saved variables declared in the toc are read from disk and set as globals. A variable with no saved value stays nil. Only the SavedVariables list is loaded.
+--   7. The files listed in the toc run in toc order, each as a separate chunk in the same Lua state, so globals and the shared addon table carry over from file to file. A load error in any file stops the addon (it is marked load failed) and later files do not run.
+--   8. ADDON_LOADED(addonId) is queued after the last file ran and delivered to frames of that addon only. It is optional: saved variables already exist as globals while your files run, so you can create defaults at file level (MyDB = MyDB or {}). Use ADDON_LOADED only when you want code to run after all your files have loaded. Register for it with a frame in your first file.
+--   9. When the game reports that the player is in the world (the player's own data has arrived) and every enabled addon has loaded, PLAYER_LOGIN is queued, then PLAYER_ENTERING_WORLD. Player data (UnitName, UnitHealth, C_Ability.GetKnownAt and the other own-character reads) is already readable in PLAYER_LOGIN. If the world is entered while addons are still loading, both wait until the last addon has loaded. Both are sent once per login.
+--   10. Events and OnUpdate then run from the host tick under a shared per frame time budget. Game state events (PLAYER_XP_UPDATE, BAG_UPDATE and the like) are sent only for changes after the first state was seen, so read the current state yourself in PLAYER_ENTERING_WORLD.
+--   11. ZONE_CHANGED(zone) is sent each time the game reports a zone change. PLAYER_ENTERING_WORLD is not sent again. Saved variables are written to disk on a zone change at most once every 30 seconds.
+--   12. Combat, target and health events follow while playing. A COMBAT_FIGHT_END is sent when a fight times out or the zone changes.
+--   13. An addon that errors five times within ten seconds, runs over its time budget too often, or uses too much CPU for too long is disabled for the session: its frames are removed, its event registrations are dropped, no more of its Lua runs, and its saved variables are written once.
+--   14. Reload (/reload or the reload button): at the start of the next host tick all saved variables are written, every addon is torn down (frames destroyed, events and timers removed, Lua state discarded), then discovery and loading start again from step 1. After the reload PLAYER_LOGIN and PLAYER_ENTERING_WORLD are sent again once everything has loaded.
+--   15. Quit: when the client closes, all saved variables are written to disk and every addon is torn down. There is no event for this and no Lua runs at that point; keep your saved variable tables up to date as you go.
+--   16. Saved variables are written as a whole, with the values the globals hold at that moment, at exactly these times: reload, zone change (rate limited), quit, and when an addon is disabled by errors. Nothing else triggers a write, and a crash or a killed process loses whatever changed since the last write. A table that is too deep, cyclic or too large is not saved and an error is logged.
+
+-- Events other games have that this client does not have
+--   BAG_UPDATE_COOLDOWN: SPELL_UPDATE_COOLDOWN covers abilities. There is no separate item cooldown event.
+--   CHAT_MSG_SAY: None. Addons cannot read chat messages. Use SendAddonMessage and RegisterAddonMessage to talk between addons.
+--   COMBAT_LOG_EVENT_UNFILTERED: COMBAT_EVENT, together with COMBAT_FIGHT_START and COMBAT_FIGHT_END. It has a different, flatter argument list and covers your group by default.
+--   GROUP_JOINED: GROUP_ROSTER_UPDATE covers joining, leaving and roster changes.
+--   NAME_PLATE_UNIT_ADDED: None as an event. World labels (frame:EnableWorldLabels) with the OnLabelBind, OnLabelUpdate and OnLabelUnbind scripts serve the same purpose.
+--   PLAYER_FLAGS_CHANGED: None. Poll C_Player.GetFlags (for example from a timer) when you need the flags.
+--   PLAYER_FOCUS_CHANGED: None. There is no focus target in this client.
+--   PLAYER_LOGOUT: None. No Lua runs at logout or quit; saved variables are written automatically, so keep them current while playing.
+--   PLAYER_REGEN: None under that name. Use PLAYER_REGEN_DISABLED (entered combat) and PLAYER_REGEN_ENABLED (left combat).
+--   UNIT_AURA_ADDED: None. UNIT_AURA(unit) is the only aura event and carries no change details; read C_Aura.GetCount and C_Aura.Get after it.
+--   UNIT_DISPLAYPOWER: None. UNIT_POWER_UPDATE is also sent when your power type changes; read C_Player.GetPowerType.
+--   UNIT_LEVEL: PLAYER_LEVEL_UP for your own level; there is no event for other units.
+--   UNIT_MAXHEALTH: None. UNIT_HEALTH is sent for health changes; read UnitHealthMax in the handler.
+--   UNIT_POWER_FREQUENT: UNIT_POWER_UPDATE. It is sent for you and party members only and is checked about 10 times per second.
+--   UNIT_SPELLCAST_INTERRUPTED: None. A COMBAT_EVENT of kind "miss" with the interrupted flag marks an interrupted cast; UNIT_SPELLCAST_STOP also fires.
+--   UNIT_SPELLCAST_SUCCEEDED: None. UNIT_SPELLCAST_STOP is sent when any cast ends, without telling whether it succeeded. Combat events with the ability id show what landed.
+--   UPDATE_MOUSEOVER_UNIT: None. Use the OnEnter and OnLeave scripts of your own frames.
+--   VARIABLES_LOADED: None. Saved variables are already set as globals when your first file runs; use ADDON_LOADED to initialise defaults.
+--   ZONE_CHANGED_NEW_AREA: ZONE_CHANGED. There is only one zone event and no sub zone events; read GetSubZoneText yourself.
+
+---@class Frame
+local Frame = {}
+
+---Stops this frame from receiving any event.
+function Frame:UnregisterAllEvents() end
+
+---Stops this frame from receiving an event.
+---An unknown or unregistered event name does nothing. Raises an error when the argument is not a string.
+---@param event EventName Event name.
+function Frame:UnregisterEvent(event) end

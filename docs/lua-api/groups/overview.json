@@ -1,0 +1,145 @@
+{
+"group":"overview",
+"overview":{
+"data":[
+"Data functions read the game's state and return copies. Strings have control characters removed and long names are cut. Numbers are finite.",
+"Unit functions (UnitName, UnitHealth, UnitClass and others) take a unit token: player, target, pet, party1 to party4. UnitGUID returns an opaque string that is stable for one unit during the session and different in the next session.",
+"C_ namespaces group the larger domains: C_Player, C_Party, C_Input, C_Ability, C_ActionBar, C_Aura, C_Cast, C_Container, C_Content, C_Locale, C_Map, C_Quest, C_TownQuest, C_Housing, C_Build. Combat data comes from the Combat* functions and COMBAT_* events.",
+"Each C_ domain belongs to a capability. An addon holding the capability can call the functions. Without it the call returns nil and is counted. Nothing raises an error.",
+"Failure is lenient: a wrong argument type, an unknown unit, an unknown id or missing data returns nil, 0, false or an empty string instead of raising an error. Functions that raise errors are the frame and widget methods and the host functions that register things (RegisterEvent, CreateFrame, timers).",
+"Missing data is nil for functions returning one value and false for booleans. Lists are 1-based.",
+"Many domain functions accept an optional last argument, a table you own. It is cleared and filled and returned, so a polling addon allocates nothing. Without it a new table is returned.",
+"Times are on the GetTime() clock, in seconds (start, expirationTime, endTime). Count down yourself from GetTime().",
+"Ids of items, abilities, auras and quests are the game's own string ids (letters, digits, underscore, dot, colon, hyphen, at most 64 characters). A whole number is converted to its text.",
+"Some data does not exist: other players' inventories, positions of other units, cooldowns of others, account or character ids. Some functions are not yet wired and return constants; each function entry says so."
+],
+"errors":[
+"An error in a callback is caught, logged to the addon log shown in the Addons window, and does not stop the client or other addons. The callback is simply skipped.",
+"5 errors within 10 seconds disable the addon for the session. The Addons window shows the reason, and the player sees a toast.",
+"A call that runs longer than 5 ms is aborted like an error and counted. After 3 aborts the addon is disabled for the session.",
+"A disabled addon loses its frames, handlers, timers and slash commands. Its saved variables are saved first. /reload gives it a fresh start.",
+"Host functions raise ordinary Lua errors for bad argument types, with a message such as bad argument #1 to 'SetPoint'. Data functions do not: they return nil, 0 or false."
+],
+"events":[
+"Register on a frame: frame:RegisterEvent(\"EVENT_NAME\") and frame:SetScript(\"OnEvent\", function(self, event, ...) end). The handler gets the frame, the event name and the event arguments.",
+"Event names are upper case. RegisterEvent with an unknown name raises an error. UnregisterEvent, UnregisterAllEvents and IsEventRegistered work on the same frame.",
+"Events are queued by the host and delivered from the interface tick, never from inside the game code that produced them.",
+"Delivery shares the frame budget with OnUpdate. Events that do not fit stay queued for the next frame. At most 512 are delivered per frame.",
+"UNIT_HEALTH is throttled to one delivery per unit every 0.1 seconds. The last change is held and delivered, never lost.",
+"PLAYER_TARGET_CHANGED, GROUP_ROSTER_UPDATE and PLAYER_ENTERING_WORLD are merged when the same event is already waiting at the end of the queue. Domain events (PLAYER_XP_UPDATE, BAG_UPDATE, UNIT_AURA and others) mean something changed: read the details with the C_ functions.",
+"Domain events are posted only while a frame listens for them. They fire on change only.",
+"Units in event arguments and function arguments are tokens: player, target, pet, party1 to party4. Tokens are not case sensitive. raid1 to raid40 parse but never exist.",
+"OnUpdate(self, elapsed) runs at most about every 33 ms and never for a hidden frame. frame:SetUpdateRate(seconds) slows it down. OnShow and OnHide run when the frame's effective visibility changes."
+],
+"frames":[
+"Make a frame with CreateFrame(kind, name, parent). Kinds: Frame, Button, CheckButton, StatusBar, ScrollFrame, EditBox, Slider, GameTooltip. name and parent are optional.",
+"A name (letters, digits, underscore, at most 64 characters, not starting with a digit) becomes a global of the addon. Creating a frame whose name is already a global raises an error.",
+"UIParent is the full-screen root frame. A frame without a parent is a child of UIParent. Frames are never drawn larger than the screen.",
+"Coordinates are UI units, not pixels. UIParent is the screen in canvas units. The origin is the bottom-left corner of the screen and y grows upward. SetScale multiplies a frame and its children.",
+"A new frame of any kind is invisible and 0 by 0 in size: no kind has a default background, border or texture. Give it SetSize, a position and something to draw: SetBackgroundColor, SetSkin, a Texture or a FontString. A Button draws its SetText label (white, centered) with no skin and no hover look unless SetControlStyle(\"button\") is used; a CheckButton draws no check mark, so draw your own and flip it in OnClick; a StatusBar fill is white and needs SetStatusBarColor, a size and a value above the minimum (range 0 to 1 by default); a Slider (range 0 to 100) draws only a thin white thumb, so give it SetBackgroundColor for a track; an EditBox has white text and no background. There is no label API for widgets: put a FontString next to them. See CreateFrame for details.",
+"Place frames with SetPoint(point, relativeTo, relativePoint, x, y). Points are names such as TOPLEFT, CENTER, BOTTOMRIGHT. A frame has up to 4 anchors; two anchors that differ in x or y give the width or height.",
+"Frames are click-through until EnableMouse(true). Buttons, edit boxes, sliders and scroll frames take the mouse by default.",
+"Regions draw things. frame:CreateTexture(name, layer) makes a Texture and frame:CreateFontString(name, layer, template) makes a FontString. Layers: BACKGROUND, BORDER, ARTWORK, OVERLAY, HIGHLIGHT.",
+"Colours are four numbers from 0 to 1 (red, green, blue, alpha). Alpha defaults to 1 where it is optional.",
+"Text is plain. SetText accepts a string or a number. Control characters are removed, and long strings are cut. Fonts come from the game's own set; a font is a named role or size, never a file path. Opt in to markup with SetRichText, which allows only bold, italic and color tags.",
+"Icons: Texture:SetTexture takes the name of an icon the game itself shows (letters, digits, underscore, hyphen). File paths raise an error. An unknown name draws nothing. Get icon names from GetAbilityInfo, GetItemInfo or C_Container.",
+"Frames of addons are drawn above the HUD and below the game's windows, dialogs and the login and loading screens. SetFrameStrata and SetFrameLevel only order frames inside the addon layer.",
+"Kind-specific methods raise an error on the wrong kind, for example StatusBar:SetValue on a plain Frame."
+],
+"idioms":[
+"Movable frame with persisted position: give the frame a name, SetMovable(true), RegisterForDrag(\"LeftButton\"), set OnDragStart to self:StartMoving() and OnDragStop to self:StopMovingOrSizing(), and call SetUserPlaced(true). Or store point and offsets in your saved variable and call SetPoint on PLAYER_LOGIN.",
+"Slash command: SLASH_MYADDON1 = \"/myaddon\" and SlashCmdList[\"MYADDON\"] = function(msg) ... end. Up to four aliases SLASH_MYADDON1 to SLASH_MYADDON4.",
+"Timers: C_Timer.After(seconds, fn) runs once. C_Timer.NewTicker(seconds, fn, iterations) repeats and returns a handle with Cancel() and IsCancelled(). At most 64 live timers per addon, interval at least 0.05 seconds.",
+"Polling data without events (stamina, breath, position): read it in OnUpdate with SetUpdateRate or from a ticker.",
+"Combat meter: register COMBAT_EVENT, COMBAT_FIGHT_START and COMBAT_FIGHT_END. COMBAT_EVENT gives src and dst ids (the same strings UnitGUID returns), kind, amount, ability, crit, flags and time. Resolve names with CombatGetUnitInfo and cache them, and read abilities with GetAbilityInfo.",
+"Settings UI: build a Frame with CheckButton, Slider and EditBox children. Store the values in your saved variable. Use the OnValueChanged script of a Slider and the OnClick script of a CheckButton to react to changes.",
+"Hover cards: use the global GameTooltip. SetOwner(frame, \"ANCHOR_RIGHT\"), AddLine, Show in OnEnter and Hide in OnLeave.",
+"Talk to other addons with RegisterAddonMessage and SendAddonMessage, or ExportAPI and ImportAPI. This stays inside the client.",
+"Keep handlers short. Do heavy work in small steps across frames."
+],
+"layout":[
+"An addon is a folder. The folder name is the addon id: letters, digits, underscore and hyphen, at most 64 characters.",
+"The folder must contain a toc file named exactly like the folder plus .toc, for example MyAddon/MyAddon.toc. The toc lists the Lua files.",
+"The toc has header lines starting with ## (Title, Notes, Author, Version, Interface, SavedVariables, Dependencies, OptionalDeps and others) and then one Lua file path per line. Lines starting with a single # are comments.",
+"## Interface: N is required. It must be a small non-negative integer. A toc without it, or without any .lua file, is rejected.",
+"File paths in the toc are relative to the addon folder, use forward slashes, end in .lua, use only letters, digits, underscore, hyphen and dot, and have at most 4 segments. At most 64 files are allowed.",
+"Size limits: each Lua file at most 98304 bytes, all files together at most 4194304 bytes, at most 256 addons per root folder.",
+"The client scans two roots. Bundled addons ship inside the client build and are read only. User addons live in the Addons folder in the client's per-user data folder. The folder is created when the client first starts.",
+"Bundled addons are listed first, then user addons, each group sorted by folder name. If a bundled and a user addon share an id, the bundled one is used.",
+"A toc or file problem never stops the client. The addon is skipped and the reason is shown in the Addons window.",
+"Third-party addons (the user folder) are off until the player turns them on in the Addons window (/addons). Changes take effect on /reload or at the next start. Starting the client with -noaddons loads no addons at all."
+],
+"loading":[
+"Addons are loaded one per frame, in dependency order. ## Dependencies makes another addon required and loaded first; ## OptionalDeps only affects the order.",
+"An addon's files run once each, in toc order, in the addon's own global environment. Saved variables listed in the toc already exist as globals before the first file runs.",
+"The standard globals, UIParent, CreateFrame, GetTime, SetScript, RegisterEvent, SLASH_ and SlashCmdList, C_Timer, the message bus and the API functions are installed before the first file runs, so a file can create frames and register events while it loads.",
+"Do not rely on game state at load time. The player may not be in the world yet, and data functions then return nil, 0 or false (for example UnitName(\"player\") may be nil). Read game data from PLAYER_LOGIN onward.",
+"At PLAYER_LOGIN the player's own data has arrived: UnitName(\"player\"), UnitHealth, UnitClass, C_Player reads and C_Ability.GetKnownCount and GetKnownAt are valid. Before it (while files load) the unit functions return nil or 0, GetKnownCount returns 0 and GetKnownAt returns nil. GetZoneText and GetSubZoneText return an empty string until the game has told the client which zone it is in; at PLAYER_LOGIN they normally have a value, but test for an empty string and update on ZONE_CHANGED. Target, pet and party data exist only while those units exist.",
+"ADDON_LOADED(addonName) is delivered after all files of that addon have run, only to that addon. It is optional. Register for it at file level if you want it.",
+"PLAYER_LOGIN fires once the player is in the world and every enabled addon has finished loading. PLAYER_ENTERING_WORLD is posted right after it. After /reload both fire again.",
+"An event is only queued if some frame is registered for it at that moment, so call RegisterEvent while the files load, not later.",
+"If a file raises an error while loading, the addon fails to load and its remaining files do not run."
+],
+"permissions":[
+"Reading game data is gated by capabilities such as player.read, inventory.read, abilities.read, quests.read, map.read, party.read and content.read. All of them are granted by default because they only expose what the default interface already shows.",
+"combat.thirdparty is opt-in. It adds COMBAT_EVENT rows where neither side is you, your group or a pet of either. Bundled addons hold it. An addon the player installed does not unless the host policy grants it.",
+"The player can revoke default capabilities per addon. A function whose capability is missing returns nil.",
+"An addon may list the capabilities it needs in the toc with ## X-Capabilities: a, b. The line is stored and nothing reads it: it has no effect on what the addon may do; the host decides by policy. X-ApiVersion: 1.1 (major.minor or major.minor.patch) only sets the compatibility label in the Addons window and never stops loading. Toc keys are case-insensitive. See the toc section for the format and a complete example.",
+"Third-party addons are off until the player enables them. That is the consent step.",
+"Protected actions are only for addons that replace a built-in interface part. Such an addon declares ## RequestedActions in the toc and calls Charter.UI.Do(action, args) from a real click or key press on its own frame.",
+"Actions are in tiers: T0 is local only, T2 changes game state (target, use item, press action bar slot), T3 moves or destroys items and always asks the player in a dialog the game draws.",
+"Calls from timers, events, OnUpdate, slash handlers or coroutines return false, NO_GESTURE. Undeclared actions return NOT_PERMITTED. Repeated violations remove the addon's right to replace anything."
+],
+"purpose":[
+"An addon is a small Lua program that runs inside the client, in its own sandbox, next to the game's interface.",
+"It can read game data that the default interface already shows: the player, the target, the party, combat events, bags, abilities, quests, map and zone.",
+"It can draw its own frames, textures, text, bars, buttons and lists, and it can react to events and timers.",
+"It can keep settings between sessions in saved variables and exchange data with other addons through a local message bus.",
+"It cannot send any message to the server. Nothing in the API chats, moves, targets, casts, uses items or answers dialogs for the player.",
+"The one exception is an addon that replaces a built-in interface part: it may ask for the few actions that part offers, only from a real click or key press of the player (see the permissions topic).",
+"It cannot read other players' positions, inventories, quest logs or cooldowns, and it has no account, character or device ids.",
+"It has no files, network, clipboard or process access. ReportToChatBox only fills the chat input box; the player has to press Enter.",
+"The API has a contract version. GetAPIVersion() returns major, minor. Within one major version nothing is removed; a minor version only adds. Test for a new function with if SomeFunction then, or compare GetAPIVersion()."
+],
+"replacement":[
+"## Replaces: id1, id2 in the toc marks an addon as a replacement of built-in interface parts. Only such addons get a global Charter table with Charter.UI. Ordinary addons see no Charter global.",
+"Replaceable components: damagemeter, breath, help, crosshair, hurt, raidbanner, xpbar, playerframe, targetframe. Sign-in, account, settings, addons manager, confirmation, trade, loading, layout editor, photo and similar ids are locked and can never be replaced.",
+"The addon calls Charter.UI.RegisterComponent(id, spec) with its root frame, then comp:Ready(). The built-in part stays visible until Ready succeeds. The player chooses the provider in the Addons window or in Settings. Installing an addon never switches anything by itself.",
+"The host owns showing and hiding. A window component is shown only while it is open. Escape and the hotkey are routed by the host.",
+"If the addon errors out, is disabled, is unloaded, or does not call Ready within 5 seconds of entering the world, the built-in part comes back in the same frame. /safeui and -safeui restore all built-in parts.",
+"Each component receives a read-only data table in onData, updated only on change. breath: shown, now, max, drowning, label. xpbar: shown, have, next, rested, label. help: tabs, lines, search, bindsVersion. crosshair: shown. damagemeter: nothing; use the Combat functions. playerframe, targetframe, hurt and raidbanner receive their own fields, listed in the Charter.UI entries.",
+"Optional toc fields: ## ReplacesContract: 1, ## ReplacesMode: window, part or skin, ## RequiredServices (informational)."
+],
+"sandbox":[
+"Each addon runs in its own Lua state with Lua 5.2 semantics. Its globals are private. Addons share data only through the message bus and ExportAPI / ImportAPI.",
+"Available libraries: the base functions (assert, error, getmetatable, setmetatable, ipairs, pairs, next, pcall, xpcall, rawequal, rawget, rawset, rawlen, select, tonumber, tostring, type, unpack, _G, _VERSION), string, table, math, bit32 and coroutine.",
+"Not available: os, io, debug, package, require, load, loadstring, dofile, loadfile, setfenv, getfenv, module and utf8. Calling them is an error because the name is nil.",
+"print exists but writes to the addon log, never to the chat. It is rate limited and cut at 1000 characters per line. collectgarbage is limited to collectgarbage(\"count\").",
+"string.dump is removed. string.rep, string.format, string.find, string.match, string.gmatch, string.gsub, table.concat, table.unpack and table.sort are bounded: a result longer than 1048576 characters is an error, and table.sort refuses tables over 100000 elements. math.random is the sandbox's own generator.",
+"A frame is a Lua table used as an opaque handle. Call its methods with a colon: frame:Show(). An addon can only use its own frames.",
+"Call budget: one callback (event handler, OnUpdate, timer, slash command) may run 5 ms of wall-clock time. Loading one file may run 250 ms. A longer call is aborted.",
+"Frame budget: all addons together share about 2 ms of Lua time per rendered frame. Work that does not fit is delivered on the next frame. Slash commands, timers and bus messages get at most half of the frame budget.",
+"Memory budget: one call may allocate up to 67108864 bytes and is aborted beyond that. One addon may allocate up to 67108864 bytes per 2 seconds; going over that disables the addon.",
+"Auto-disable rules: 3 aborted calls, 5 errors within 10 seconds, or exceeding the memory window disables the addon for the session. Its frames, event handlers, timers and slash commands are removed.",
+"CPU policy: when an addon's Lua time averages more than 1.5 ms per frame for 3 seconds, its OnUpdate handlers are slowed to 10 times per second. More than 6 ms per frame for 10 seconds disables it."
+],
+"saving":[
+"List global table names in the toc: ## SavedVariables: MyAddonDB. Names must be Lua identifiers. Reserved names (Lua and host globals, and names starting with Unit, Combat, C_, GetNum or Charter) are refused.",
+"The globals are filled before the first file runs, so initialising at file level is correct and ADDON_LOADED is not needed. A variable that was never saved is nil, so create it yourself: MyAddonDB = MyAddonDB or {}.",
+"Variables are saved as JSON in the client's AddonData folder, one file per addon. They are written at exactly four moments: on /reload (including when an addon is enabled or disabled in the Addons window), on quit, when the addon is disabled by errors, and on a zone change at most every 30 seconds. They are not written when a frame is dragged or a setting changes, and a crash or killed process loses the changes since the last write. The write stores the current values of the globals at that moment.",
+"Values may be booleans, numbers, strings and tables of those. Functions, userdata and metatables are not saved.",
+"Limits: nesting depth 12, file size 2097152 bytes, strings 65536 characters. A cyclic, too deep or too large table is not saved and an error is logged.",
+"## SavedVariablesPerCharacter is accepted by the toc parser but the host does not load or save it yet. Use SavedVariables.",
+"Frame positions can be remembered by the host: give the frame a name and call SetMovable(true) and SetUserPlaced(true)."
+],
+"shipping":[
+"Package an addon as one folder named like its toc: MyAddon/MyAddon.toc plus the Lua files. Share the whole folder (for example as a zip with the folder at its top level).",
+"The player unpacks the folder into the Addons folder of the client, then types /reload or restarts and turns the addon on in the Addons window (/addons).",
+"## Interface is a required integer; the examples use 1. Title, Version and Author are shown in the Addons window.",
+"An addon that needs another addon lists it in ## Dependencies. The addon does not load if the dependency is missing or disabled.",
+"Choose the addon id (folder name) carefully. It names the saved variables file and is used for the message bus."
+]
+},
+"purpose":"What the addon system is, how addons load, what is and is not available. Start here.",
+"readWith":[]
+}

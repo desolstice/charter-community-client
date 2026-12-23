@@ -1,0 +1,343 @@
+{
+"functions":{
+"GetNumGroupMembers":{
+"desc":"Returns the number of members in your group.",
+"group":"units",
+"notes":[
+"The result is limited to 40."
+],
+"returns":[
+{
+"desc":"group size including you; 0 when not in a group",
+"name":"count",
+"type":"number"
+}
+]
+},
+"InCombat":{
+"desc":"Returns whether the player is in combat.",
+"group":"units",
+"returns":[
+{
+"desc":"true while in combat",
+"name":"inCombat",
+"type":"boolean"
+}
+]
+},
+"IsInGroup":{
+"desc":"Returns whether you are in a group.",
+"group":"units",
+"returns":[
+{
+"desc":"true when the group has members",
+"name":"inGroup",
+"type":"boolean"
+}
+]
+},
+"IsInRaid":{
+"desc":"Returns whether your group is a raid.",
+"group":"units",
+"returns":[
+{
+"desc":"true in a raid group",
+"name":"inRaid",
+"type":"boolean"
+}
+]
+},
+"UnitAffectingCombat":{
+"desc":"Returns whether the unit is in combat.",
+"group":"units",
+"notes":[
+"Returns false for an invalid token or a unit that does not exist."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true when in combat",
+"name":"inCombat",
+"type":"boolean"
+}
+]
+},
+"UnitClass":{
+"desc":"Returns the class name and class id of a unit.",
+"group":"units",
+"notes":[
+"Returns nil, nil for an invalid token, a missing unit or a unit without a class (for example most creatures).",
+"If the class id is not in the class list, className equals classId."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"class display name",
+"name":"className",
+"type":"string?"
+},
+{
+"desc":"class id, key of RAID_CLASS_COLORS",
+"name":"classId",
+"type":"string?"
+}
+]
+},
+"UnitExists":{
+"desc":"Returns whether the unit token refers to an existing unit.",
+"group":"units",
+"notes":[
+"Returns false for an invalid token. Only the tokens listed in UnitToken are accepted; party tokens go up to party4 and raid tokens up to raid40."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true when the unit exists",
+"name":"exists",
+"type":"boolean"
+}
+]
+},
+"UnitGUID":{
+"desc":"Returns an opaque id for the unit, usable to compare units and with CombatGetUnitInfo.",
+"group":"units",
+"notes":[
+"Returns nil for an invalid token or a missing unit.",
+"The ids are random per session: they are stable within a session but must not be saved or sent to other players."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"id of the form \"Unit-\" followed by 16 hex digits, or nil",
+"name":"guid",
+"type":"string?"
+}
+]
+},
+"UnitHealth":{
+"desc":"Returns the current health of the unit.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"current health; 0 when the unit is unknown",
+"name":"health",
+"type":"number"
+}
+]
+},
+"UnitHealthMax":{
+"desc":"Returns the maximum health of the unit.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"maximum health; 0 when the unit is unknown",
+"name":"healthMax",
+"type":"number"
+}
+]
+},
+"UnitIsDead":{
+"desc":"Returns whether the unit is dead.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true when dead; false for an unknown unit",
+"name":"isDead",
+"type":"boolean"
+}
+]
+},
+"UnitIsFriend":{
+"desc":"Returns whether the unit is friendly to you.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true when friendly; false for an unknown unit",
+"name":"isFriend",
+"type":"boolean"
+}
+]
+},
+"UnitIsPlayer":{
+"desc":"Returns whether the unit is a player character.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true for a player; false otherwise or when unknown",
+"name":"isPlayer",
+"type":"boolean"
+}
+]
+},
+"UnitIsUnit":{
+"desc":"Returns whether two unit tokens refer to the same unit.",
+"group":"units",
+"notes":[
+"Returns false when either token is invalid or the unit does not exist."
+],
+"params":[
+{
+"desc":"first unit token",
+"name":"unit1",
+"type":"UnitToken"
+},
+{
+"desc":"second unit token",
+"name":"unit2",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"true when both exist and are the same unit",
+"name":"same",
+"type":"boolean"
+}
+]
+},
+"UnitLevel":{
+"desc":"Returns the level of the unit.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"unit level; 0 when the unit is unknown",
+"name":"level",
+"type":"number"
+}
+]
+},
+"UnitName":{
+"desc":"Returns the name of the unit.",
+"group":"units",
+"notes":[
+"Returns nil for an invalid token, a missing unit or an unnamed unit. Cut to 64 characters.",
+"UnitName(\"player\") is valid from PLAYER_LOGIN on; while your files load, before the player is in the world, it can still be nil."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"unit name, or nil",
+"name":"name",
+"type":"string?"
+}
+]
+},
+"UnitPower":{
+"desc":"Returns the current power (resource) of the unit.",
+"group":"units",
+"notes":[
+"There is no power type argument; the unit's main resource is returned."
+],
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"current power; 0 when the unit is unknown",
+"name":"power",
+"type":"number"
+}
+]
+},
+"UnitPowerMax":{
+"desc":"Returns the maximum power (resource) of the unit.",
+"group":"units",
+"params":[
+{
+"desc":"unit token",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"maximum power; 0 when the unit is unknown",
+"name":"powerMax",
+"type":"number"
+}
+]
+}
+},
+"group":"units",
+"purpose":"Unit* functions, group queries and unit tokens.",
+"readWith":[
+"events",
+"shared-types"
+]
+}

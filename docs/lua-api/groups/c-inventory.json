@@ -1,0 +1,338 @@
+{
+"functions":{
+"C_Container.GetDirtySlots":{
+"capability":"inventory.read",
+"desc":"Returns which bag slots changed since this addon last called this function. The first call returns every filled slot.",
+"example":"local dirty = {}\nlocal n\nn, dirty = C_Container.GetDirtySlots(dirty)\nfor i = 1, n do print(dirty[i]) end",
+"group":"c-inventory",
+"notes":[
+"Each addon has its own 'since last call' mark, so use this inside a BAG_UPDATE handler (its argument is the number of changed slots). When the bag size changes, every slot counts as changed. A slot that becomes empty is also reported. Returns a single nil when the capability is not granted."
+],
+"params":[
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"slots",
+"optional":true,
+"type":"number[]"
+}
+],
+"returns":[
+{
+"desc":"Number of changed slots.",
+"name":"count",
+"type":"number"
+},
+{
+"desc":"List of changed 1-based slot numbers in ascending order.",
+"name":"slots",
+"type":"number[]"
+}
+]
+},
+"C_Container.GetEquipment":{
+"capability":"inventory.read",
+"desc":"Returns all worn items as a table from slot name to item id. Empty slots are left out.",
+"group":"c-inventory",
+"notes":[
+"Returns an empty table when no inventory data is available. Returns nil when the capability is not granted (the reuse table is not touched)."
+],
+"params":[
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"equipment",
+"optional":true,
+"type":"table<ContainerEquipSlot, string>"
+}
+],
+"returns":[
+{
+"desc":"For example {weapon = \"bronze_sword\", head = \"leather_cap\"}.",
+"name":"equipment",
+"type":"table<ContainerEquipSlot, string>"
+}
+]
+},
+"C_Container.GetEquippedItem":{
+"capability":"inventory.read",
+"desc":"Returns the item id worn in one equipment slot.",
+"group":"c-inventory",
+"notes":[
+"Returns nil for an unknown slot name, a non-string argument or a missing capability."
+],
+"params":[
+{
+"desc":"Equipment slot name; case does not matter.",
+"name":"slotName",
+"type":"ContainerEquipSlot"
+}
+],
+"returns":[
+{
+"desc":"Item id, or nil when the slot is empty or unknown.",
+"name":"itemId",
+"type":"string?"
+}
+]
+},
+"C_Container.GetItemCount":{
+"capability":"inventory.read",
+"desc":"Returns the total number of an item across all bag slots.",
+"group":"c-inventory",
+"notes":[
+"Returns 0 for an invalid id or when no inventory data is available. Counts bags only, not worn equipment. Returns nil when the capability is not granted."
+],
+"params":[
+{
+"desc":"Item id; compared exactly (case sensitive).",
+"name":"itemId",
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"Sum of the stack sizes; 0 when none.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Container.GetNumFreeSlots":{
+"capability":"inventory.read",
+"desc":"Returns the number of empty bag slots.",
+"group":"c-inventory",
+"notes":[
+"Returns 0 when no inventory data is available. Returns nil when the capability is not granted."
+],
+"returns":[
+{
+"desc":"Number of empty slots.",
+"name":"free",
+"type":"number"
+}
+]
+},
+"C_Container.GetNumSlots":{
+"capability":"inventory.read",
+"desc":"Returns the number of bag slots you have.",
+"group":"c-inventory",
+"notes":[
+"Returns 0 when no inventory data is available. Returns nil when the addon lacks the inventory.read capability."
+],
+"returns":[
+{
+"desc":"Slot count, 0 to 200.",
+"name":"numSlots",
+"type":"number"
+}
+]
+},
+"C_Container.GetOpenContainer":{
+"capability":"inventory.read",
+"desc":"Returns information about the container the default UI currently has open (a chest, a corpse's loot).",
+"group":"c-inventory",
+"notes":[
+"Other players' chests, trade and booth contents are never exposed. Currently always returns nil. The CONTAINER_UPDATE event is therefore not expected to fire."
+],
+"params":[
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"info",
+"optional":true,
+"type":"ContainerOpenInfo"
+}
+],
+"returns":[
+{
+"desc":"The open container, or nil when none is open.",
+"name":"info",
+"type":"ContainerOpenInfo?"
+}
+],
+"stability":"stub",
+"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+},
+"C_Container.GetOpenContainerSlot":{
+"capability":"inventory.read",
+"desc":"Returns the contents of one slot of the open container.",
+"group":"c-inventory",
+"notes":[
+"Currently always returns nil."
+],
+"params":[
+{
+"desc":"Slot number, 1-based, up to 200.",
+"name":"slot",
+"type":"number"
+},
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"info",
+"optional":true,
+"type":"ContainerSlotInfo"
+}
+],
+"returns":[
+{
+"desc":"The slot contents, or nil for an empty slot or when no container is open.",
+"name":"info",
+"type":"ContainerSlotInfo?"
+}
+],
+"stability":"stub",
+"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+},
+"C_Container.GetSlotInfo":{
+"capability":"inventory.read",
+"desc":"Returns the contents of one bag slot.",
+"example":"local info = C_Container.GetSlotInfo(1)\nif info then print(info.itemId, info.count) end",
+"group":"c-inventory",
+"notes":[
+"Returns nil (no error) for an empty slot, a slot below 1 or above 200, a non-number argument or when the capability is not granted. The reuse table is only touched when the slot is filled."
+],
+"params":[
+{
+"desc":"Slot number, 1-based.",
+"name":"slot",
+"type":"number"
+},
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"info",
+"optional":true,
+"type":"ContainerSlotInfo"
+}
+],
+"returns":[
+{
+"desc":"The slot contents, or nil for an empty slot.",
+"name":"info",
+"type":"ContainerSlotInfo?"
+}
+]
+},
+"C_Container.GetSlotItemID":{
+"capability":"inventory.read",
+"desc":"Returns the item id and stack size of one bag slot.",
+"group":"c-inventory",
+"notes":[
+"Returns a single nil for an empty slot, a slot out of range 1 to 200, a non-number argument or a missing capability."
+],
+"params":[
+{
+"desc":"Slot number, 1-based.",
+"name":"slot",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Item id, or nil for an empty or invalid slot.",
+"name":"itemId",
+"type":"string?"
+},
+{
+"desc":"Stack size; nil when itemId is nil.",
+"name":"count",
+"type":"number?"
+}
+]
+},
+"C_Container.GetTools":{
+"capability":"inventory.read",
+"desc":"Returns the tools you own as a table from tool kind to tier.",
+"group":"c-inventory",
+"notes":[
+"Returns an empty table when no inventory data is available. Returns nil when the capability is not granted."
+],
+"params":[
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"tools",
+"optional":true,
+"type":"table<string, number>"
+}
+],
+"returns":[
+{
+"desc":"For example {axe = 2, pickaxe = 1}. At most 32 entries.",
+"name":"tools",
+"type":"table<string, number>"
+}
+]
+}
+},
+"group":"c-inventory",
+"purpose":"C_Container: bags, equipment, tools and open containers.",
+"readWith":[
+"events",
+"shared-types"
+],
+"types":{
+"ContainerEquipSlot":{
+"desc":"Name of an equipment slot, as used by C_Container.GetEquippedItem and as keys of C_Container.GetEquipment.",
+"group":"c-inventory",
+"values":[
+"weapon",
+"offhand",
+"head",
+"chest",
+"hands",
+"legs",
+"feet",
+"neck",
+"back",
+"ring1",
+"ring2",
+"tool"
+]
+},
+"ContainerOpenInfo":{
+"desc":"The container currently open in the default UI (a chest, a corpse's loot). All fields are always present.",
+"fields":{
+"isLoot":{
+"desc":"True when the container is loot rather than a chest.",
+"type":"boolean"
+},
+"name":{
+"desc":"Display name of the container.",
+"type":"string"
+},
+"numSlots":{
+"desc":"Number of slots, capped at 200.",
+"type":"number"
+}
+},
+"group":"c-inventory"
+},
+"ContainerSlotInfo":{
+"desc":"One filled bag or container slot. All fields are always present.",
+"fields":{
+"count":{
+"desc":"Stack size, at least 0 (normally 1 or more).",
+"type":"number"
+},
+"isCrafted":{
+"desc":"True when the stack was crafted by someone. The crafter is never exposed.",
+"type":"boolean"
+},
+"isGift":{
+"desc":"True when the stack is a gift.",
+"type":"boolean"
+},
+"isStarred":{
+"desc":"True when the stack is marked with a star.",
+"type":"boolean"
+},
+"itemId":{
+"desc":"Item id in the slot.",
+"type":"string"
+},
+"progress":{
+"desc":"0 to 1 for items that progress over time (growing, cooking); 0 for all other items.",
+"type":"number"
+}
+},
+"group":"c-inventory"
+}
+}
+}

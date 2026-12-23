@@ -1,0 +1,10 @@
+{
+ "name": "Charter Addon API",
+ "description": "Annotations for Lua addons of the Charter community client",
+ "words": ["Charter", "SetScript", "RegisterEvent"],
+ "settings": {
+  "Lua.runtime.version": "Lua 5.2",
+  "Lua.runtime.special": {},
+  "Lua.diagnostics.globals": ["AbbreviateNumber", "C_Timer", "Charter", "CombatDroppedCount", "CombatGetFightId", "CombatGetScope", "CombatGetState", "CombatGetUnitInfo", "CreateFrame", "ExportAPI", "FormatNumber", "GameTooltip", "GetAPIVersion", "GetAbilityInfo", "GetClassInfo", "GetItemInfo", "GetLocale", "GetNumGroupMembers", "GetServerTime", "GetSubZoneText", "GetTime", "GetZoneText", "ImportAPI", "InCombat", "IsAddonLoaded", "IsInGroup", "IsInRaid", "RAID_CLASS_COLORS", "RegisterAddonMessage", "ReportToChatBox", "SecondsToTime", "SendAddonMessage", "SlashCmdList", "UIParent", "UnitAffectingCombat", "UnitClass", "UnitExists", "UnitGUID", "UnitHealth", "UnitHealthMax", "UnitIsDead", "UnitIsFriend", "UnitIsPlayer", "UnitIsUnit", "UnitLevel", "UnitName", "UnitPower", "UnitPowerMax", "UnregisterAddonMessage"]
+ }
+}

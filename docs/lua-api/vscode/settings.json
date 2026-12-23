@@ -1,0 +1,5 @@
+{
+ "Lua.runtime.version": "Lua 5.2",
+ "Lua.workspace.library": ["path/to/charter-lua-api/library"],
+ "Lua.diagnostics.globals": ["AbbreviateNumber", "C_Timer", "Charter", "CombatDroppedCount", "CombatGetFightId", "CombatGetScope", "CombatGetState", "CombatGetUnitInfo", "CreateFrame", "ExportAPI", "FormatNumber", "GameTooltip", "GetAPIVersion", "GetAbilityInfo", "GetClassInfo", "GetItemInfo", "GetLocale", "GetNumGroupMembers", "GetServerTime", "GetSubZoneText", "GetTime", "GetZoneText", "ImportAPI", "InCombat", "IsAddonLoaded", "IsInGroup", "IsInRaid", "RAID_CLASS_COLORS", "RegisterAddonMessage", "ReportToChatBox", "SecondsToTime", "SendAddonMessage", "SlashCmdList", "UIParent", "UnitAffectingCombat", "UnitClass", "UnitExists", "UnitGUID", "UnitHealth", "UnitHealthMax", "UnitIsDead", "UnitIsFriend", "UnitIsPlayer", "UnitIsUnit", "UnitLevel", "UnitName", "UnitPower", "UnitPowerMax", "UnregisterAddonMessage"]
+}

@@ -1,0 +1,621 @@
+{
+"functions":{
+"C_Build.GetState":{
+"capability":"housing.read",
+"desc":"Returns the state of build mode.",
+"group":"c-world",
+"notes":[
+"Returns a table even when build mode is off (isActive false, piece, style, tool and why nil). Currently build mode always reads as off. Returns nil when the housing.read capability is not granted. The BUILD_MODE_CHANGED event is therefore not expected to fire."
+],
+"params":[
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"state",
+"optional":true,
+"type":"BuildState"
+}
+],
+"returns":[
+{
+"desc":"Build mode state; always a table.",
+"name":"state",
+"type":"BuildState"
+}
+],
+"stability":"stub",
+"stubNote":"The game does not yet provide build mode state to addons, so isActive is always false."
+},
+"C_Housing.GetOwnLot":{
+"capability":"housing.read",
+"desc":"Returns information about your own housing lot.",
+"group":"c-world",
+"notes":[
+"Other players' lots and owners are never exposed. Returns nil when the housing.read capability is not granted. The LOT_CHANGED event fires when the lot changes."
+],
+"params":[
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"info",
+"optional":true,
+"type":"HousingLot"
+}
+],
+"returns":[
+{
+"desc":"Your lot, or nil when you have none.",
+"name":"lot",
+"type":"HousingLot?"
+}
+],
+"stability":"partial",
+"stubNote":"Only the lot id is known to addons: name equals the id, isClaimed is always true, width and depth are 0."
+},
+"C_Map.GetCorpse":{
+"capability":"map.read",
+"desc":"Returns the direction and distance to your own corpse.",
+"group":"c-world",
+"notes":[
+"Designed to return nil when you have no corpse. Currently always returns nil."
+],
+"returns":[
+{
+"desc":"Bearing in radians, relative to north.",
+"name":"bearing",
+"type":"number?"
+},
+{
+"desc":"Distance in metres.",
+"name":"distance",
+"type":"number?"
+},
+{
+"desc":"Zone name of the corpse.",
+"name":"zone",
+"type":"string?"
+}
+],
+"stability":"stub",
+"stubNote":"The game does not yet provide corpse data to addons, so this always returns nil."
+},
+"C_Map.GetMapInfo":{
+"capability":"map.read",
+"desc":"Returns information about the current zone.",
+"group":"c-world",
+"notes":[
+"Returns nil when the map.read capability is not granted."
+],
+"params":[
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"info",
+"optional":true,
+"type":"MapInfo"
+}
+],
+"returns":[
+{
+"desc":"Zone information, or nil when no zone data is loaded.",
+"name":"info",
+"type":"MapInfo?"
+}
+]
+},
+"C_Map.GetNumPOIs":{
+"capability":"map.read",
+"desc":"Returns the number of public points of interest (landmarks) in the current zone.",
+"group":"c-world",
+"notes":[
+"Returns 0 when no zone data is loaded. Returns nil when the map.read capability is not granted."
+],
+"returns":[
+{
+"desc":"0 to 256.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Map.GetNumPins":{
+"capability":"map.read",
+"desc":"Returns the number of your own map pins.",
+"group":"c-world",
+"notes":[
+"Returns 0 when there are no pins. Returns nil when the map.read capability is not granted."
+],
+"returns":[
+{
+"desc":"0 to 64.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Map.GetPOI":{
+"capability":"map.read",
+"desc":"Returns one public point of interest of the current zone.",
+"group":"c-world",
+"notes":[
+"The radius of a POI is not returned. Returns a single nil for an index out of range, a non-number index or when the map.read capability is not granted. Only public landmarks are included."
+],
+"params":[
+{
+"desc":"Position, 1-based, up to 256.",
+"name":"index",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"POI kind; empty string when unknown.",
+"name":"kind",
+"type":"string"
+},
+{
+"desc":"POI name; empty string when unnamed.",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"World x position.",
+"name":"x",
+"type":"number"
+},
+{
+"desc":"World z position.",
+"name":"z",
+"type":"number"
+}
+]
+},
+"C_Map.GetPin":{
+"capability":"map.read",
+"desc":"Returns one of your own map pins.",
+"group":"c-world",
+"notes":[
+"Returns nil for a non-number index or when the map.read capability is not granted. The MAP_UPDATE event fires when pins change."
+],
+"params":[
+{
+"desc":"Position, 1-based, up to 64.",
+"name":"index",
+"type":"number"
+},
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"info",
+"optional":true,
+"type":"MapPin"
+}
+],
+"returns":[
+{
+"desc":"The pin, or nil when the index is out of range.",
+"name":"pin",
+"type":"MapPin?"
+}
+]
+},
+"C_Map.GetPlayerFacing":{
+"capability":"map.read",
+"desc":"Returns the direction you are facing.",
+"group":"c-world",
+"notes":[
+"Returns nil when the map.read capability is not granted."
+],
+"returns":[
+{
+"desc":"Facing in radians, or nil when you are not in the world.",
+"name":"facing",
+"type":"number?"
+}
+]
+},
+"C_Map.GetPlayerPosition":{
+"capability":"map.read",
+"desc":"Returns your own world position and facing.",
+"group":"c-world",
+"notes":[
+"Only your own position is available. There is no event for movement; call it from an OnUpdate handler. Returns a single nil when you are not in the world or the map.read capability is not granted."
+],
+"returns":[
+{
+"desc":"World x position.",
+"name":"x",
+"type":"number"
+},
+{
+"desc":"World z position.",
+"name":"z",
+"type":"number"
+},
+{
+"desc":"Facing in radians.",
+"name":"facing",
+"type":"number"
+}
+]
+},
+"C_Quest.GetCompletedCount":{
+"capability":"quests.read",
+"desc":"Returns how many quests you have completed.",
+"group":"c-world",
+"notes":[
+"Returns nil when the quests.read capability is not granted."
+],
+"returns":[
+{
+"desc":"Number of completed quests.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Quest.GetEntryInfo":{
+"capability":"quests.read",
+"desc":"Returns one entry of your quest log.",
+"group":"c-world",
+"notes":[
+"Returns nil for a non-number index or when the quests.read capability is not granted. The QUEST_LOG_UPDATE and QUEST_PROGRESS events tell you when to re-read."
+],
+"params":[
+{
+"desc":"Log position, 1-based, up to 64.",
+"name":"index",
+"type":"number"
+},
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"info",
+"optional":true,
+"type":"QuestEntryInfo"
+}
+],
+"returns":[
+{
+"desc":"The log entry, or nil when the index is out of range.",
+"name":"entry",
+"type":"QuestEntryInfo?"
+}
+],
+"stability":"partial",
+"stubNote":"isTracked is always false because the tracked set is not available to addons."
+},
+"C_Quest.GetNumLogEntries":{
+"capability":"quests.read",
+"desc":"Returns the number of quests in your quest log.",
+"group":"c-world",
+"notes":[
+"Returns nil when the quests.read capability is not granted."
+],
+"returns":[
+{
+"desc":"0 to 64.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Quest.GetObjective":{
+"capability":"quests.read",
+"desc":"Returns the progress of one objective of a quest in your log.",
+"group":"c-world",
+"notes":[
+"The objective kind is not returned. Returns a single nil for an index out of range, a non-number argument or when the quests.read capability is not granted."
+],
+"params":[
+{
+"desc":"Log position, 1-based, up to 64.",
+"name":"questIndex",
+"type":"number"
+},
+{
+"desc":"Objective position, 1-based, up to 12.",
+"name":"objectiveIndex",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Objective label.",
+"name":"text",
+"type":"string"
+},
+{
+"desc":"Progress so far.",
+"name":"have",
+"type":"number"
+},
+{
+"desc":"Amount required, at least 1.",
+"name":"need",
+"type":"number"
+},
+{
+"desc":"True when have is at least need.",
+"name":"done",
+"type":"boolean"
+}
+]
+},
+"C_Quest.IsCompleted":{
+"capability":"quests.read",
+"desc":"Tells whether you have completed a quest.",
+"group":"c-world",
+"notes":[
+"The list of completed quests is never exposed; ask per id or use GetCompletedCount. Returns false for an invalid id. Returns nil when the quests.read capability is not granted."
+],
+"params":[
+{
+"desc":"Quest id.",
+"name":"questId",
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"True when the quest is in your completed list.",
+"name":"completed",
+"type":"boolean"
+}
+]
+},
+"C_TownQuest.GetNumQuests":{
+"capability":"quests.read",
+"desc":"Returns the number of quests listed on the town board.",
+"group":"c-world",
+"notes":[
+"Returns 0 when there is no active town quest. Returns nil when the quests.read capability is not granted."
+],
+"returns":[
+{
+"desc":"0 to 32.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_TownQuest.GetQuest":{
+"capability":"quests.read",
+"desc":"Returns one quest of the town board.",
+"group":"c-world",
+"notes":[
+"Returns a single nil for an index out of range, a non-number index or when the quests.read capability is not granted."
+],
+"params":[
+{
+"desc":"Position, 1-based, up to 32.",
+"name":"index",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Quest name.",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"True when the quest is done.",
+"name":"isDone",
+"type":"boolean"
+},
+{
+"desc":"Progress summed over the quest's objectives.",
+"name":"have",
+"type":"number"
+},
+{
+"desc":"Required amount summed over the quest's objectives.",
+"name":"need",
+"type":"number"
+}
+]
+},
+"C_TownQuest.GetState":{
+"capability":"quests.read",
+"desc":"Returns the progress summary of the active town quest.",
+"group":"c-world",
+"notes":[
+"Contributor names and ids of other players are never exposed. Returns nil when the quests.read capability is not granted. The TOWN_QUEST_UPDATE event fires when progress changes."
+],
+"params":[
+{
+"desc":"A table to reuse; its fields are overwritten and it is returned (it is not cleared first).",
+"name":"state",
+"optional":true,
+"type":"TownQuestState"
+}
+],
+"returns":[
+{
+"desc":"The summary, or nil when there is no active town quest.",
+"name":"state",
+"type":"TownQuestState?"
+}
+]
+}
+},
+"group":"c-world",
+"purpose":"C_Map, C_Quest, C_TownQuest, C_Housing and C_Build: map, quests, housing and build mode.",
+"readWith":[
+"events"
+],
+"types":{
+"BuildState":{
+"desc":"State of build mode. Only isActive, snap and isValid are always present; the others are nil when build mode is not active (why is also nil while the placement is valid).",
+"fields":{
+"isActive":{
+"desc":"True while build mode is active.",
+"type":"boolean"
+},
+"isValid":{
+"desc":"True when the current placement is valid; false when build mode is not active.",
+"type":"boolean"
+},
+"piece":{
+"desc":"Selected building piece id.",
+"optional":true,
+"type":"string"
+},
+"snap":{
+"desc":"True when snapping is on; false when build mode is not active.",
+"type":"boolean"
+},
+"style":{
+"desc":"Selected style id.",
+"optional":true,
+"type":"string"
+},
+"tool":{
+"desc":"Active build tool.",
+"optional":true,
+"type":"string"
+},
+"why":{
+"desc":"Reason text when the placement is invalid.",
+"optional":true,
+"type":"string"
+}
+},
+"group":"c-world"
+},
+"HousingLot":{
+"desc":"Your own housing lot. All fields are always present.",
+"fields":{
+"depth":{
+"desc":"Lot depth. Currently always 0.",
+"type":"number"
+},
+"id":{
+"desc":"Lot id.",
+"type":"string"
+},
+"isClaimed":{
+"desc":"True when the lot is claimed. Currently always true.",
+"type":"boolean"
+},
+"name":{
+"desc":"Lot name. Currently equal to the lot id.",
+"type":"string"
+},
+"width":{
+"desc":"Lot width. Currently always 0.",
+"type":"number"
+}
+},
+"group":"c-world"
+},
+"MapInfo":{
+"desc":"Information about the current zone. All fields are always present.",
+"fields":{
+"isIndoor":{
+"desc":"True when the zone is an indoor zone.",
+"type":"boolean"
+},
+"name":{
+"desc":"Zone display name; the zone id when the zone has no name.",
+"type":"string"
+},
+"size":{
+"desc":"Zone size as the world data states it (world units); 0 when unknown.",
+"type":"number"
+},
+"zone":{
+"desc":"Zone id.",
+"type":"string"
+}
+},
+"group":"c-world"
+},
+"MapPin":{
+"desc":"One of your own map pins. All fields are always present.",
+"fields":{
+"id":{
+"desc":"Pin id; the 0-based position as text when the pin has no id.",
+"type":"string"
+},
+"kind":{
+"desc":"Pin kind; empty string when unknown.",
+"type":"string"
+},
+"name":{
+"desc":"Pin label; empty string when unnamed.",
+"type":"string"
+},
+"x":{
+"desc":"World x position.",
+"type":"number"
+},
+"z":{
+"desc":"World z position.",
+"type":"number"
+}
+},
+"group":"c-world"
+},
+"QuestEntryInfo":{
+"desc":"One quest log entry. All fields are always present.",
+"fields":{
+"id":{
+"desc":"Quest id.",
+"type":"string"
+},
+"isComplete":{
+"desc":"True when the quest is done and ready to hand in.",
+"type":"boolean"
+},
+"isTracked":{
+"desc":"True when the quest is tracked. Currently always false.",
+"type":"boolean"
+},
+"level":{
+"desc":"Quest level; 0 when unknown.",
+"type":"number"
+},
+"name":{
+"desc":"Quest name; the id when the definition has no name.",
+"type":"string"
+},
+"numObjectives":{
+"desc":"Number of objectives, at most 12.",
+"type":"number"
+}
+},
+"group":"c-world"
+},
+"TownQuestState":{
+"desc":"Summary of the active town quest. All fields are always present.",
+"fields":{
+"pointsHave":{
+"desc":"Points collected by the town.",
+"type":"number"
+},
+"pointsNeed":{
+"desc":"Points the town needs.",
+"type":"number"
+},
+"questCount":{
+"desc":"Number of quests in the town quest.",
+"type":"number"
+},
+"questsDone":{
+"desc":"Number of those quests that are done.",
+"type":"number"
+},
+"town":{
+"desc":"Town label; empty string when unknown.",
+"type":"string"
+},
+"yourPoints":{
+"desc":"Your own points; 0 when you are not on the top list.",
+"type":"number"
+},
+"yourRank":{
+"desc":"Your rank on the town board, 1 is first; 0 when you are not ranked (not on the top list).",
+"type":"number"
+}
+},
+"group":"c-world"
+}
+}
+}

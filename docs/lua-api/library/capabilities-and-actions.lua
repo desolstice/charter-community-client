@@ -1,0 +1,37 @@
+---@meta
+-- Charter addon API: capabilities-and-actions. Capabilities an addon can request and the protected actions with their tiers.
+-- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
+-- Unofficial community-made client, not affiliated with the game's developers.
+-- Read with: saved-variables-and-toc, ui-replacement
+
+---Capabilities an addon can ask for with ## X-Capabilities.
+---@alias Capability
+---| "abilities.read" # Grants read access to your own ability cooldowns, action bars and cast state (C_Ability, C_ActionBar, C_Cast). Never exposes other players' cooldowns or casts. Functions return nil while it is missing. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "auras.read" # Grants read access to the buffs and debuffs on yourself, your target and your party members (C_Aura). Never exposes auras of anyone else. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "combat.thirdparty" # Grants delivery of COMBAT_EVENT entries where neither side is you, your pet or your group (strangers fighting nearby). Without it those events are silently dropped before they reach the addon; events involving you or your group are always delivered. Only meaningful for damage meters. Granted by the host: only to addons shipped with the client, not to addons the player installed. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "content.read" # Grants read access to game definitions: items, abilities, effects (auras) and quests, and their tooltip lines (C_Content, GetItemInfo, GetAbilityInfo, GetClassInfo). Exposes static game data only, never account or other players' data. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "housing.read" # Grants read access to your own housing lot and build mode state (C_Housing, C_Build). Never exposes other players' lots. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "input.read" # Grants read access to modifier key state and whether the pointer is over the game interface (C_Input). Never exposes typed text or other key presses. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "inventory.read" # Grants read access to your own bags, equipment, held tools and the container you currently have open (C_Container). Never exposes other players' inventories. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "locale.read" # Grants read access to the current locale, shared game strings, coin text and the font role list (C_Locale). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "map.read" # Grants read access to your own position band, points of interest and map pins (C_Map). Never exposes the positions of other players. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "party.read" # Grants read access to your party roster, leader and the unit data of party members (C_Party, party1 to party4 unit tokens). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "player.read" # Grants read access to your own experience, coin, stats, stamina, breath and power values (C_Player). Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "quests.read" # Grants read access to your own quest log and the town quest state (C_Quest, C_TownQuest). Never exposes other players' quests. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+---| "units.anchor" # Grants frames that follow the head of the player, target or a party member on screen (world labels and unit anchors). The addon never receives screen or world coordinates, only a frame that moves. Granted by the host: automatically to every running addon. An X-Capabilities line in the toc is informational only and neither requests nor grants it.
+
+---Protected action ids for Charter.UI.Do and ## RequestedActions.
+---@alias ProtectedAction
+---| "bar.use" # Presses a slot of the action bar as if the player clicked it: casts the ability, uses the tool or consumes the item in that slot. Arguments: bar (1 main bar, 2 second bar, 3 consumables bar) and slot (1-based slot number on that bar). tier T2
+---| "companions.dismiss" # Dismisses your companions, the same as the dismiss button of the default player frame. Takes no arguments. tier T2
+---| "companions.heel" # Calls your companions to heel, the same as the heel button of the default player frame. Takes no arguments. tier T2
+---| "equip.set" # Wears the item in a bag slot in the named equipment slot. Arguments: slot (0-based bag slot index of the item) and to (equipment slot name, see the actionEquipTargets constant). tier T2
+---| "equip.unequip" # Takes off the item worn in an equipment slot (or puts away the held tool). Argument: slot (equipment slot name, see the actionUnequipSlots constant). tier T2
+---| "item.drop" # Drops (or destroys, for unique items) the stack in a bag slot. Argument: slot (0-based bag slot index). The call does not drop anything itself: it makes the game open its own confirmation dialog describing the stack, and the item is dropped only if the player accepts that dialog. tier T3
+---| "item.move" # Moves or splits a stack inside your bags, as a drag does. Arguments: from (0-based source slot), to (0-based destination slot) and optional count (how many to move; the whole stack when omitted). tier T2
+---| "item.use" # Uses, equips, places or rides the stack in a bag slot, the same as clicking it in the default bag window. Argument: slot (0-based bag slot index). tier T2
+---| "party.invite" # Invites your current target to your party, the same as the Invite button of the default target frame. Takes no arguments; the player to invite is whatever you currently target. tier T2
+---| "target.clear" # Clears your current target. Takes no arguments. Succeeds even when nothing is targeted. tier T2
+---| "target.set" # Targets your pet or a party member. Argument: unit (see the actionTargetUnits constant). tier T2
+---| "unit.menu" # Opens the context menu of your current target (trade, inspect, follow, party) at the pointer, as a right click on the default unit frame does. Takes no arguments. tier T0
+---| "window.toggle" # Opens or closes one of the game's own windows. Argument: id (window name, see the windowIds constant). tier T0

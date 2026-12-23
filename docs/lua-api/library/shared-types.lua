@@ -1,0 +1,57 @@
+---@meta
+-- Charter addon API: shared-types. Type names used by the other files (unit tokens, info tables).
+-- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
+-- Unofficial community-made client, not affiliated with the game's developers.
+
+---An ability, item or quest id as the game names it: a string of 1 to 64 letters, digits and _ . : - or a whole number (converted to its text).
+---@alias GameId string|number
+
+---A unit token. Case does not matter. 'raidN' goes up to raid40.
+---@alias UnitToken
+---| "player"
+---| "target"
+---| "pet"
+---| "party1"
+---| "party2"
+---| "party3"
+---| "party4"
+---| "raid1"
+---| "raid2"
+---| "raid3"
+---| "raid4"
+---| "raid5"
+---| "raid6"
+---| "raid7"
+---| "raid8"
+---| "raid9"
+---| "raid10"
+---| "raid11"
+---| "raid12"
+---| "raid13"
+---| "raid14"
+---| "raid15"
+---| "raid16"
+---| "raid17"
+---| "raid18"
+---| "raid19"
+---| "raid20"
+---| "raid21"
+---| "raid22"
+---| "raid23"
+---| "raid24"
+---| "raid25"
+---| "raid26"
+---| "raid27"
+---| "raid28"
+---| "raid29"
+---| "raid30"
+---| "raid31"
+---| "raid32"
+---| "raid33"
+---| "raid34"
+---| "raid35"
+---| "raid36"
+---| "raid37"
+---| "raid38"
+---| "raid39"
+---| "raid40"

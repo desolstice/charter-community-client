@@ -1,0 +1,1573 @@
+{
+"group":"frames-drawing",
+"methods":{
+"Frame:CreateFontString":{
+"desc":"Creates a FontString (text region) owned by this frame and returns it.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error on UIParent, on a bad layer name, or when the per-addon or total font string limit is reached.",
+"Without a template the text is white at the default size, and has no size or anchors: set anchors with SetPoint or the text is placed in the centre of the frame."
+],
+"params":[
+{
+"desc":"Optional name. Not stored as a global.",
+"name":"name",
+"optional":true,
+"type":"string"
+},
+{
+"desc":"Draw layer, case-insensitive. Default OVERLAY.",
+"name":"layer",
+"optional":true,
+"type":"\"BACKGROUND\"|\"BORDER\"|\"ARTWORK\"|\"OVERLAY\"|\"HIGHLIGHT\""
+},
+{
+"desc":"Font template name: GameFontNormal, GameFontHighlight, GameFontNormalSmall, GameFontHighlightSmall, GameFontNormalLarge, GameFontHighlightLarge, GameFontDisable or GameFontDisableSmall. Sets size and colour; other names are ignored.",
+"name":"template",
+"optional":true,
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"The new region.",
+"name":"fontString",
+"type":"FontString"
+}
+]
+},
+"Frame:CreateTexture":{
+"desc":"Creates a Texture region owned by this frame and returns it.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error on UIParent, on a bad layer name, or when the per-addon or total texture limit is reached.",
+"A new texture draws nothing until SetColorTexture or SetTexture is called, and it needs a size or anchors."
+],
+"params":[
+{
+"desc":"Optional name. Not stored as a global.",
+"name":"name",
+"optional":true,
+"type":"string"
+},
+{
+"desc":"Draw layer, case-insensitive. Default ARTWORK.",
+"name":"layer",
+"optional":true,
+"type":"\"BACKGROUND\"|\"BORDER\"|\"ARTWORK\"|\"OVERLAY\"|\"HIGHLIGHT\""
+}
+],
+"returns":[
+{
+"desc":"The new region.",
+"name":"texture",
+"type":"Texture"
+}
+]
+},
+"Frame:EnablePie":{
+"desc":"Turns the frame into a pie chart. Required before any other pie method on the frame.",
+"example":"local pie = CreateFrame(\"Frame\", nil, UIParent)\npie:SetSize(120, 120)\npie:EnablePie()\npie:SetPieSlices({60, 30, 10}, {{1,0,0}, {0,1,0}, {0,0,1}})",
+"group":"frames-drawing",
+"notes":[
+"Calling it again on a frame that already is a pie does nothing.",
+"Raises an error on UIParent.",
+"A pie frame fires the OnSliceEnter and OnSliceLeave scripts (arguments: self, sliceIndex) when the pointer moves between slices; the frame needs EnableMouse for hover to work.",
+"Slice indexes are 1-based. The pie is a circle centred in the frame and sized to fit it."
+]
+},
+"Frame:GetPieHighlight":{
+"desc":"Returns the highlighted slice index set with SetPieHighlight.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when the frame has not called EnablePie."
+],
+"returns":[
+{
+"desc":"1-based slice index, or 0 when no slice is highlighted",
+"name":"index",
+"type":"number"
+}
+]
+},
+"Frame:GetPieHover":{
+"desc":"Returns the slice currently under the pointer.",
+"group":"frames-drawing",
+"notes":[
+"Updated once per rendered frame, the same moment OnSliceEnter and OnSliceLeave fire.",
+"Raises an error when the frame has not called EnablePie."
+],
+"returns":[
+{
+"desc":"1-based slice index, or 0 when the pointer is not over a slice or not over the frame",
+"name":"index",
+"type":"number"
+}
+]
+},
+"Frame:GetPieSlice":{
+"desc":"Returns the value, share and colour of one slice.",
+"group":"frames-drawing",
+"notes":[
+"Returns nil (one value) when the index is below 1 or above the current slice count; a missing or non-numeric index counts as 0.",
+"Raises an error when the frame has not called EnablePie."
+],
+"params":[
+{
+"desc":"1-based slice index",
+"name":"index",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"the slice value as set",
+"name":"value",
+"type":"number?"
+},
+{
+"desc":"share of the whole pie, 0..1",
+"name":"fraction",
+"type":"number?"
+},
+{
+"desc":"red, 0..1",
+"name":"r",
+"type":"number?"
+},
+{
+"desc":"green, 0..1",
+"name":"g",
+"type":"number?"
+},
+{
+"desc":"blue, 0..1",
+"name":"b",
+"type":"number?"
+}
+],
+"stability":"partial",
+"stubNote":"Returns only nil when the index has no slice; with a valid index it returns five values."
+},
+"Frame:GetPieSliceAt":{
+"desc":"Returns the slice at a point given in the frame's own coordinates.",
+"group":"frames-drawing",
+"notes":[
+"A missing or non-numeric coordinate is treated as -1.",
+"Raises an error when the frame has not called EnablePie."
+],
+"params":[
+{
+"desc":"pixels from the frame's left edge (origin is the bottom-left corner)",
+"name":"x",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"pixels up from the frame's bottom edge",
+"name":"y",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"1-based slice index, or 0 when the point is outside the pie",
+"name":"index",
+"type":"number"
+}
+]
+},
+"Frame:GetPieSliceCount":{
+"desc":"Returns the number of slices of the pie.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when the frame has not called EnablePie."
+],
+"returns":[
+{
+"desc":"slice count, 0 to 24",
+"name":"count",
+"type":"number"
+}
+]
+},
+"Frame:SetBackdrop":{
+"desc":"Turns the frame's plain background and border on or off. Only the border thickness is read from the table.",
+"example":"f:SetBackdrop({edgeSize = 1})\nf:SetBackdropColor(0, 0, 0, 0.7)\nf:SetBackdropBorderColor(1, 0.82, 0, 1)",
+"group":"frames-drawing",
+"notes":[
+"When the frame has no background colour yet, a dark one (0.05, 0.05, 0.05, 0.8) is set. Change it with SetBackdropColor.",
+"The border colour comes from SetBackdropBorderColor (default opaque white) and works in either call order.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"A table with edgeSize, or true for a one unit border. nil or false removes the border and the background.",
+"name":"backdrop",
+"optional":true,
+"type":"WidgetBackdrop|boolean?"
+}
+]
+},
+"Frame:SetBackdropBorderColor":{
+"desc":"Sets the border colour used by SetBackdrop.",
+"group":"frames-drawing",
+"notes":[
+"The colour is remembered and applied when the border exists. Raises an error on UIParent or when r, g or b is not a number."
+],
+"params":[
+{
+"desc":"Red 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1.",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetBackdropColor":{
+"desc":"Sets the background colour of the frame.",
+"group":"frames-drawing",
+"notes":[
+"Values are clamped to 0..1. Colours are 0..1, not 0..255. Raises an error on UIParent or when r, g or b is not a number."
+],
+"params":[
+{
+"desc":"Red 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1.",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetBackgroundColor":{
+"desc":"Sets the background colour of the frame. Same effect as SetBackdropColor.",
+"group":"frames-drawing",
+"notes":[
+"Values are clamped to 0..1. Silently ignored on UIParent. Raises an error when r, g or b is not a number."
+],
+"params":[
+{
+"desc":"Red 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1 (also used when a is not a number).",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetCard":{
+"desc":"Attaches a hover card in the game's own style that shows while the pointer is over the frame. With no arguments (or nil heading) it removes the card.",
+"example":"btn:EnableMouse(true)\nbtn:SetCard(\"Sword\", 1, 0.8, 0, \"A sharp blade.\", \"<color=#00ff00>+3 damage</color>\")",
+"group":"frames-drawing",
+"notes":[
+"The frame needs EnableMouse for the card to show.",
+"Heading is cut to 80 characters, text to 600 and compare to 400; control characters are removed; any rich tag other than <b>, <i> and <color=#rrggbb> is dropped from compare.",
+"Colours are clamped to 0..1.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"card title; call SetCard() or SetCard(nil) to remove the card",
+"name":"heading",
+"type":"string|number"
+},
+{
+"desc":"heading red 0..1, default 1",
+"name":"r",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"heading green 0..1, default 1",
+"name":"g",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"heading blue 0..1, default 1",
+"name":"b",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"body text; pass \"\" for none",
+"name":"text",
+"type":"string|number"
+},
+{
+"desc":"extra comparison lines, may use the tags <b>, <i> and <color=#rrggbb> (gain and loss lines); pass nil for none",
+"name":"compare",
+"type":"string"
+}
+]
+},
+"Frame:SetClipsChildren":{
+"desc":"Clips the frame's children and textures to the frame's rectangle.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"true to clip; false or omitted turns clipping off",
+"name":"clips",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Frame:SetControlStyle":{
+"desc":"Gives a Button, CheckButton or EditBox the game's own control look and behaviour: hover, pressed and disabled tints for \"button\", the game's input field for \"input\". With no argument it returns the frame to a plain frame.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when \"button\" is used on anything but a Button or CheckButton, when \"input\" is used on anything but an EditBox, or when the string is anything else. A non-string argument is treated as nil (resets).",
+"The control gets the game's colours and no keyboard navigation.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"\"button\" or \"input\"; nil or omitted resets",
+"name":"style",
+"optional":true,
+"type":"DrawingControlStyle"
+}
+]
+},
+"Frame:SetFillAmount":{
+"desc":"Sets how much of the frame's image is drawn when the frame is in filled mode (see SetFilled).",
+"group":"frames-drawing",
+"notes":[
+"The value is stored on any frame, but it only has a visible effect after SetFilled and with a skin image (see SetSkin).",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"0..1, clamped; 0 draws nothing, 1 draws the whole image",
+"name":"amount",
+"type":"number"
+}
+]
+},
+"Frame:SetFillInsets":{
+"desc":"StatusBar only. Sets pixel insets of the bar fill from the bar's edges and draws the fill by scaling, as the game's own bars do.",
+"group":"frames-drawing",
+"kinds":[
+"StatusBar"
+],
+"notes":[
+"Each inset is clamped to 0..64.",
+"Order is left, top, right, bottom.",
+"Raises an error on frames that are not a StatusBar and on UIParent."
+],
+"params":[
+{
+"desc":"left inset in pixels, default 0",
+"name":"left",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"top inset in pixels, default 0",
+"name":"top",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"right inset in pixels, default 0",
+"name":"right",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"bottom inset in pixels, default 0",
+"name":"bottom",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"\"grow\" makes the fill grow from its right edge like the game's plain bars; anything else (pass nil) keeps a scaled inset rectangle",
+"name":"mode",
+"type":"string"
+}
+]
+},
+"Frame:SetFilled":{
+"desc":"Draws the frame's skin image as a filled shape, for cooldown sweeps and bars. SetFillAmount then moves the fill. With no arguments it turns filled mode off.",
+"example":"f:SetSkin(\"disc\")\nf:SetFilled(\"radial\", \"top\", true)\nf:SetFillAmount(0.4)",
+"group":"frames-drawing",
+"notes":[
+"Names are lowercase and matched exactly.",
+"Raises an error for an unknown method or an origin the method does not have (origin is required whenever method is given).",
+"Needs an image: set one with SetSkin first.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"\"horizontal\", \"vertical\" or \"radial\"; call SetFilled() with no argument to turn filled mode off",
+"name":"method",
+"type":"DrawingFillMethod"
+},
+{
+"desc":"horizontal: \"left\" or \"right\"; vertical: \"bottom\" or \"top\"; radial: \"bottom\", \"right\", \"top\" or \"left\"",
+"name":"origin",
+"type":"DrawingFillOrigin"
+},
+{
+"desc":"radial direction, default true",
+"name":"clockwise",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Frame:SetFont":{
+"desc":"EditBox only. Sets the text font role and size of the edit box.",
+"group":"frames-drawing",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Raises an error for an unknown role (a file path is not a role) and on frames that are not an EditBox.",
+"Colour and insets set earlier with SetTextColor and SetTextInsets are kept.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"font role name",
+"name":"role",
+"type":"DrawingFontRole"
+},
+{
+"desc":"font size, default 13, clamped to 6..48",
+"name":"size",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetGradientSkin":{
+"desc":"Gives the frame a rounded gradient box with an optional edge as its background, nine-sliced. The backdrop colour tints it (white when none is set). SetSkin() or SetGradientSkin() with no argument removes it.",
+"example":"f:SetGradientSkin({0.2,0.2,0.3,1}, {0.1,0.1,0.15,1}, {1,1,1,0.5}, 6)",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when top is not a table with numeric r, g, b in positions 1 to 3, when a given edge is not such a table, or when the radius is outside 1 to 16.",
+"Parts are 0..1; alpha defaults to 1 and is stored with 8 bits per channel.",
+"It replaces any skin set with SetSkin.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"colour at the top {r, g, b, a} (0..1); nil or omitted removes the skin",
+"name":"top",
+"optional":true,
+"type":"DrawingColorTable"
+},
+{
+"desc":"colour at the bottom; if omitted or not a colour table the top colour is used",
+"name":"bottom",
+"optional":true,
+"type":"DrawingColorTable"
+},
+{
+"desc":"edge colour; nil or alpha 0 draws no edge",
+"name":"edge",
+"optional":true,
+"type":"DrawingColorTable?"
+},
+{
+"desc":"corner radius in pixels, 1 to 16, default 3",
+"name":"radius",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetOutline":{
+"desc":"Draws an outline effect around the frame's backdrop colour. With no number as the first argument it removes the outline.",
+"group":"frames-drawing",
+"notes":[
+"Calling frame:SetOutline() with no arguments (or a non-number first argument) removes it. In that case r, g and b are not read.",
+"The outline alpha follows the frame's backdrop alpha.",
+"Colours are clamped to 0..1.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"horizontal offset in pixels, default 1, clamped to -8..8",
+"name":"dx",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"vertical offset in pixels, default -1, clamped to -8..8",
+"name":"dy",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetOwnCanvas":{
+"desc":"Makes the frame draw on its own render canvas, so only this frame is rebuilt when it changes. A performance hint for frames that change often.",
+"group":"frames-drawing",
+"notes":[
+"Has no visible effect on the picture. Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"true to use an own canvas; false or omitted turns it off",
+"name":"enabled",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Frame:SetPieCount":{
+"desc":"Sets the number of slices of the pie. Slices beyond the new count are dropped from the drawing.",
+"group":"frames-drawing",
+"notes":[
+"A highlighted or hovered slice above the new count is cleared.",
+"Raises an error when the frame has not called EnablePie."
+],
+"params":[
+{
+"desc":"slice count, clamped to 0..24; missing or non-numeric counts as 0",
+"name":"count",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetPieHighlight":{
+"desc":"Highlights one slice of the pie.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when the frame has not called EnablePie."
+],
+"params":[
+{
+"desc":"1-based slice index; 0, missing or out of range clears the highlight",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetPieSlice":{
+"desc":"Sets the value and colour of one slice. The slice count grows to include the index.",
+"group":"frames-drawing",
+"notes":[
+"Colours omitted reset to white (1, 1, 1), not to the previous colour.",
+"Raises an error when the frame has not called EnablePie."
+],
+"params":[
+{
+"desc":"1-based slice index, 1 to 24; any other index is ignored without error",
+"name":"index",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"slice weight; the pie size of each slice is its share of the total. Negative, NaN, infinite or missing counts as 0",
+"name":"value",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"red 0..1, default 1",
+"name":"r",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"green 0..1, default 1",
+"name":"g",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"blue 0..1, default 1",
+"name":"b",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetPieSlices":{
+"desc":"Sets all slices at once from an array of values and an optional array of colours. The slice count becomes the length of values.",
+"example":"pie:SetPieSlices({120, 80, 40}, {{1,0.2,0.2}, {0.2,1,0.2}, {0.2,0.2,1}})",
+"group":"frames-drawing",
+"notes":[
+"Raises an error when values is not a table, and when the frame has not called EnablePie.",
+"Unlike SetPieSlice, a missing colour keeps the old one."
+],
+"params":[
+{
+"desc":"array of slice values; entries that are not numbers count as 0; entries past the 24th are ignored",
+"name":"values",
+"type":"number[]"
+},
+{
+"desc":"array of {r, g, b} tables (0..1), index-aligned with values; a missing entry keeps that slice's previous colour",
+"name":"colors",
+"optional":true,
+"type":"number[][]"
+}
+]
+},
+"Frame:SetSkin":{
+"desc":"Gives the frame one of the game's own pieces of box art as its background. The backdrop colour tints it (white when none is set). With no argument it removes the skin.",
+"example":"f:SetSkin(\"round:6\")\nf:SetBackdropColor(0.1, 0.1, 0.1, 0.9)",
+"group":"frames-drawing",
+"notes":[
+"Valid names: wood, parch, white, disc, ring, diamond, diamondFill, arrow; round:N (white box with rounded corners, N from 1 to 32, for example round:6); hideFrame, hidePage, hideFade, hideNeedle (box art of the hide window); icon:NAME with NAME one of report, config, file, reset, left, right, down, up, close, lock, graph, plus, minus, skull, pie, eraser, unlock, grip (small pixel icons that the backdrop colour tints).",
+"Names are case-sensitive. An unknown name raises an error.",
+"Replaces a skin set with SetGradientSkin.",
+"Raises an error on UIParent."
+],
+"params":[
+{
+"desc":"skin name (see notes); call SetSkin() or SetSkin(nil) to remove the skin",
+"name":"name",
+"type":"string"
+}
+]
+},
+"Frame:SetTextColor":{
+"desc":"EditBox only. Sets the text colour of the edit box.",
+"group":"frames-drawing",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Colours are clamped to 0..1.",
+"Raises an error on frames that are not an EditBox and on UIParent."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetTextInsets":{
+"desc":"EditBox only. Sets the padding between the edit box border and its text.",
+"group":"frames-drawing",
+"kinds":[
+"EditBox"
+],
+"notes":[
+"Order is left, right, top, bottom. Each value is clamped to 0..64.",
+"Raises an error on frames that are not an EditBox and on UIParent."
+],
+"params":[
+{
+"desc":"left inset in pixels, default 0",
+"name":"left",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"right inset in pixels, default 0",
+"name":"right",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"top inset in pixels, default 0",
+"name":"top",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"bottom inset in pixels, default 0",
+"name":"bottom",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetUiScroll":{
+"desc":"ScrollFrame only. Switches the scroll frame to the game's own scroll view: mouse wheel steps, drag scrolling and inertia, clamped to the content. The scroll position is then owned by the game's view.",
+"group":"frames-drawing",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"The mouse wheel moves the content 25 pixels per step.",
+"While it is on, the host never moves the scroll child itself, so SetVerticalScroll will not control the position.",
+"Raises an error on frames that are not a ScrollFrame and on UIParent."
+],
+"params":[
+{
+"desc":"true to use the game's scroll view; false or omitted turns it off",
+"name":"enabled",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Region:GetStringHeight":{
+"desc":"Returns the height of the text at the width the region has.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture."
+],
+"returns":[
+{
+"desc":"pixels; wraps at the region width, or the width its two anchors give",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Region:GetStringSizeAtScale":{
+"desc":"Measures the text as the game's text component sizes it at a given canvas scale.",
+"group":"frames-drawing",
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Returns 0, 0 when the text is empty.",
+"Measures on demand (not cached); use it for one-off sizing, not every frame."
+],
+"params":[
+{
+"desc":"canvas scale, clamped to 0.25..8",
+"name":"scale",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"text width at that scale",
+"name":"width",
+"type":"number"
+},
+{
+"desc":"text height at that scale",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Region:GetStringWidth":{
+"desc":"Returns the width of the text on one line.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture."
+],
+"returns":[
+{
+"desc":"pixels",
+"name":"width",
+"type":"number"
+}
+]
+},
+"Region:GetText":{
+"desc":"Returns the text of the font string.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture."
+],
+"returns":[
+{
+"desc":"the current text (after control characters were removed and the length cap applied)",
+"name":"text",
+"type":"string"
+}
+]
+},
+"Region:GetTexture":{
+"desc":"Returns the icon name set with SetTexture.",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString."
+],
+"returns":[
+{
+"desc":"the icon name, or nil when the texture is a plain colour or has none",
+"name":"icon",
+"type":"string?"
+}
+]
+},
+"Region:SetBlendMode":{
+"desc":"Sets how the texture is drawn over what is behind it.",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Raises an error for any other value."
+],
+"params":[
+{
+"desc":"\"BLEND\" or \"ADD\"",
+"name":"mode",
+"type":"RegionBlendMode"
+}
+]
+},
+"Region:SetColorTexture":{
+"desc":"Fills the texture with a solid colour. Replaces any icon set with SetTexture.",
+"example":"tex:SetColorTexture(0.1, 0.1, 0.1, 0.8)",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Components are clamped to 0..1."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetDrawLayer":{
+"desc":"Sets the draw layer of the region within its frame.",
+"group":"frames-drawing",
+"notes":[
+"Raises an error for any other name.",
+"Only the layer is read; a sub-level argument is ignored."
+],
+"params":[
+{
+"desc":"BACKGROUND, BORDER, ARTWORK, OVERLAY or HIGHLIGHT",
+"name":"layer",
+"type":"RegionDrawLayer"
+}
+]
+},
+"Region:SetFont":{
+"desc":"Sets the font size and bold flag, or a font role and size. Three call forms: SetFont(role, size), SetFont(size [, flags]), SetFont(path, size [, flags]).",
+"example":"fs:SetFont(\"display\", 18)",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"With a role and a size the role is used; otherwise the font is the game's body font, bold when flags contains \"BOLD\" (case-insensitive). A file path is never loaded: fonts come from the game's own set.",
+"Size is clamped to 6..48 and defaults to 13.",
+"A role name without a size is not recognised as a role (the size becomes 13 and the font stays the body font); use SetFontRole to set a role."
+],
+"params":[
+{
+"desc":"a font role name (body, bodyMedium, bodyBold, extrabold, italic, display, displayBold, title) when followed by a size, or a size, or a file path (ignored)",
+"name":"fontOrSize",
+"optional":true,
+"type":"string|number"
+},
+{
+"desc":"the size when the first argument is a role or a path; the flags string when the first argument is a size",
+"name":"sizeOrFlags",
+"optional":true,
+"type":"number|string"
+},
+{
+"desc":"flags string; only used with the (path, size, flags) form",
+"name":"flags",
+"optional":true,
+"type":"string"
+}
+]
+},
+"Region:SetFontRole":{
+"desc":"Sets the font to a named role of the game's font set and a size.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Raises an error for an unknown role name."
+],
+"params":[
+{
+"desc":"font role name",
+"name":"role",
+"type":"DrawingFontRole"
+},
+{
+"desc":"font size, default 13, clamped to 6..48",
+"name":"size",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetGradient":{
+"desc":"Draws a two colour gradient across the texture, multiplied with the texture's colour. With no argument it removes the gradient.",
+"example":"tex:SetColorTexture(1, 1, 1, 1)\ntex:SetGradient(\"VERTICAL\", 0.9,0.9,0.9,1, 0.3,0.3,0.3,1)",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Components are clamped to 0..1.",
+"Raises an error for any orientation other than VERTICAL or HORIZONTAL (case-insensitive). When the orientation is given, the six colour parts r1 to b2 are required.",
+"This is the plain 9-number form, not the table-based form of other game clients."
+],
+"params":[
+{
+"desc":"\"VERTICAL\" (first colour on top) or \"HORIZONTAL\" (first colour on the left); call SetGradient() with no argument to remove the gradient",
+"name":"orientation",
+"type":"RegionGradientOrientation"
+},
+{
+"desc":"first colour red 0..1",
+"name":"r1",
+"type":"number"
+},
+{
+"desc":"first colour green 0..1",
+"name":"g1",
+"type":"number"
+},
+{
+"desc":"first colour blue 0..1",
+"name":"b1",
+"type":"number"
+},
+{
+"desc":"first colour alpha 0..1, default 1",
+"name":"a1",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"second colour red 0..1",
+"name":"r2",
+"type":"number"
+},
+{
+"desc":"second colour green 0..1",
+"name":"g2",
+"type":"number"
+},
+{
+"desc":"second colour blue 0..1",
+"name":"b2",
+"type":"number"
+},
+{
+"desc":"second colour alpha 0..1, default 1",
+"name":"a2",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetJustifyH":{
+"desc":"Sets the horizontal text alignment.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Raises an error for any other value."
+],
+"params":[
+{
+"desc":"LEFT, CENTER or RIGHT",
+"name":"justify",
+"type":"RegionJustifyH"
+}
+]
+},
+"Region:SetJustifyV":{
+"desc":"Sets the vertical text alignment.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Raises an error for any other value."
+],
+"params":[
+{
+"desc":"TOP, MIDDLE or BOTTOM",
+"name":"justify",
+"type":"RegionJustifyV"
+}
+]
+},
+"Region:SetPivot":{
+"desc":"Sets where the text sits inside its rectangle. The game's stretched labels use the centre (0.5, 0.5), placed labels the top left (0, 1).",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Values are clamped to 0..1."
+],
+"params":[
+{
+"desc":"horizontal pivot 0..1, 0 is left",
+"name":"px",
+"type":"number"
+},
+{
+"desc":"vertical pivot 0..1, 0 is bottom, 1 is top",
+"name":"py",
+"type":"number"
+}
+]
+},
+"Region:SetRichText":{
+"desc":"Allows a few formatting tags in the text.",
+"example":"fs:SetRichText(true)\nfs:SetText(\"<color=#ff8800>Warning</color> <b>now</b>\")",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Allowed tags: <b>, <i> and <color=#rrggbb>. Everything else is stripped from the text.",
+"The current text is sanitised when you turn it on, and later text set with SetText is sanitised too."
+],
+"params":[
+{
+"desc":"true to enable; false or omitted disables",
+"name":"enabled",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Region:SetShadowColor":{
+"desc":"Turns on a drop shadow behind the text, with a colour. Keeps the current shadow offset, or 1, -1 when none was set.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Components are clamped to 0..1.",
+"Remove the shadow with SetShadowOffset(0, 0)."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetShadowOffset":{
+"desc":"Sets the shadow offset of the text. An offset of 0, 0 removes the shadow.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"When a shadow is turned on by this call without a colour first, it is black with alpha 0.5; an existing colour is kept."
+],
+"params":[
+{
+"desc":"horizontal offset in pixels, default 0, clamped to -8..8",
+"name":"x",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"vertical offset in pixels, default 0, clamped to -8..8",
+"name":"y",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetTexCoord":{
+"desc":"Selects the part of the texture image that is drawn.",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Order is left, right, top, bottom, each clamped to 0..1. Only this 4-number form exists; the 8-number form is not supported.",
+"The default is 0, 1, 0, 1 (the whole image)."
+],
+"params":[
+{
+"desc":"0..1",
+"name":"left",
+"type":"number"
+},
+{
+"desc":"0..1",
+"name":"right",
+"type":"number"
+},
+{
+"desc":"0..1",
+"name":"top",
+"type":"number"
+},
+{
+"desc":"0..1",
+"name":"bottom",
+"type":"number"
+}
+]
+},
+"Region:SetText":{
+"desc":"Sets the text of the font string.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Control characters are removed and the text is cut to the host's per-string limit; text longer than the limit is truncated, not rejected.",
+"Raises an error when all the addon's font strings together would exceed the host's total text limit, or when the argument is a table, function or boolean.",
+"With SetRichText on, tags other than <b>, <i> and <color=#rrggbb> are stripped."
+],
+"params":[
+{
+"desc":"text to show; a number is written with up to three decimals; nil gives empty text",
+"name":"text",
+"type":"string|number|nil"
+}
+]
+},
+"Region:SetTextColor":{
+"desc":"Sets the text colour.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Components are clamped to 0..1."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetTextOutline":{
+"desc":"Draws an outline around the text. With no number as the first argument it removes the outline.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Calling fs:SetTextOutline() with no arguments removes the outline; r, g and b are then not read. Colours are clamped to 0..1."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"horizontal offset in pixels, default 1, clamped to -8..8",
+"name":"dx",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"vertical offset in pixels, default -1, clamped to -8..8",
+"name":"dy",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetTexture":{
+"desc":"Sets what the texture shows: a game icon by name, a solid colour (number form) or nothing (nil).",
+"example":"tex:SetTexture(\"sword_iron\")\ntex:SetTexture(1, 0, 0, 0.5)",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Icon name: 1 to 64 characters, letters, digits, _ and - only. File paths, dots and slashes raise an error. The host does not know which names exist: an unknown (but well formed) name draws nothing. Names are the game's own item and ability icon ids.",
+"Number form: SetTexture(r, g, b, a) is the same as SetColorTexture. Components are clamped to 0..1; missing ones default to 1.",
+"SetTexture(nil) clears the image and leaves a fully transparent colour.",
+"Use SetTexCoord to crop and SetVertexColor to tint."
+],
+"params":[
+{
+"desc":"a game icon name, or the red component 0..1 of a solid colour, or nil to clear",
+"name":"textureOrR",
+"type":"string|number|nil"
+},
+{
+"desc":"green 0..1 (colour form), default 1",
+"name":"g",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"blue 0..1 (colour form), default 1",
+"name":"b",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"alpha 0..1 (colour form), default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetTruncate":{
+"desc":"Sets whether lines that do not fit the region height are cut off.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture."
+],
+"params":[
+{
+"desc":"true cuts lines that do not fit (the game's own label behaviour); false or omitted draws them over the rest as the classic WoW fonts do",
+"name":"truncate",
+"optional":true,
+"type":"boolean"
+}
+]
+},
+"Region:SetVertexColor":{
+"desc":"Tints the texture by multiplying its colour.",
+"group":"frames-drawing",
+"kinds":[
+"Texture"
+],
+"notes":[
+"Only available on a Texture; raises an error on a FontString.",
+"Components are clamped to 0..1.",
+"Applies to both icons and solid colours."
+],
+"params":[
+{
+"desc":"red 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"alpha 0..1, default 1",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetWordWrap":{
+"desc":"Sets whether the text wraps at the region width.",
+"group":"frames-drawing",
+"kinds":[
+"FontString"
+],
+"notes":[
+"Only available on a FontString; raises an error on a Texture.",
+"Wrapping only has an effect when the region has a width."
+],
+"params":[
+{
+"desc":"true wraps; false or omitted does not wrap",
+"name":"wrap",
+"optional":true,
+"type":"boolean"
+}
+]
+}
+},
+"purpose":"Textures, font strings, colours, gradients, skins, backdrops, blend modes, shadows, outlines, pie charts and bar trails.",
+"readWith":[
+"frames-core",
+"constants"
+],
+"types":{
+"DrawingColorTable":{
+"alias":"number[]",
+"desc":"A colour as an array {r, g, b, a}, each part 0..1. Alpha is optional and defaults to 1.",
+"group":"frames-drawing"
+},
+"DrawingControlStyle":{
+"desc":"The game's own control behaviour: \"button\" for a Button or CheckButton, \"input\" for an EditBox.",
+"group":"frames-drawing",
+"values":[
+"button",
+"input"
+]
+},
+"DrawingFillMethod":{
+"desc":"How a filled frame is drawn by Frame:SetFilled.",
+"group":"frames-drawing",
+"values":[
+"horizontal",
+"vertical",
+"radial"
+]
+},
+"DrawingFillOrigin":{
+"desc":"Where the fill starts. horizontal accepts left or right, vertical accepts bottom or top, radial accepts bottom, right, top or left.",
+"group":"frames-drawing",
+"values":[
+"left",
+"right",
+"bottom",
+"top"
+]
+},
+"DrawingFontRole":{
+"desc":"A named font of the game's own font set. Matching is case-insensitive. A font file path is never accepted.",
+"group":"frames-drawing",
+"values":[
+"body",
+"bodyMedium",
+"bodyBold",
+"extrabold",
+"italic",
+"display",
+"displayBold",
+"title"
+]
+},
+"RegionBlendMode":{
+"desc":"How a texture is combined with what is behind it. Case-insensitive.",
+"group":"frames-drawing",
+"values":[
+"BLEND",
+"ADD"
+]
+},
+"RegionDrawLayer":{
+"desc":"Draw layer of a texture or font string inside its frame, back to front. Case-insensitive.",
+"group":"frames-drawing",
+"values":[
+"BACKGROUND",
+"BORDER",
+"ARTWORK",
+"OVERLAY",
+"HIGHLIGHT"
+]
+},
+"RegionGradientOrientation":{
+"desc":"Direction of a texture gradient. Case-insensitive.",
+"group":"frames-drawing",
+"values":[
+"VERTICAL",
+"HORIZONTAL"
+]
+},
+"RegionJustifyH":{
+"desc":"Horizontal text alignment. Case-insensitive.",
+"group":"frames-drawing",
+"values":[
+"LEFT",
+"CENTER",
+"RIGHT"
+]
+},
+"RegionJustifyV":{
+"desc":"Vertical text alignment. Case-insensitive.",
+"group":"frames-drawing",
+"values":[
+"TOP",
+"MIDDLE",
+"BOTTOM"
+]
+},
+"WidgetBackdrop":{
+"desc":"Table accepted by Frame:SetBackdrop. Only edgeSize is read; every other field (bgFile, edgeFile, tile, insets ...) is ignored.",
+"fields":{
+"edgeSize":{
+"desc":"Border thickness in UIParent units, clamped to 0..16. Default 1. 0 hides the border.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"frames-drawing"
+}
+}
+}

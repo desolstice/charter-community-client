@@ -1,0 +1,599 @@
+{
+"functions":{
+"C_Input.IsAltKeyDown":{
+"capability":"input.read",
+"desc":"Returns whether the Alt key is held.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while Alt is held.",
+"name":"down",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsControlKeyDown":{
+"capability":"input.read",
+"desc":"Returns whether the Control key is held.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while Control is held.",
+"name":"down",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsMouseLocked":{
+"capability":"input.read",
+"desc":"Returns whether the mouse is locked to the camera.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while the mouse is locked to the camera.",
+"name":"locked",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsPhotoModeActive":{
+"capability":"input.read",
+"desc":"Returns whether photo mode is active.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while photo mode is on.",
+"name":"active",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsPointerOverUI":{
+"capability":"input.read",
+"desc":"Returns whether the pointer is over a UI element.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while the pointer is over a UI element.",
+"name":"over",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsShiftKeyDown":{
+"capability":"input.read",
+"desc":"Returns whether the Shift key is held.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability. There is no function that reports other keys."
+],
+"returns":[
+{
+"desc":"True while Shift is held.",
+"name":"down",
+"type":"boolean"
+}
+]
+},
+"C_Input.IsTypingText":{
+"capability":"input.read",
+"desc":"Returns whether the player is typing into a text field.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while a text field has keyboard focus.",
+"name":"typing",
+"type":"boolean"
+}
+]
+},
+"C_Party.GetLeader":{
+"capability":"party.read",
+"desc":"Returns who leads the party.",
+"group":"c-player",
+"notes":[
+"Also returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"0 when you lead, 1 to 4 for the member party1 to party4, nil when not in a party or unknown.",
+"name":"leader",
+"type":"number?"
+}
+]
+},
+"C_Party.GetMemberInfo":{
+"capability":"party.read",
+"desc":"Returns data about one other party member as a table.",
+"group":"c-player",
+"notes":[
+"Returns nil for an index outside the current member count, a non-numeric index, or when the addon lacks the capability."
+],
+"params":[
+{
+"desc":"1 to 4; 1 is party1. You are not in the list.",
+"name":"index",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Table to reuse. Its fields are overwritten and other keys are kept, which avoids creating garbage.",
+"name":"out",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"The member, or nil. This is out when given, otherwise a new table.",
+"name":"member",
+"type":"PartyMemberInfo?"
+}
+]
+},
+"C_Party.GetNumMembers":{
+"capability":"party.read",
+"desc":"Returns how many other members the party has (you are not counted).",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"0 to 4.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Party.IsLeader":{
+"capability":"party.read",
+"desc":"Returns whether you are the party leader.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True when you lead the party.",
+"name":"isLeader",
+"type":"boolean"
+}
+]
+},
+"C_Player.GetBreath":{
+"capability":"player.read",
+"desc":"Returns the remaining breath while underwater.",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character in the world or the addon lacks the capability. There is no event for breath; poll it."
+],
+"returns":[
+{
+"desc":"Seconds of breath left.",
+"name":"breath",
+"type":"number"
+},
+{
+"desc":"Maximum breath in seconds.",
+"name":"breathMax",
+"type":"number"
+},
+{
+"desc":"True while the character is underwater.",
+"name":"underwater",
+"type":"boolean"
+}
+]
+},
+"C_Player.GetFlags":{
+"capability":"player.read",
+"desc":"Returns your own preference flags as a table.",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character in the world or the addon lacks the capability."
+],
+"params":[
+{
+"desc":"Table to reuse. Its fields are overwritten and other keys are kept, which avoids creating garbage.",
+"name":"out",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"The flags. This is out when given, otherwise a new table.",
+"name":"flags",
+"type":"PlayerFlags?"
+}
+]
+},
+"C_Player.GetGrace":{
+"capability":"player.read",
+"desc":"Returns the character's grace value as reported by the game.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Grace value; 0 when there is no character in the world.",
+"name":"grace",
+"type":"number"
+}
+]
+},
+"C_Player.GetLevel":{
+"capability":"player.read",
+"desc":"Returns your character level.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Level; 0 when there is no character in the world.",
+"name":"level",
+"type":"number"
+}
+]
+},
+"C_Player.GetMoney":{
+"capability":"player.read",
+"desc":"Returns your coin in copper.",
+"group":"c-player",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Whole copper, 0 or more; 0 when there is no character in the world.",
+"name":"copper",
+"type":"number"
+}
+]
+},
+"C_Player.GetPowerType":{
+"capability":"player.read",
+"desc":"Returns your resource type (mana, rage and so on) with its display colour.",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character, no resource type, or the addon lacks the capability.",
+"Returns only the type and colour, not the current or maximum amount."
+],
+"returns":[
+{
+"desc":"Resource id such as \"mana\" or \"rage\" (at most 24 characters).",
+"name":"typeId",
+"type":"string"
+},
+{
+"desc":"Display name (at most 32 characters).",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"Red, 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green, 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue, 0..1.",
+"name":"b",
+"type":"number"
+}
+]
+},
+"C_Player.GetStamina":{
+"capability":"player.read",
+"desc":"Returns your stamina (the sprint resource).",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character in the world or the addon lacks the capability. There is no event for stamina; poll it."
+],
+"returns":[
+{
+"desc":"Current stamina.",
+"name":"value",
+"type":"number"
+},
+{
+"desc":"Maximum stamina.",
+"name":"max",
+"type":"number"
+},
+{
+"desc":"True while the character is winded.",
+"name":"winded",
+"type":"boolean"
+}
+]
+},
+"C_Player.GetStat":{
+"capability":"player.read",
+"desc":"Returns one stat of your character by name.",
+"group":"c-player",
+"notes":[
+"Returns nil for an unknown name, a non-string argument, when there is no character in the world, or when the addon lacks the capability. Resistances are only available through C_Player.GetStats."
+],
+"params":[
+{
+"desc":"Stat name; case does not matter.",
+"name":"name",
+"optional":true,
+"type":"\"strength\"|\"spirit\"|\"dexterity\"|\"armor\"|\"crit\"|\"critMult\"|\"healCritMult\"|\"haste\"|\"hit\"|\"dodge\"|\"parry\"|\"block\"|\"blockValue\""
+}
+],
+"returns":[
+{
+"desc":"The stat value.",
+"name":"value",
+"type":"number?"
+}
+]
+},
+"C_Player.GetStats":{
+"capability":"player.read",
+"desc":"Returns all your stats, including resistances, as a table.",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character in the world or the addon lacks the capability.",
+"If out already holds a table in the resist field, that table is cleared and refilled."
+],
+"params":[
+{
+"desc":"Table to reuse. Its fields are overwritten and other keys are kept, which avoids creating garbage.",
+"name":"out",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"The stats. This is out when given, otherwise a new table.",
+"name":"stats",
+"type":"PlayerStats?"
+}
+]
+},
+"C_Player.GetTitle":{
+"capability":"player.read",
+"desc":"Returns your active title.",
+"group":"c-player",
+"notes":[
+"Returns nil when no title is set, there is no character in the world, or the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Title id (at most 48 characters).",
+"name":"titleId",
+"type":"string"
+},
+{
+"desc":"Display name (at most 64 characters); the id when no name is known.",
+"name":"titleName",
+"type":"string"
+}
+]
+},
+"C_Player.GetXP":{
+"capability":"player.read",
+"desc":"Returns your experience values.",
+"group":"c-player",
+"notes":[
+"Returns nil when there is no character in the world or the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Current experience.",
+"name":"xp",
+"type":"number"
+},
+{
+"desc":"Experience needed for the next level.",
+"name":"xpToNextLevel",
+"type":"number"
+},
+{
+"desc":"Rested experience.",
+"name":"restedXp",
+"type":"number"
+}
+]
+},
+"C_Player.IsDead":{
+"capability":"player.read",
+"desc":"Returns whether your character is dead and how long until it may rise.",
+"group":"c-player",
+"notes":[
+"Returns a single false when there is no character in the world. Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"True while dead.",
+"name":"dead",
+"type":"boolean"
+},
+{
+"desc":"Seconds until the character may rise; 0 when not waiting.",
+"name":"secondsUntilRise",
+"type":"number"
+}
+]
+}
+},
+"group":"c-player",
+"purpose":"C_Player, C_Party and C_Input: own character, party roster and modifier keys.",
+"readWith":[
+"units",
+"events"
+],
+"types":{
+"PartyMemberInfo":{
+"desc":"One other party member as returned by C_Party.GetMemberInfo. All fields are always present after the call.",
+"fields":{
+"class":{
+"desc":"Class id (at most 32 characters).",
+"type":"string"
+},
+"health":{
+"desc":"Current health.",
+"type":"number"
+},
+"healthMax":{
+"desc":"Maximum health.",
+"type":"number"
+},
+"isDead":{
+"desc":"The member is dead.",
+"type":"boolean"
+},
+"isLeader":{
+"desc":"The member is the party leader.",
+"type":"boolean"
+},
+"isOnline":{
+"desc":"The member is online.",
+"type":"boolean"
+},
+"level":{
+"desc":"Level, 0 or more.",
+"type":"number"
+},
+"name":{
+"desc":"Display name (control characters stripped, at most 64 characters).",
+"type":"string"
+},
+"power":{
+"desc":"Current resource amount.",
+"type":"number"
+},
+"powerMax":{
+"desc":"Maximum resource amount.",
+"type":"number"
+},
+"powerType":{
+"desc":"Resource id such as \"mana\" or \"rage\" (at most 24 characters).",
+"type":"string"
+}
+},
+"group":"c-player"
+},
+"PlayerFlags":{
+"desc":"Own preference flags as returned by C_Player.GetFlags. All fields are always present after the call.",
+"fields":{
+"hideOnMap":{
+"desc":"The character is hidden on the map.",
+"type":"boolean"
+},
+"instantLoot":{
+"desc":"Instant loot is on.",
+"type":"boolean"
+},
+"mineGameOff":{
+"desc":"The mining mini game is off.",
+"type":"boolean"
+},
+"noAutoPickup":{
+"desc":"Automatic pickup is off.",
+"type":"boolean"
+},
+"oneClickBuild":{
+"desc":"One-click build is on.",
+"type":"boolean"
+},
+"targetAttackers":{
+"desc":"Automatically target attackers.",
+"type":"boolean"
+}
+},
+"group":"c-player"
+},
+"PlayerStats":{
+"desc":"Own character stats as returned by C_Player.GetStats. All fields are always present after the call.",
+"fields":{
+"armor":{
+"desc":"Armor.",
+"type":"number"
+},
+"block":{
+"desc":"Block value (chance).",
+"type":"number"
+},
+"blockValue":{
+"desc":"Amount absorbed by a block.",
+"type":"number"
+},
+"crit":{
+"desc":"Crit value.",
+"type":"number"
+},
+"critMult":{
+"desc":"Crit damage multiplier.",
+"type":"number"
+},
+"dexterity":{
+"desc":"Dexterity.",
+"type":"number"
+},
+"dodge":{
+"desc":"Dodge value.",
+"type":"number"
+},
+"haste":{
+"desc":"Haste value.",
+"type":"number"
+},
+"healCritMult":{
+"desc":"Crit multiplier for heals.",
+"type":"number"
+},
+"hit":{
+"desc":"Hit value.",
+"type":"number"
+},
+"parry":{
+"desc":"Parry value.",
+"type":"number"
+},
+"resist":{
+"desc":"Resistance per school, keyed by school id. Holds at most 16 schools; schools without a name are skipped.",
+"type":"table<string, number>"
+},
+"spirit":{
+"desc":"Spirit.",
+"type":"number"
+},
+"strength":{
+"desc":"Strength.",
+"type":"number"
+}
+},
+"group":"c-player"
+}
+}
+}

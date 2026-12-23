@@ -1,0 +1,65 @@
+---@meta
+-- Charter addon API: constants. Valid values: anchor points, strata, layers, fonts, class colours and other fixed lists.
+-- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
+-- Unofficial community-made client, not affiliated with the game's developers.
+-- Read with: frames-core, frames-drawing
+
+---Value type of RAID_CLASS_COLORS.
+---@class ClassColor
+---@field r number Red, 0 to 1.
+---@field g number Green, 0 to 1.
+---@field b number Blue, 0 to 1.
+---@field colorStr string Hex colour "ffRRGGBB" in lower case, alpha first.
+
+-- actionEquipTargets: Valid values of the "to" argument of the protected action equip.set: the slot a bag item is worn in. Matching is case-sensitive. The item must fit the slot (a ring fits ring1 or ring2, a weapon fits offhand only when dual wielding is allowed).
+--   weapon, offhand, head, chest, hands, legs, feet, neck, back, ring1, ring2
+-- actionTargetUnits: Valid values of the "unit" argument of the protected action target.set: your pet or a party member. Matching is case-sensitive.
+--   pet, party1, party2, party3, party4
+-- actionUnequipSlots: Valid values of the "slot" argument of the protected action equip.unequip: the slot to take off. Matching is case-sensitive. tool is the held tool.
+--   weapon, offhand, head, chest, hands, legs, feet, neck, back, ring1, ring2, tool
+-- anchorPoints: The nine anchor point names accepted by SetPoint (both the point on the frame and the point on the relative frame). Matching is case-insensitive, so "center" works, but upper case is the convention. An unknown name raises an error.
+--   TOPLEFT, TOP, TOPRIGHT, LEFT, CENTER, RIGHT, BOTTOMLEFT, BOTTOM, BOTTOMRIGHT
+-- contentKinds: Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the "kind" field of returned definition tables is one of these lower case names. The first entry (empty string) means no kind and is not accepted.
+--   , item, ability, effect, quest
+-- doResults: Reason strings returned as the second value of Charter.UI.Do when it returns false. Only the first twelve (OK to FAILED) are ever returned to Lua; the last three (DECLINED, EXPIRED, ESCALATED) appear only in the game's own audit log. Strings are upper case.
+--   OK, NO_GESTURE, NOT_PERMITTED, RATE_LIMITED, INVALID_ARG, NEEDS_CONFIRM, UNKNOWN_ACTION, REVOKED, SUSPENDED, NOT_ACTIVE, BUSY, FAILED, DECLINED, EXPIRED, ESCALATED
+-- drawLayers: Draw layers of textures and font strings inside one frame (CreateTexture, CreateFontString, SetDrawLayer), from lowest to highest. Matching is case-insensitive. A font string with no layer argument uses ARTWORK.
+--   BACKGROUND, BORDER, ARTWORK, OVERLAY, HIGHLIGHT
+-- equipSlots: Equipment slot names used by item slot frames (SetItemDrag("equip", name)) and delivered as the second argument of OnReceiveDrag and OnItemDropWorld when an equipped item was dragged. Matching is case-sensitive and lower case. tool is the held tool slot.
+--   weapon, offhand, head, chest, hands, legs, feet, neck, back, ring1, ring2, tool
+-- fontRoles: Font role names of the game's own font set. A role is a name, never a file path. Used by FontString:SetFont(role, size), FontString:SetFontRole(role, size), EditBox:SetFont(role, size) and returned by C_Locale.GetFontRoles. Matching is case-insensitive; an unknown role raises an error in SetFontRole and EditBox:SetFont. The font template names for CreateFontString(name, layer, template) are separate and are exactly: GameFontNormal, GameFontHighlight, GameFontNormalSmall, GameFontHighlightSmall, GameFontNormalLarge, GameFontHighlightLarge, GameFontDisable, GameFontDisableSmall (case-sensitive; an unknown template name is ignored and the font string keeps its default look). Normal templates are gold text, Highlight white, Disable grey; Small is size 11, the default size 14, Large size 18.
+--   body, bodyMedium, bodyBold, extrabold, italic, display, displayBold, title
+-- frameStrata: Frame strata for SetFrameStrata, from lowest to highest draw order. Matching is case-insensitive. An unknown name raises an error.
+--   BACKGROUND, LOW, MEDIUM, HIGH, DIALOG, FULLSCREEN, FULLSCREEN_DIALOG, TOOLTIP
+-- frameTypes: The frame types CreateFrame accepts as its first argument. Matching is case-sensitive; any other string raises an error.
+--   Frame, Button, CheckButton, StatusBar, ScrollFrame, EditBox, Slider, GameTooltip
+-- iconNames: Built-in pixel icons for buttons. Pass the name with the prefix "icon:" to SetSkin, for example frame:SetSkin("icon:report"). Matching is case-sensitive and lower case. The icons are small fixed glyphs tinted by the frame's backdrop colour.
+--   report, config, file, reset, left, right, down, up, close, lock, graph, plus, minus, skull, pie, eraser, unlock, grip
+-- mouseButtons: Mouse button names passed to OnClick, OnMouseDown, OnMouseUp and OnDragStart handlers, and accepted by RegisterForClicks and RegisterForDrag. The first entry (empty string) is not a real button and is never delivered. Matching of names you pass in is case-insensitive; names the host passes to your handlers are exactly LeftButton, RightButton and MiddleButton.
+--   , LeftButton, RightButton, MiddleButton
+-- partyTokens: The party member unit tokens (party1 to party4) as used by Unit functions, C_Party, C_Aura and events. party1 is the first other member of your group; you are always "player". Matching is case-sensitive and lower case.
+--   party1, party2, party3, party4
+-- scriptTypes: Script (handler) names for SetScript, GetScript and HookScript. Matching is case-sensitive (OnClick, not onclick). Which frame types raise which script is documented with each script in the events and frame files.
+--   OnClick, OnMouseDown, OnMouseUp, OnEnter, OnLeave, OnDragStart, OnDragStop, OnValueChanged, OnTextChanged, OnEnterPressed, OnEscapePressed, OnMouseWheel, OnSizeChanged, OnSliceEnter, OnSliceLeave, OnReceiveDrag, OnItemDropWorld, OnVirtualRow, OnLabelBind, OnLabelUpdate, OnLabelUnbind
+-- skinGradients: Extra box art names that SetSkin accepts (the hide window art). Matching is case-sensitive. Frame:SetGradientSkin(top, bottom, edge, radius) is the way to make a rounded gradient box from your own colours; these names are fixed art.
+--   hideFrame, hidePage, hideFade, hideNeedle
+-- skinIds: Names of the game's own box art for Frame:SetSkin(name). Besides these names, SetSkin also accepts "round:N" (a white box with rounded corners of radius N, N a whole number from 1 to the radius cap) and the icon names with the "icon:" prefix. Matching is case-sensitive. SetSkin() with no argument or nil removes the skin; an unknown name raises an error. The backdrop colour tints the skin.
+--   wood, parch, white, disc, ring, diamond, diamondFill, arrow
+-- slashReservedWords: Slash words an addon can never register (chat channels, social commands, movement and the game's own commands, plus /reload and /addons which the host handles itself). Compared lower case, so /Say is reserved too. Assigning one of these as SLASH_NAMEn does nothing and logs a message once. A word must be a slash followed by letters and digits only.
+--   /reload, /reloadui, /addons, /addon, /rl, /safeui, /s, /say, /y, /yell, /sh, /shout, /z, /zone, /w, /world, /p, /party, /pt, /t, /town, /g, /guild, /gu, /o, /officer, /r, /reply, /whisper, /tell, /msg, /pm, /dm, /mp, /e, /em, /emote, /me, /c, /ch, /chan, /channel, /chat, /join, /leave, /raid, /ra, /rw, /bg, /i, /instance, /trade, /lfg, /general, /local, /global, /gc, /pc, /color, /colour, /1, /2, /3, /4, /5, /6, /7, /8, /9, /invite, /inv, /accept, /decline, /kick, /uninvite, /lead, /leader, /promote, /demote, /ginvite, /gkick, /gquit, /gpromote, /gdemote, /gleader, /gdisband, /gmotd, /ignore, /unignore, /block, /unblock, /friend, /friends, /addfriend, /removefriend, /mute, /unmute, /ban, /unban, /report, /gm, /ticket, /helpme, /mail, /send, /follow, /unfollow, /duel, /yield, /inspect, /played, /who, /whois, /summary, /withdraw, /deposit, /bank, /buy, /sell, /give, /gift, /heel, /dismiss, /stay, /petattack, /petfollow, /petstay, /stuck, /unstuck, /afk, /dnd, /away, /busy, /sit, /stand, /sleep, /dance, /camp, /quit, /exit, /logout, /logoff, /roll, /random, /rand, /dice, /target, /assist, /focus, /cast, /use, /equip, /attack, /stopattack, /run, /walk, /mount, /dismount, /loot, /release, /resurrect, /help, /h, /commands, /command, /cmd, /console, /dev, /admin, /server, /time, /date, /ping, /fps, /version, /settings, /options, /macro, /script, /run, /dump, /wave, /bow, /cheer, /laugh, /cry, /point, /salute, /sing, /clap, /hello, /bye, /thanks, /yes, /no
+-- tooltipAnchors: Anchor names for GameTooltip:SetOwner(owner, anchor): the tooltip is placed relative to the owner frame (or at the cursor for ANCHOR_CURSOR). Matching is case-insensitive. With no anchor argument ANCHOR_RIGHT is used. ANCHOR_NONE leaves the tooltip where it is; an unknown name falls back to the first entry.
+--   ANCHOR_NONE, ANCHOR_RIGHT, ANCHOR_LEFT, ANCHOR_TOP, ANCHOR_BOTTOM, ANCHOR_CURSOR, ANCHOR_TOPRIGHT, ANCHOR_TOPLEFT, ANCHOR_BOTTOMRIGHT, ANCHOR_BOTTOMLEFT
+-- tooltipLineStyles: Style names returned by C_Content.GetTooltipLines in its second return value, one per line: normal body text, title (the heading line), gain (a bonus, shown green), loss (a penalty, shown red), dim (secondary text) and accent (highlighted text). Lower case. Colour them yourself; the style is only a hint.
+--   normal, title, gain, loss, dim, accent
+-- unitFrameTokens: Unit tokens accepted by Frame:SetUnitFrame(token) to make a frame a unit frame bound to that unit. Matching is case-sensitive and lower case; an unknown token raises an error.
+--   player, target, pet, party1, party2, party3, party4
+-- windowIds: Valid values of the "id" argument of the protected action window.toggle: the game's own windows that can be opened or closed. Matching is case-sensitive and lower case.
+--   inventory, character, quests, skills, map, crafting, help
+-- worldLabelKinds: Values of the "kind" field of the info table passed to OnLabelBind and OnLabelUpdate on a world label frame: what sort of entity the label belongs to. Lower case.
+--   player, mob, npc, pet, object
+-- worldLabelRelations: Values of the "relation" field of the info table passed to OnLabelBind and OnLabelUpdate on a world label frame: how the entity relates to the player. Lower case.
+--   self, party, friendly, neutral, hostile
+
+---Table mapping a class id to its colour. Keys are the class ids of the game's classes, the same strings returned as the second value of UnitClass(unit) (for example GetClassInfo lists them); iterate with pairs to see which exist. Each value is a table {r = number, g = number, b = number, colorStr = string} where r, g and b are 0 to 1 and colorStr is an "ffRRGGBB" hex string (alpha first, lower case) usable in colour escape text. A class without a colour in the game data gets grey. The table is a private copy per addon and is refreshed when the game's class data changes; if class data is not available yet it is empty, so look classes up with a fallback: local c = RAID_CLASS_COLORS[classId] or {r = 1, g = 1, b = 1}.
+---@type table<string, ClassColor>
+RAID_CLASS_COLORS = nil

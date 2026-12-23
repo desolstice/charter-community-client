@@ -1,0 +1,913 @@
+{
+"functions":{
+"AbbreviateNumber":{
+"desc":"Formats a number with a K, M, B or T suffix, e.g. 1500 becomes \"1.5K\".",
+"example":"print(AbbreviateNumber(1500))  -- 1.5K",
+"group":"c-content",
+"notes":[
+"Below 1000 the result is the rounded integer without suffix.",
+"K from 1000, M from 1e6, B from 1e9, T from 1e12. One decimal place is kept, none when the scaled value is 100 or more.",
+"Negative numbers keep their sign. Output does not depend on the locale."
+],
+"params":[
+{
+"desc":"number to format; anything else counts as 0",
+"name":"value",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"abbreviated text",
+"name":"text",
+"type":"string"
+}
+]
+},
+"C_Content.GetCount":{
+"capability":"content.read",
+"desc":"Returns how many definitions of a kind exist.",
+"group":"c-content",
+"notes":[
+"Returns 0 for an unknown kind or when no content is loaded. Returns nil when the capability is not granted. For items the count includes tool definitions."
+],
+"params":[
+{
+"desc":"Definition kind.",
+"name":"kind",
+"type":"ContentKind"
+}
+],
+"returns":[
+{
+"desc":"Number of definitions, 0 to 200000.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Content.GetIdAt":{
+"capability":"content.read",
+"desc":"Returns the id of the definition at a position in the stable list of a kind. Use with GetCount to iterate.",
+"group":"c-content",
+"notes":[
+"Returns nil for an unknown kind, an index below 1 or above the limit, an index past the end, a non-number index or a missing capability. The order stays the same while GetVersion(kind) does not change."
+],
+"params":[
+{
+"desc":"Definition kind.",
+"name":"kind",
+"type":"ContentKind"
+},
+{
+"desc":"Position, 1-based, up to 200000.",
+"name":"index",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Definition id, or nil when out of range.",
+"name":"id",
+"type":"string?"
+}
+]
+},
+"C_Content.GetInfo":{
+"capability":"content.read",
+"desc":"Returns the definition of an item, ability, effect or quest as a table of whitelisted fields.",
+"example":"local item = C_Content.GetInfo(\"item\", \"bronze_sword\")\nif item then print(item.name, item.rarity, item.weapon and item.weapon.max) end",
+"group":"c-content",
+"notes":[
+"Returns nil for an unknown kind, an invalid id, an unknown definition or when the capability is not granted. When the definition is unknown the reuse table has still been cleared.",
+"kind field of the result is the canonical kind: item, ability, effect or quest. The item's own 'kind' value from its definition is overwritten, so it is not available.",
+"A result has at most 96 fields. Long text is cut and control characters are removed. Fields without a value in the definition are missing, not false or 0."
+],
+"params":[
+{
+"desc":"Which definition table to read; case does not matter. \"aura\" is the same as \"effect\".",
+"name":"kind",
+"type":"ContentKind"
+},
+{
+"desc":"Definition id.",
+"name":"id",
+"type":"GameId"
+},
+{
+"desc":"A table to reuse; it is cleared (sub tables are recycled) and refilled and returned.",
+"name":"info",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"The definition; the type depends on kind. Always has id and kind.",
+"name":"info",
+"type":"ContentItemInfo|ContentAbilityInfo|ContentEffectInfo|ContentQuestInfo?"
+}
+]
+},
+"C_Content.GetQualityColor":{
+"capability":"content.read",
+"desc":"Returns the colour the default UI uses for an item quality.",
+"example":"local r, g, b = C_Content.GetQualityColor(3)\nfontString:SetTextColor(r, g, b)",
+"group":"c-content",
+"notes":[
+"Colours: poor grey, common near white, uncommon green, rare blue, epic purple, legendary orange. Returns a single nil when the capability is not granted."
+],
+"params":[
+{
+"desc":"0 poor, 1 common, 2 uncommon, 3 rare, 4 epic, 5 legendary. Clamped to 0..5; defaults to 1 when missing or not a number.",
+"name":"quality",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Red, 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green, 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue, 0..1.",
+"name":"b",
+"type":"number"
+}
+]
+},
+"C_Content.GetTooltipLines":{
+"capability":"content.read",
+"desc":"Returns the text lines the default hover card shows for a definition, with a style per line.",
+"example":"local lines, styles = C_Content.GetTooltipLines(\"item\", \"bronze_sword\")\nif lines then for i = 1, #lines do print(styles[i], lines[i]) end end",
+"group":"c-content",
+"notes":[
+"Returns a single nil for an unknown kind, an invalid id, an unknown definition or when the capability is not granted. The reuse tables are not touched in that case.",
+"Currently the first line has style \"title\" and every other line has style \"normal\"; the other styles are defined but not produced yet.",
+"Line text is plain text without color codes."
+],
+"params":[
+{
+"desc":"Definition kind.",
+"name":"kind",
+"type":"ContentKind"
+},
+{
+"desc":"Definition id.",
+"name":"id",
+"type":"GameId"
+},
+{
+"desc":"A table to reuse for the text lines; cleared and refilled.",
+"name":"lines",
+"optional":true,
+"type":"string[]"
+},
+{
+"desc":"A table to reuse for the line styles; cleared and refilled.",
+"name":"styles",
+"optional":true,
+"type":"ContentTooltipStyle[]"
+}
+],
+"returns":[
+{
+"desc":"Text lines, 1-based; the first line is the name. At most 40.",
+"name":"lines",
+"type":"string[]?"
+},
+{
+"desc":"Style of each line, same indexes as lines.",
+"name":"styles",
+"type":"ContentTooltipStyle[]?"
+}
+]
+},
+"C_Content.GetVersion":{
+"capability":"content.read",
+"desc":"Returns a number that changes when the definition table of a kind is replaced (for example by new zone content).",
+"group":"c-content",
+"notes":[
+"Use it to know when cached results of GetInfo, GetCount and GetIdAt are stale. Returns nil when the capability is not granted."
+],
+"params":[
+{
+"desc":"Definition kind.",
+"name":"kind",
+"type":"ContentKind"
+}
+],
+"returns":[
+{
+"desc":"Opaque version number; compare for equality only. 0 when unknown or no content is loaded.",
+"name":"version",
+"type":"number"
+}
+]
+},
+"C_Locale.GetCoinText":{
+"capability":"locale.read",
+"desc":"Formats an amount of coin as text.",
+"group":"c-content",
+"notes":[
+"The game shows coin as plain copper with thousands separators. Returns nil when the argument is not a number or the locale.read capability is not granted."
+],
+"params":[
+{
+"desc":"Amount in copper. Negative values count as 0; fractions are rounded down.",
+"name":"copper",
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"For example \"1,234 copper\".",
+"name":"text",
+"type":"string?"
+}
+]
+},
+"C_Locale.GetFontRoles":{
+"capability":"locale.read",
+"desc":"Returns the names of the font roles of the game's font set.",
+"group":"c-content",
+"notes":[
+"A role is a name, never a file path; font functions that take a font accept these names. Returns nil when the locale.read capability is not granted."
+],
+"params":[
+{
+"desc":"A table to reuse; it is cleared and filled and returned.",
+"name":"roles",
+"optional":true,
+"type":"LocaleFontRole[]"
+}
+],
+"returns":[
+{
+"desc":"1-based list: body, bodyMedium, bodyBold, extrabold, italic, display, displayBold, title.",
+"name":"roles",
+"type":"LocaleFontRole[]"
+}
+]
+},
+"C_Locale.GetLocale":{
+"capability":"locale.read",
+"desc":"Returns the game's locale code.",
+"group":"c-content",
+"notes":[
+"Currently always \"enUS\", because the game is not localised yet. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes."
+],
+"returns":[
+{
+"desc":"Locale code such as \"enUS\".",
+"name":"locale",
+"type":"string"
+}
+]
+},
+"C_Locale.GetString":{
+"capability":"locale.read",
+"desc":"Returns a shared label of the game by key.",
+"group":"c-content",
+"notes":[
+"Currently every label is English (for example slot.ring1 and slot.ring2 both give \"Ring\", ui.coin gives \"copper\"). Returns nil for an empty or too long key, a non-string argument, an unknown key or when the locale.read capability is not granted."
+],
+"params":[
+{
+"desc":"Label key, 1 to 64 characters. Known keys: rarity.poor, rarity.common, rarity.uncommon, rarity.rare, rarity.epic, rarity.legendary; slot.weapon, slot.offhand, slot.head, slot.chest, slot.hands, slot.legs, slot.feet, slot.neck, slot.back, slot.ring1, slot.ring2, slot.tool; stat.strength, stat.spirit, stat.dexterity, stat.armor, stat.crit, stat.haste, stat.hit, stat.dodge, stat.parry, stat.block; school.physical, school.fire, school.frost, school.nature, school.arcane, school.shadow, school.holy; ui.coin, ui.level, ui.cooldown, ui.cast, ui.range.",
+"name":"key",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"English label, or nil for an unknown key.",
+"name":"text",
+"type":"string?"
+}
+]
+},
+"FormatNumber":{
+"desc":"Formats a number rounded to an integer with comma thousands separators, e.g. 1234567 becomes \"1,234,567\".",
+"example":"print(FormatNumber(1234567))  -- 1,234,567",
+"group":"c-content",
+"notes":[
+"Values of 1e15 or more are written in exponent form.",
+"Output does not depend on the locale."
+],
+"params":[
+{
+"desc":"number to format; anything else counts as 0",
+"name":"value",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"formatted text",
+"name":"text",
+"type":"string"
+}
+]
+},
+"GetAPIVersion":{
+"desc":"Returns the version of the addon API.",
+"group":"c-content",
+"returns":[
+{
+"desc":"major version 1; changes when something breaks",
+"name":"major",
+"type":"number"
+},
+{
+"desc":"minor version 1; changes when something is added",
+"name":"minor",
+"type":"number"
+}
+]
+},
+"GetAbilityInfo":{
+"desc":"Returns display data for an ability by id.",
+"group":"c-content",
+"notes":[
+"Returns nil for an invalid id (see GameId) or an unknown ability.",
+"Name and icon are cut to 64 characters, school to 32."
+],
+"params":[
+{
+"desc":"ability id",
+"name":"abilityId",
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"ability name",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"icon id; pass it to Texture:SetTexture",
+"name":"icon",
+"type":"string"
+},
+{
+"desc":"damage school name",
+"name":"school",
+"type":"string"
+}
+]
+},
+"GetClassInfo":{
+"desc":"Returns name, colour and id of a class, selected by 1-based index or by class id.",
+"example":"local name, r, g, b, id = GetClassInfo(1)",
+"group":"c-content",
+"notes":[
+"Returns nil for an out-of-range index, an unknown id or any other argument type.",
+"Loops index 1 up to the class count to list all classes."
+],
+"params":[
+{
+"desc":"1-based class index, or a class id (case-insensitive)",
+"name":"classIndexOrId",
+"optional":true,
+"type":"number|string"
+}
+],
+"returns":[
+{
+"desc":"class display name",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"red, 0..1",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"green, 0..1",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"blue, 0..1",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"class id as used by UnitClass and RAID_CLASS_COLORS",
+"name":"classId",
+"type":"string"
+}
+]
+},
+"GetItemInfo":{
+"desc":"Returns display data for an item by id.",
+"group":"c-content",
+"notes":[
+"Returns nil for an invalid id (see GameId) or an unknown item.",
+"Name and icon are cut to 64 characters, itemType to 32."
+],
+"params":[
+{
+"desc":"item id",
+"name":"itemId",
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"item name",
+"name":"name",
+"type":"string"
+},
+{
+"desc":"icon id; pass it to Texture:SetTexture",
+"name":"icon",
+"type":"string"
+},
+{
+"desc":"quality number as the game defines it",
+"name":"quality",
+"type":"number"
+},
+{
+"desc":"item type name",
+"name":"itemType",
+"type":"string"
+}
+]
+},
+"GetLocale":{
+"capability":"locale.read",
+"desc":"Returns the game's locale code. Same as C_Locale.GetLocale.",
+"group":"c-content",
+"notes":[
+"Currently always \"enUS\", because the game is not localised yet. Returns nil when the locale.read capability is not granted."
+],
+"returns":[
+{
+"desc":"Locale code such as \"enUS\".",
+"name":"locale",
+"type":"string"
+}
+]
+},
+"GetSubZoneText":{
+"desc":"Returns the name of the sub-area you are in.",
+"group":"c-content",
+"notes":[
+"Cut to 128 characters.",
+"Computed from your position and the points of interest of the zone, so it can change without any event while you move; poll it (for example from a ticker). Empty string before the world data is available, including while your files load."
+],
+"returns":[
+{
+"desc":"sub-zone name; empty string when none",
+"name":"subZone",
+"type":"string"
+}
+]
+},
+"GetZoneText":{
+"desc":"Returns the name of the zone you are in.",
+"group":"c-content",
+"notes":[
+"Cut to 128 characters.",
+"Returns an empty string until the game has told the client the current zone, which includes the time while your files load. Normally it has a value at PLAYER_LOGIN; do not assume it, and refresh on ZONE_CHANGED."
+],
+"returns":[
+{
+"desc":"zone name; empty string when unknown",
+"name":"zone",
+"type":"string"
+}
+]
+},
+"SecondsToTime":{
+"desc":"Formats a number of seconds as M:SS, or H:MM:SS from one hour.",
+"example":"print(SecondsToTime(65))  -- 1:05",
+"group":"c-content",
+"notes":[
+"Negative values become 0; values above 359999 are clamped to 99:59:59. Fractions are truncated."
+],
+"params":[
+{
+"desc":"seconds; anything else counts as 0",
+"name":"seconds",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"formatted time, e.g. \"1:05\" or \"1:02:03\"",
+"name":"text",
+"type":"string"
+}
+]
+}
+},
+"group":"c-content",
+"purpose":"C_Content, C_Locale and the item, ability and class info functions: game definitions, strings and fonts.",
+"readWith":[
+"constants"
+],
+"types":{
+"ContentAbilityInfo":{
+"desc":"Ability definition returned by C_Content.GetInfo(\"ability\", id). Fields marked optional are missing when the definition has no value.",
+"fields":{
+"castTime":{
+"desc":"Cast time in seconds.",
+"optional":true,
+"type":"number"
+},
+"class":{
+"desc":"Class id the ability belongs to.",
+"optional":true,
+"type":"string"
+},
+"cooldown":{
+"desc":"Cooldown in seconds.",
+"optional":true,
+"type":"number"
+},
+"cost":{
+"desc":"Resource cost.",
+"optional":true,
+"type":"number"
+},
+"description":{
+"desc":"Description text.",
+"optional":true,
+"type":"string"
+},
+"icon":{
+"desc":"Icon id.",
+"type":"string"
+},
+"id":{
+"desc":"The id that was asked for.",
+"type":"string"
+},
+"isGround":{
+"desc":"True for ground targeted abilities.",
+"type":"boolean"
+},
+"isPassive":{
+"desc":"True for passive abilities.",
+"type":"boolean"
+},
+"kind":{
+"desc":"Always \"ability\".",
+"type":"string"
+},
+"level":{
+"desc":"Level required.",
+"optional":true,
+"type":"number"
+},
+"name":{
+"desc":"Display name; the id when the definition has no name.",
+"type":"string"
+},
+"onGcd":{
+"desc":"True when the ability triggers the global cooldown.",
+"type":"boolean"
+},
+"range":{
+"desc":"Range from the definition.",
+"optional":true,
+"type":"number"
+},
+"school":{
+"desc":"Damage school id (see C_Locale.GetString school keys).",
+"optional":true,
+"type":"string"
+},
+"staminaCost":{
+"desc":"Stamina cost.",
+"optional":true,
+"type":"number"
+},
+"target":{
+"desc":"Target type from the definition.",
+"optional":true,
+"type":"string"
+}
+},
+"group":"c-content"
+},
+"ContentEffectInfo":{
+"desc":"Effect (buff or debuff) definition returned by C_Content.GetInfo(\"effect\", id). Fields marked optional are missing when the definition has no value.",
+"fields":{
+"category":{
+"desc":"Effect category from the definition.",
+"optional":true,
+"type":"string"
+},
+"description":{
+"desc":"Description text.",
+"optional":true,
+"type":"string"
+},
+"duration":{
+"desc":"Duration in seconds.",
+"optional":true,
+"type":"number"
+},
+"harmful":{
+"desc":"True for debuffs.",
+"optional":true,
+"type":"boolean"
+},
+"hideIcon":{
+"desc":"True when the default UI hides the icon.",
+"optional":true,
+"type":"boolean"
+},
+"icon":{
+"desc":"Icon id; equal to the effect id.",
+"type":"string"
+},
+"id":{
+"desc":"The id that was asked for.",
+"type":"string"
+},
+"kind":{
+"desc":"Always \"effect\", also when the kind was passed as \"aura\".",
+"type":"string"
+},
+"name":{
+"desc":"Display name; the id when the definition has no name.",
+"type":"string"
+},
+"stack":{
+"desc":"Maximum stacks.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"c-content"
+},
+"ContentItemInfo":{
+"desc":"Item definition returned by C_Content.GetInfo(\"item\", id). Fields marked optional are missing when the definition has no value.",
+"fields":{
+"bound":{
+"desc":"True when the item binds.",
+"optional":true,
+"type":"boolean"
+},
+"description":{
+"desc":"Description text.",
+"optional":true,
+"type":"string"
+},
+"icon":{
+"desc":"Icon id; equal to the item id.",
+"type":"string"
+},
+"id":{
+"desc":"The id that was asked for.",
+"type":"string"
+},
+"kind":{
+"desc":"Always \"item\". The item's own kind from its definition is not returned.",
+"type":"string"
+},
+"level":{
+"desc":"Required level; only for equippable items.",
+"optional":true,
+"type":"number"
+},
+"name":{
+"desc":"Display name.",
+"type":"string"
+},
+"power":{
+"desc":"Item power value from the definition.",
+"optional":true,
+"type":"number"
+},
+"questItem":{
+"desc":"True for quest items.",
+"optional":true,
+"type":"boolean"
+},
+"rarity":{
+"desc":"Rarity id, \"common\" when the definition has none. Rarity labels are available as C_Locale.GetString(\"rarity.<id>\").",
+"type":"string"
+},
+"slot":{
+"desc":"Equipment slot; only for equippable items.",
+"optional":true,
+"type":"ContainerEquipSlot"
+},
+"stack":{
+"desc":"Maximum stack size.",
+"optional":true,
+"type":"number"
+},
+"stats":{
+"desc":"Stat bonuses by stat name (for example strength); only for equippable items. Only numeric entries are copied.",
+"optional":true,
+"type":"table<string, number>"
+},
+"tier":{
+"desc":"Tool or item tier.",
+"optional":true,
+"type":"number"
+},
+"unique":{
+"desc":"True when the character can hold only one.",
+"optional":true,
+"type":"boolean"
+},
+"use":{
+"desc":"Use effects; only for usable items.",
+"optional":true,
+"type":"ContentUseInfo"
+},
+"weapon":{
+"desc":"Weapon data; only for equippable weapons.",
+"optional":true,
+"type":"ContentWeaponInfo"
+}
+},
+"group":"c-content"
+},
+"ContentKind":{
+"desc":"Kind of a content definition. Case does not matter; \"aura\" is accepted as another name for \"effect\".",
+"group":"c-content",
+"values":[
+"item",
+"ability",
+"effect",
+"aura",
+"quest"
+]
+},
+"ContentQuestInfo":{
+"desc":"Quest definition returned by C_Content.GetInfo(\"quest\", id). Fields marked optional are missing when the definition has no value.",
+"fields":{
+"description":{
+"desc":"Quest text.",
+"optional":true,
+"type":"string"
+},
+"id":{
+"desc":"The id that was asked for.",
+"type":"string"
+},
+"kind":{
+"desc":"Always \"quest\".",
+"type":"string"
+},
+"level":{
+"desc":"Quest level.",
+"optional":true,
+"type":"number"
+},
+"name":{
+"desc":"Display name.",
+"optional":true,
+"type":"string"
+},
+"objectives":{
+"desc":"Objective labels in order (1-based list), at most 12 entries.",
+"optional":true,
+"type":"string[]"
+},
+"rewards":{
+"desc":"Rewards.",
+"optional":true,
+"type":"ContentQuestRewards"
+},
+"scope":{
+"desc":"Quest scope from the definition.",
+"optional":true,
+"type":"string"
+},
+"timing":{
+"desc":"Quest timing from the definition.",
+"optional":true,
+"type":"string"
+}
+},
+"group":"c-content"
+},
+"ContentQuestRewards":{
+"desc":"The rewards table of a quest definition. Every field is missing when the definition has no value.",
+"fields":{
+"coin":{
+"desc":"Coin reward in copper.",
+"optional":true,
+"type":"number"
+},
+"townPoints":{
+"desc":"Town quest points reward.",
+"optional":true,
+"type":"number"
+},
+"xp":{
+"desc":"Experience reward.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"c-content"
+},
+"ContentTooltipStyle":{
+"desc":"Style of one tooltip line returned by C_Content.GetTooltipLines.",
+"group":"c-content",
+"values":[
+"normal",
+"title",
+"gain",
+"loss",
+"dim",
+"accent"
+]
+},
+"ContentUseInfo":{
+"desc":"The use table of an item definition (sub table 'use'). Present only for usable items. Every field is missing when the definition has no value.",
+"fields":{
+"cooldown":{
+"desc":"Use cooldown in seconds.",
+"optional":true,
+"type":"number"
+},
+"food":{
+"desc":"Health restored over time by eating.",
+"optional":true,
+"type":"number"
+},
+"heal":{
+"desc":"Instant healing.",
+"optional":true,
+"type":"number"
+},
+"mana":{
+"desc":"Mana restored.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"c-content"
+},
+"ContentWeaponInfo":{
+"desc":"The weapon table of an item definition (sub table 'weapon'). Present only for weapon items. Every field is missing when the definition has no value.",
+"fields":{
+"kind":{
+"desc":"Weapon kind.",
+"optional":true,
+"type":"string"
+},
+"max":{
+"desc":"Maximum damage.",
+"optional":true,
+"type":"number"
+},
+"min":{
+"desc":"Minimum damage.",
+"optional":true,
+"type":"number"
+},
+"range":{
+"desc":"Attack range from the definition.",
+"optional":true,
+"type":"number"
+},
+"speed":{
+"desc":"Attack speed value from the definition.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"c-content"
+},
+"LocaleFontRole":{
+"desc":"Named font role of the game's font set, as returned by C_Locale.GetFontRoles. Case does not matter when a role is passed to a font function.",
+"group":"c-content",
+"values":[
+"body",
+"bodyMedium",
+"bodyBold",
+"extrabold",
+"italic",
+"display",
+"displayBold",
+"title"
+]
+}
+}
+}

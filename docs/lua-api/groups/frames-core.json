@@ -1,0 +1,909 @@
+{
+"classes":{
+"Button":{
+"desc":"A clickable Frame with a caption (SetText) and enable and disable. Made with CreateFrame(\"Button\", name, parent). Takes the mouse by default and runs the OnClick script. Derives from Frame."
+},
+"CheckButton":{
+"desc":"A Button that keeps a checked state (SetChecked, GetChecked). Made with CreateFrame(\"CheckButton\", name, parent). The state toggles before OnClick runs. Derives from Button, so it also has every Frame method."
+},
+"Component":{
+"desc":"A registered replacement of a built-in interface part. Returned by Charter.UI.RegisterComponent(id, spec) and only available to addons that declare ## Replaces in the toc. Call Ready() when your frames are built; use Release, IsActive, IsOpen, RequestClose, GetState, GetData and GetId."
+},
+"EditBox":{
+"desc":"A text input Frame. Made with CreateFrame(\"EditBox\", name, parent). It reads only its own text and has no access to chat. SetFocus only works inside a script the player caused (a click or slash command). Derives from Frame."
+},
+"FontString":{
+"desc":"A Region that draws text. Made with frame:CreateFontString(name, layer, template). Use SetText, SetTextColor, SetFont and SetJustifyH. Text is plain unless SetRichText is on. Derives from Region."
+},
+"Frame":{
+"desc":"The base widget: a rectangle that can be placed, shown, hidden, scaled, given a background, parented to other frames, and made to receive events and mouse input. Made with CreateFrame(\"Frame\", name, parent). UIParent is the full-screen root Frame. The other frame kinds add methods to it."
+},
+"GameTooltip":{
+"desc":"A hover card. Every addon already has a global GameTooltip; CreateFrame(\"GameTooltip\", name, parent) makes more. Use SetOwner, AddLine and Show. The host places it beside its owner and keeps it on screen. Derives from Frame."
+},
+"Region":{
+"desc":"The base of things a frame draws: Texture and FontString. A Region belongs to one Frame, has a draw layer, an anchor point and a size, and cannot receive events or have children. You do not create a plain Region; you get a Texture or a FontString."
+},
+"ScrollFrame":{
+"desc":"A Frame that clips and scrolls one child frame (SetScrollChild). Made with CreateFrame(\"ScrollFrame\", name, parent). The mouse wheel scrolls it unless OnMouseWheel is set. It can also become a pooled virtual list. Derives from Frame."
+},
+"Slider":{
+"desc":"A Frame the player drags to choose a number between a minimum and maximum. Made with CreateFrame(\"Slider\", name, parent). Fires OnValueChanged. Derives from Frame."
+},
+"StatusBar":{
+"desc":"A Frame that draws a fill from a minimum and maximum value, for health bars, progress and meters. Made with CreateFrame(\"StatusBar\", name, parent). Methods: SetMinMaxValues, SetValue, SetStatusBarColor, SetOrientation. Derives from Frame."
+},
+"Texture":{
+"desc":"A Region that draws a colour or a game icon. Made with frame:CreateTexture(name, layer). Use SetColorTexture(r, g, b, a) for a solid colour, or SetTexture(iconName) for an icon the game itself shows. Derives from Region."
+},
+"TimerHandle":{
+"desc":"The handle returned by C_Timer.NewTicker. Call Cancel() to stop the ticker (safe inside its own callback or twice) and IsCancelled() to ask whether it has stopped. C_Timer.After returns no handle."
+}
+},
+"frameTypes":{
+"Button":{
+"extends":"Frame"
+},
+"CheckButton":{
+"extends":"Button"
+},
+"EditBox":{
+"extends":"Frame"
+},
+"FontString":{
+"extends":"Region"
+},
+"Frame":{},
+"GameTooltip":{
+"extends":"Frame"
+},
+"Region":{},
+"ScrollFrame":{
+"extends":"Frame"
+},
+"Slider":{
+"extends":"Frame"
+},
+"StatusBar":{
+"extends":"Frame"
+},
+"Texture":{
+"extends":"Region"
+}
+},
+"functions":{
+"CreateFrame":{
+"desc":"Creates a frame of the given kind and returns its handle. The new frame is shown, has no size and no anchor, and sits at MEDIUM strata under its parent.",
+"example":"local f = CreateFrame(\"Frame\", \"MyAddonMain\", UIParent)\nf:SetSize(200, 100)\nf:SetPoint(\"CENTER\", 0, 0)\nlocal bar = CreateFrame(\"StatusBar\", nil, f)",
+"group":"frames-core",
+"notes":[
+"Frame kinds: Frame (plain), Button, CheckButton, StatusBar, ScrollFrame, EditBox, Slider, GameTooltip. Any other string raises an error. Methods that belong to one kind raise \"is not available on a <kind>\" on the others; all kinds share the same method set.",
+"name rules: letters, digits and underscore, must not start with a digit, 1 to 64 characters. An invalid name raises an error.",
+"A named frame is stored as a global in this addon's own Lua state under that name. If the name is already a global (or already names another frame of this addon) the call raises \"global '<name>' already exists\".",
+"A non-string name (nil, number) creates an unnamed frame. Unnamed frames cannot use SetUserPlaced to save a position.",
+"The call raises an error when the addon is at its per-addon frame cap, when the shared cap for all addons is reached, when the parent was destroyed, or when nesting would be too deep. Frames made internally by EnableVirtualList and EnableWorldLabels count against the same cap.",
+"Default look: no frame kind draws a background, border or skin of its own. A new Frame, Button, CheckButton, EditBox, Slider or ScrollFrame is fully transparent (and 0 by 0 in size) until you give it a size and something to draw: SetBackgroundColor, SetSkin, a Texture or a FontString. It exists for layout and mouse input only.",
+"Button and CheckButton: SetText draws the label (white, centered, filling the frame) without any skin. There is no hover or pressed look unless you call SetControlStyle(\"button\") or draw your own. A CheckButton has no check mark: GetChecked changes, but nothing is drawn for it, so draw your own indicator (a texture or text) and update it in OnClick.",
+"StatusBar: range 0 to 1, value 0. The fill is a plain white rectangle that grows from the left (or from the bottom with VERTICAL); it is hidden while the fraction is 0, and it does not draw any track behind it. For a visible bar call SetStatusBarColor, SetValue and give the frame a size, and give it SetBackgroundColor if you want a track.",
+"Slider: range 0 to 100, value 0, no step (continuous). The frame itself is transparent; the only thing drawn is a thumb, a white strip at 0.85 alpha, 8 units wide and as tall as the frame (with VERTICAL, as wide as the frame and 8 units tall). Give the frame SetBackgroundColor for a visible track. Dragging with the left mouse button and the mouse wheel change the value.",
+"EditBox: a real text input with white text, size 13, 4 units of padding, and no background or border; set SetBackgroundColor or SetControlStyle(\"input\") so the player can see where to click. Clicking it with the mouse focuses it. An EditBox, Button, CheckButton, Slider and ScrollFrame take the mouse by default; a plain Frame does not.",
+"Every addon already has a global GameTooltip frame (a GameTooltip kind). It is not counted against the frame cap and stays hidden until shown.",
+"UIParent is a ready-made global frame covering the screen. It is protected: it cannot be moved, hidden, resized or re-parented."
+],
+"params":[
+{
+"desc":"One of Frame, Button, CheckButton, StatusBar, ScrollFrame, EditBox, Slider, GameTooltip. Case matters.",
+"name":"frameType",
+"type":"FrameType"
+},
+{
+"desc":"Global name for the frame. Ignored when it is not a string.",
+"name":"name",
+"optional":true,
+"type":"string?"
+},
+{
+"desc":"Parent frame handle, or the name string of one of this addon's named frames, or \"UIParent\". nil or absent means UIParent.",
+"name":"parent",
+"optional":true,
+"type":"Frame|string?"
+},
+{
+"desc":"Ignored. No templates exist; the argument is accepted so ported code does not fail.",
+"name":"template",
+"optional":true,
+"type":"string?"
+}
+],
+"returns":[
+{
+"desc":"Opaque handle (a table with a protected metatable). Call methods with a colon. A handle works only inside the addon that created it.",
+"name":"frame",
+"type":"Frame"
+}
+]
+}
+},
+"globals":{
+"UIParent":{
+"desc":"The root frame that covers the whole screen. Create top-level frames as its children (CreateFrame(type, name, UIParent)) and anchor to it. Its size is the screen size in UI units and changes when the window is resized; read it with GetWidth and GetHeight. It cannot be moved, hidden, re-parented or have its strata changed (such calls raise an error). Each addon gets its own handle to the same root.",
+"group":"frames-core",
+"type":"Frame"
+}
+},
+"group":"frames-core",
+"methods":{
+"Frame:ClearAllPoints":{
+"desc":"Removes every anchor of the frame. A frame without anchors is centred in its parent and uses its own size.",
+"group":"frames-core",
+"notes":[
+"Error on UIParent: UIParent cannot be moved."
+]
+},
+"Frame:GetAlpha":{
+"desc":"Returns the frame's own alpha (0..1, default 1). Parent alpha is not included.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"0..1.",
+"name":"alpha",
+"type":"number"
+}
+]
+},
+"Frame:GetBottom":{
+"desc":"Returns the y of the frame's bottom edge in UIParent units (origin at the bottom left of the screen, y grows upward).",
+"group":"frames-core",
+"notes":[
+"Computed from anchors and size; works on hidden frames. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Bottom edge.",
+"name":"y",
+"type":"number"
+}
+]
+},
+"Frame:GetCenter":{
+"desc":"Returns the x and y of the frame's centre in UIParent units (origin bottom left, y up).",
+"group":"frames-core",
+"notes":[
+"Computed from anchors and size; works on hidden frames. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Centre x.",
+"name":"x",
+"type":"number"
+},
+{
+"desc":"Centre y.",
+"name":"y",
+"type":"number"
+}
+]
+},
+"Frame:GetFrameLevel":{
+"desc":"Returns the frame level used to order frames of the same strata (default 1).",
+"group":"frames-core",
+"returns":[
+{
+"desc":"0 to 9999.",
+"name":"level",
+"type":"number"
+}
+]
+},
+"Frame:GetFrameStrata":{
+"desc":"Returns the frame strata name (default MEDIUM; a GameTooltip starts at TOOLTIP).",
+"group":"frames-core",
+"returns":[
+{
+"desc":"BACKGROUND, LOW, MEDIUM, HIGH, DIALOG, FULLSCREEN, FULLSCREEN_DIALOG or TOOLTIP.",
+"name":"strata",
+"type":"string"
+}
+]
+},
+"Frame:GetHeight":{
+"desc":"Returns the frame's height in UIParent units, resolved from its size and anchors.",
+"group":"frames-core",
+"notes":[
+"Two anchors on opposite sides give the height from the anchors. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Height.",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Frame:GetLeft":{
+"desc":"Returns the x of the frame's left edge in UIParent units (origin bottom left).",
+"group":"frames-core",
+"notes":[
+"Computed from anchors and size; works on hidden frames. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Left edge.",
+"name":"x",
+"type":"number"
+}
+]
+},
+"Frame:GetName":{
+"desc":"Returns the frame's name, or nil for an unnamed frame. UIParent returns \"UIParent\".",
+"group":"frames-core",
+"returns":[
+{
+"desc":"Name given to CreateFrame.",
+"name":"name",
+"type":"string?"
+}
+]
+},
+"Frame:GetNumPoints":{
+"desc":"Returns how many anchors the frame has (0 to 4).",
+"group":"frames-core",
+"returns":[
+{
+"desc":"Anchor count.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"Frame:GetObjectType":{
+"desc":"Returns the frame kind the frame was created as.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"Frame, Button, CheckButton, StatusBar, ScrollFrame, EditBox, Slider or GameTooltip.",
+"name":"type",
+"type":"FrameType"
+}
+]
+},
+"Frame:GetParent":{
+"desc":"Returns the parent frame; UIParent for a frame created without a parent, nil for UIParent itself.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"The parent.",
+"name":"parent",
+"type":"Frame?"
+}
+]
+},
+"Frame:GetPoint":{
+"desc":"Returns the anchor with the given index: the point on this frame, the frame (or texture/font string) it is anchored to, the point on that target, and the x and y offsets.",
+"group":"frames-core",
+"notes":[
+"Returns a single nil when the index is out of range or the frame has no anchors.",
+"SetPoint on an already used point replaces that anchor in place, so the order stays."
+],
+"params":[
+{
+"desc":"1-based index into the anchors, in the order they were first set. Default 1.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Point on this frame: TOPLEFT, TOP, TOPRIGHT, LEFT, CENTER, RIGHT, BOTTOMLEFT, BOTTOM or BOTTOMRIGHT.",
+"name":"point",
+"type":"string"
+},
+{
+"desc":"The anchor target; the parent (UIParent handle for top-level frames) when SetPoint was given none.",
+"name":"relativeTo",
+"type":"Frame|Region"
+},
+{
+"desc":"Point on the target (same names).",
+"name":"relativePoint",
+"type":"string"
+},
+{
+"desc":"Horizontal offset in UIParent units, positive to the right.",
+"name":"x",
+"type":"number"
+},
+{
+"desc":"Vertical offset in UIParent units, positive upward.",
+"name":"y",
+"type":"number"
+}
+]
+},
+"Frame:GetRight":{
+"desc":"Returns the x of the frame's right edge in UIParent units (origin bottom left).",
+"group":"frames-core",
+"notes":[
+"Computed from anchors and size; works on hidden frames. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Right edge (left plus width).",
+"name":"x",
+"type":"number"
+}
+]
+},
+"Frame:GetScale":{
+"desc":"Returns the frame's own scale (default 1; SetScale clamps to 0.1..8).",
+"group":"frames-core",
+"returns":[
+{
+"desc":"Scale.",
+"name":"scale",
+"type":"number"
+}
+]
+},
+"Frame:GetSize":{
+"desc":"Returns width and height in UIParent units, resolved from size and anchors.",
+"group":"frames-core",
+"notes":[
+"The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Width.",
+"name":"width",
+"type":"number"
+},
+{
+"desc":"Height.",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Frame:GetTop":{
+"desc":"Returns the y of the frame's top edge in UIParent units (origin bottom left, y up).",
+"group":"frames-core",
+"notes":[
+"Computed from anchors and size; works on hidden frames. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Top edge (bottom plus height).",
+"name":"y",
+"type":"number"
+}
+]
+},
+"Frame:GetWidth":{
+"desc":"Returns the frame's width in UIParent units, resolved from its size and anchors.",
+"group":"frames-core",
+"notes":[
+"Two anchors on opposite sides give the width from the anchors. The frame's own SetScale is not applied."
+],
+"returns":[
+{
+"desc":"Width.",
+"name":"width",
+"type":"number"
+}
+]
+},
+"Frame:Hide":{
+"desc":"Hides the frame and all its children. OnHide runs for the frame and for each child that was shown.",
+"group":"frames-core",
+"notes":[
+"Hidden frames cost nothing to draw. Hiding also releases mouse presses and keyboard focus inside the frame.",
+"Error on UIParent: UIParent is protected."
+]
+},
+"Frame:IsShown":{
+"desc":"Returns whether the frame itself is marked shown (Show/Hide). Frames start shown, except a GameTooltip. Hidden ancestors are not considered; see IsVisible.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"true when shown.",
+"name":"shown",
+"type":"boolean"
+}
+]
+},
+"Frame:IsVisible":{
+"desc":"Returns true when the frame and every ancestor are shown.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"true when it can be drawn.",
+"name":"visible",
+"type":"boolean"
+}
+]
+},
+"Frame:SetAllPoints":{
+"desc":"Removes all anchors and pins the top left and bottom right corners to another frame (or the parent), so this frame follows its size.",
+"group":"frames-core",
+"notes":[
+"Raises an error on UIParent or when the anchors would create a cycle."
+],
+"params":[
+{
+"desc":"Frame handle or name. nil or absent means the parent.",
+"name":"relativeTo",
+"optional":true,
+"type":"Frame|string?"
+}
+]
+},
+"Frame:SetAlpha":{
+"desc":"Sets the opacity of the frame and everything drawn in it.",
+"group":"frames-core",
+"notes":[
+"Silently ignored on UIParent.",
+"Raises an error when alpha is not a number."
+],
+"params":[
+{
+"desc":"0 transparent to 1 opaque. Values outside are clamped.",
+"name":"alpha",
+"type":"number"
+}
+]
+},
+"Frame:SetClampedToScreen":{
+"desc":"Sets whether moving the frame by dragging keeps it entirely on screen.",
+"group":"frames-core",
+"notes":[
+"Applies to StartMoving and to positions restored by SetUserPlaced. Without it a small part of the frame must stay visible so it cannot be lost.",
+"Raises an error on UIParent. Any value other than nil and false counts as true."
+],
+"params":[
+{
+"desc":"true to keep the whole frame on screen; false, nil or absent to allow it partly off screen.",
+"name":"clamped",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:SetFrameLevel":{
+"desc":"Sets the draw order inside the strata. Higher levels draw over lower ones.",
+"group":"frames-core",
+"notes":[
+"Raises an error on UIParent or when the argument is not a number."
+],
+"params":[
+{
+"desc":"Whole number, clamped to 0..9999. Default 1.",
+"name":"level",
+"type":"number"
+}
+]
+},
+"Frame:SetFrameStrata":{
+"desc":"Sets the strata, the coarse draw order. Higher strata draw over lower ones regardless of frame level.",
+"group":"frames-core",
+"notes":[
+"Raises an error for an unknown name and on UIParent. Default MEDIUM."
+],
+"params":[
+{
+"desc":"Strata name.",
+"name":"strata",
+"type":"WidgetStrata"
+}
+]
+},
+"Frame:SetHeight":{
+"desc":"Sets the height in UIParent units.",
+"group":"frames-core",
+"notes":[
+"Silently ignored on UIParent. Raises an error when the argument is not a number."
+],
+"params":[
+{
+"desc":"Height, clamped to 0 up to a large fixed maximum.",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Frame:SetParent":{
+"desc":"Moves the frame (with its children) under another parent.",
+"group":"frames-core",
+"notes":[
+"Raises an error on UIParent, when the parent was destroyed, when the frame would become its own ancestor, or when nesting would be too deep.",
+"Fires OnShow or OnHide when the effective visibility changes."
+],
+"params":[
+{
+"desc":"New parent handle or frame name. nil means UIParent.",
+"name":"parent",
+"optional":true,
+"type":"Frame|string?"
+}
+]
+},
+"Frame:SetPoint":{
+"desc":"Adds an anchor that pins a point of this frame to a point of another frame or region, or replaces the anchor on the same point.",
+"example":"f:SetPoint(\"TOPLEFT\", UIParent, \"TOPLEFT\", 20, -20)\nf:SetPoint(\"CENTER\", 0, 0)",
+"group":"frames-core",
+"notes":[
+"Two call forms: SetPoint(point, relativeTo, relativePoint, x, y) and the short form SetPoint(point, x, y), which anchors to the parent at the same point.",
+"Anchors are keyed by point: a second call with the same point replaces the first. A frame holds at most 4 anchors; more raises an error. Two opposite anchors define the size.",
+"Raises an error when the frame would anchor to itself, when the anchor would create a cycle, when a region belongs to another frame, on UIParent, or when relativeTo is a string that is not a frame name of this addon.",
+"Offsets are clamped to a large fixed range. The origin is the bottom left of UIParent and y points up."
+],
+"params":[
+{
+"desc":"The point of this frame to pin.",
+"name":"point",
+"type":"WidgetAnchorPoint"
+},
+{
+"desc":"Frame handle, name of one of this addon's frames, or a Texture or FontString of this frame. nil means the parent. In the short form this argument is the x offset (a number).",
+"name":"relativeTo",
+"optional":true,
+"type":"Frame|Region|string|number?"
+},
+{
+"desc":"Point of relativeTo. Defaults to point. In the short form this argument is the y offset (a number).",
+"name":"relativePoint",
+"optional":true,
+"type":"WidgetAnchorPoint|number?"
+},
+{
+"desc":"Horizontal offset in UIParent units, positive is right. Default 0.",
+"name":"x",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Vertical offset in UIParent units, positive is up. Default 0.",
+"name":"y",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetScale":{
+"desc":"Sets the scale of the frame and its children.",
+"group":"frames-core",
+"notes":[
+"Silently ignored on UIParent. Raises an error when the argument is not a number."
+],
+"params":[
+{
+"desc":"Scale factor, clamped to 0.1..8. Default 1.",
+"name":"scale",
+"type":"number"
+}
+]
+},
+"Frame:SetSize":{
+"desc":"Sets width and height in UIParent units.",
+"group":"frames-core",
+"notes":[
+"Silently ignored on UIParent. Raises an error when an argument is not a number.",
+"When the frame has two opposite anchors, the anchors decide the size on that axis."
+],
+"params":[
+{
+"desc":"Width, clamped to 0 up to a large fixed maximum.",
+"name":"width",
+"type":"number"
+},
+{
+"desc":"Height, clamped the same way.",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Frame:SetUpdateRate":{
+"desc":"Sets the minimum number of seconds between calls of this frame's OnUpdate handler.",
+"group":"frames-core",
+"notes":[
+"OnUpdate runs only while the frame is effectively shown. Its second argument is the seconds accumulated since the last call.",
+"The host can lengthen the interval for an addon that is running slow."
+],
+"params":[
+{
+"desc":"Interval in seconds, clamped to 0.033..5. Default 0.033 (about every frame).",
+"name":"seconds",
+"type":"number"
+}
+]
+},
+"Frame:SetUserPlaced":{
+"desc":"Marks the frame as user placed: its position after StartMoving and StopMovingOrSizing is saved per addon and restored the next time the addon creates a frame with the same name.",
+"group":"frames-core",
+"notes":[
+"Only named frames are saved. Raises an error on UIParent.",
+"Turning it on restores a saved position right away on the next update, replacing the frame's anchors with one bottom left anchor on UIParent."
+],
+"params":[
+{
+"desc":"true to save and restore the position; false, nil or absent to stop.",
+"name":"userPlaced",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:SetWidth":{
+"desc":"Sets the width in UIParent units.",
+"group":"frames-core",
+"notes":[
+"Silently ignored on UIParent. Raises an error when the argument is not a number."
+],
+"params":[
+{
+"desc":"Width, clamped to 0 up to a large fixed maximum.",
+"name":"width",
+"type":"number"
+}
+]
+},
+"Frame:Show":{
+"desc":"Shows the frame. It is drawn when it and all its ancestors are shown.",
+"group":"frames-core",
+"notes":[
+"Raises an error on UIParent. OnShow fires when the frame becomes visible."
+]
+},
+"Region:ClearAllPoints":{
+"desc":"Removes all anchors of the region.",
+"group":"frames-core",
+"notes":[
+"The region then has no position until SetPoint or SetAllPoints is called."
+]
+},
+"Region:GetAlpha":{
+"desc":"Returns the region's own alpha.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"0..1",
+"name":"alpha",
+"type":"number"
+}
+]
+},
+"Region:GetHeight":{
+"desc":"Returns the region's resolved height.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"height in UIParent units, resolved from the size or the anchors",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Region:GetName":{
+"desc":"Returns the region's name.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"nil when the region was created without a name",
+"name":"name",
+"type":"string?"
+}
+]
+},
+"Region:GetObjectType":{
+"desc":"Returns the region type.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"the region type",
+"name":"type",
+"type":"\"Texture\"|\"FontString\""
+}
+]
+},
+"Region:GetParent":{
+"desc":"Returns the frame that owns the region.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"the owning frame (UIParent when the region belongs to the root)",
+"name":"parent",
+"type":"Frame"
+}
+]
+},
+"Region:GetWidth":{
+"desc":"Returns the region's resolved width.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"width in UIParent units, resolved from the size or the anchors",
+"name":"width",
+"type":"number"
+}
+]
+},
+"Region:Hide":{
+"desc":"Hides the region.",
+"group":"frames-core"
+},
+"Region:IsShown":{
+"desc":"Returns whether the region's own shown flag is set.",
+"group":"frames-core",
+"returns":[
+{
+"desc":"true unless Hide was called; does not check the parent",
+"name":"shown",
+"type":"boolean"
+}
+]
+},
+"Region:SetAllPoints":{
+"desc":"Anchors the region to fill a frame: top left to top left and bottom right to bottom right. Replaces all existing anchors.",
+"group":"frames-core",
+"notes":[
+"Only a frame is accepted, not another region."
+],
+"params":[
+{
+"desc":"frame to fill; nil or omitted uses the region's parent",
+"name":"relativeTo",
+"optional":true,
+"type":"Frame?"
+}
+]
+},
+"Region:SetAlpha":{
+"desc":"Sets the region's alpha, multiplied with the frame's alpha.",
+"group":"frames-core",
+"params":[
+{
+"desc":"0..1, clamped",
+"name":"alpha",
+"type":"number"
+}
+]
+},
+"Region:SetHeight":{
+"desc":"Sets the region's height.",
+"group":"frames-core",
+"params":[
+{
+"desc":"UIParent units, clamped to 0 and the host's maximum size",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Region:SetPoint":{
+"desc":"Anchors a point of the region to a point of a frame, a sibling region or the parent.",
+"example":"tex:SetPoint(\"TOPLEFT\", frame, \"TOPLEFT\", 4, -4)\ntex:SetPoint(\"BOTTOMRIGHT\", -4, 4)",
+"group":"frames-core",
+"notes":[
+"A region has at most 2 anchors; setting a point that already exists replaces it. Setting a third distinct point raises an error.",
+"A region can only be anchored to a region of the same frame, not to itself; anything else raises an error. A frame may be any frame of the addon or UIParent.",
+"Offsets are clamped to +/-100000.",
+"Raises an error for an unknown point name.",
+"Accepted forms: SetPoint(point), SetPoint(point, x, y), SetPoint(point, relativeTo), SetPoint(point, relativeTo, relativePoint), SetPoint(point, relativeTo, relativePoint, x, y). With only point the region is pinned to the same point of its parent frame at offset 0, 0.",
+"With two opposite anchors the region takes its size from them; with one anchor it uses SetSize."
+],
+"params":[
+{
+"desc":"the region's anchor point",
+"name":"point",
+"type":"RegionAnchorPoint"
+},
+{
+"desc":"frame or region to anchor to; nil or omitted uses the parent frame. A number here is taken as the x offset (short form SetPoint(point, x, y))",
+"name":"relativeTo",
+"optional":true,
+"type":"Frame|Region|number?"
+},
+{
+"desc":"in the full form, the point on relativeTo (defaults to point when nil). In the short form SetPoint(point, x, y) this slot holds the y offset. The call also works with only point or with point and relativeTo: the arguments are optional at run time (see the accepted forms in the notes)",
+"name":"relativePoint",
+"type":"RegionAnchorPoint|number"
+},
+{
+"desc":"horizontal offset, default 0, positive is right",
+"name":"x",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"vertical offset, default 0, positive is up",
+"name":"y",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Region:SetSize":{
+"desc":"Sets the region's width and height.",
+"group":"frames-core",
+"params":[
+{
+"desc":"UIParent units, clamped to 0 and the host's maximum size",
+"name":"width",
+"type":"number"
+},
+{
+"desc":"UIParent units, clamped likewise",
+"name":"height",
+"type":"number"
+}
+]
+},
+"Region:SetWidth":{
+"desc":"Sets the region's width.",
+"group":"frames-core",
+"params":[
+{
+"desc":"UIParent units, clamped to 0 and the host's maximum size",
+"name":"width",
+"type":"number"
+}
+]
+},
+"Region:Show":{
+"desc":"Shows the region.",
+"group":"frames-core"
+}
+},
+"purpose":"Frame creation, parenting, show and hide, size, alpha, strata, scale, anchoring (SetPoint) and layout.",
+"readWith":[
+"frames-input",
+"frames-drawing"
+],
+"types":{
+"RegionAnchorPoint":{
+"desc":"An anchor point on a frame or region. Case-insensitive.",
+"group":"frames-core",
+"values":[
+"TOPLEFT",
+"TOP",
+"TOPRIGHT",
+"LEFT",
+"CENTER",
+"RIGHT",
+"BOTTOMLEFT",
+"BOTTOM",
+"BOTTOMRIGHT"
+]
+},
+"WidgetAnchorPoint":{
+"desc":"An anchor point name. Case does not matter.",
+"group":"frames-core",
+"values":[
+"TOPLEFT",
+"TOP",
+"TOPRIGHT",
+"LEFT",
+"CENTER",
+"RIGHT",
+"BOTTOMLEFT",
+"BOTTOM",
+"BOTTOMRIGHT"
+]
+},
+"WidgetStrata":{
+"desc":"A frame strata, lowest to highest draw order. Case does not matter. The default is MEDIUM.",
+"group":"frames-core",
+"values":[
+"BACKGROUND",
+"LOW",
+"MEDIUM",
+"HIGH",
+"DIALOG",
+"FULLSCREEN",
+"FULLSCREEN_DIALOG",
+"TOOLTIP"
+]
+}
+}
+}

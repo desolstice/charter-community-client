@@ -1,0 +1,218 @@
+---@meta
+-- Charter addon API: limits-and-sandbox. Every numeric limit, the sandbox rules, available Lua libraries and error behaviour.
+-- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
+-- Unofficial community-made client, not affiliated with the game's developers.
+-- Read with: overview
+
+-- Numeric limits read from the client code
+--   AbilityApi.MaxAuras = 40  Highest aura index a unit exposes to C_Aura. Index arguments above it return nil and the aura count is clamped to it.
+--   AbilityApi.MaxBars = 12  Number of action bars visible to C_ActionBar. The bar count is clamped to it and bar indexes above it return nil.
+--   AbilityApi.MaxKnown = 256  Number of known abilities (and ability cooldown entries) visible to C_Ability. The count is clamped to it and indexes above it return nil.
+--   AbilityApi.MaxSlots = 16  Number of slots per action bar visible to C_ActionBar. The slot count is clamped to it and slot indexes above it return nil.
+--   AddonDiscovery.MaxAddonsPerRoot = 256  Addon folders accepted from one addon location, taken in case-insensitive name order. Further folders are ignored and reported as a discovery problem.
+--   AddonDiscovery.MaxFileBytes = 98304  Size of one .lua file of an addon. A larger file makes the whole addon fail discovery with a 'file too large' problem and it is not loaded. Catalog installs apply the same cap.
+--   AddonDiscovery.MaxTotalBytes = 4194304  Total size of all .lua files of one addon. An addon over it fails discovery with an 'addon too large' problem and is not loaded.
+--   AddonEventDispatcher.MaxEventsPerFrame = 512  Most queued events delivered to addons in one rendered frame. Events beyond it, or beyond the frame's Lua time budget, stay queued for the next frame.
+--   AddonEventDispatcher.MaxTrackedUnits = 128  Distinct units tracked by the UNIT_HEALTH throttle. When the table is full, UNIT_HEALTH for a new unit is not delivered.
+--   AddonEventDispatcher.UnitHealthMinInterval = 0.1  UNIT_HEALTH is delivered at most once per unit per this interval. Changes inside the interval are held and delivered once at its end, so the last change is never lost.
+--   AddonEventQueue.MaxCapacity = 1048576  Upper bound of the host event queue size. The queue is a ring that drops its oldest event when full; the default queue is much smaller than this bound.
+--   AddonFrame.MaxAnchors = 4  Anchor points one frame can hold, one per distinct anchor point name. SetPoint with a new point name beyond it raises 'too many anchors'; reusing a point name replaces that anchor.
+--   AddonHost.CpuDisableMs = 6.0  Average Lua time per frame of one addon above which the addon is disabled for the session. Measured over 10 seconds.
+--   AddonHost.CpuDisableSeconds = 10.0  Length of the window in which the average Lua time per frame is compared with the disable limit.
+--   AddonHost.CpuThrottleMs = 1.5  Average Lua time per frame of one addon above which the addon is throttled: its OnUpdate handlers then run at most about 10 times a second. Measured over 3 seconds.
+--   AddonHost.CpuThrottleSeconds = 3.0  Length of the window in which the average Lua time per frame is compared with the throttle limit.
+--   AddonHost.LogCapacity = 200  Entries the host error log keeps. Older entries are dropped.
+--   AddonHostConfig.ErrorWindowSeconds = 10.0  Length of the window in which errors are counted.
+--   AddonHostConfig.FrameBudgetMs = 2.0  Total Lua time per rendered frame for all event handlers, OnUpdate, OnShow and OnHide calls together. Work beyond it waits for the next frame.
+--   AddonHostConfig.MaxErrorsInWindow = 5  Errors within the error window that disable an addon for the rest of the session.
+--   AddonIds.MaxIdLength = 64  Longest addon id (the addon folder name and toc name). An addon with a longer id is rejected at discovery. Allowed characters are letters, digits, underscore and hyphen.
+--   AddonIds.MaxKeyLength = 48  Longest file-name-safe key the host derives from free text such as a character name for per-character saved variable files. Longer text is shortened and given a hash suffix.
+--   AddonLimits.AllocWindowSeconds = 2.0  Length of the rolling window over which an addon's total allocation is counted against 67108864.
+--   AddonLimits.CallBudgetMs = 5.0  Wall-clock time one callback (event handler, OnUpdate, script handler, timer, slash command, bus message) may run. Over budget the call is aborted, an error is logged and it counts toward 3. pcall cannot catch an abort.
+--   AddonLimits.HookInstructionInterval = 100  The sandbox checks the time and memory budgets every this many Lua VM instructions. A tight loop is therefore stopped within a few instructions of the deadline.
+--   AddonLimits.LoadBudgetMs = 250.0  Wall-clock time one addon file may run at load (its top-level chunk). Over budget the load is aborted, the addon fails to load and the rest of its files are not run.
+--   AddonLimits.MaxAbortsBeforeDisable = 3  Budget aborts (time or memory) after which the addon is disabled for the rest of the session. The count is cumulative for the session and is not reset by time.
+--   AddonLimits.MaxAllocBytesPerWindow = 67108864  Total managed memory an addon may allocate inside one 2 window, summed over all its calls. Exceeding it disables the addon for the session. Freed memory still counts: it measures allocation, not retained size.
+--   AddonLimits.MaxCallDepth = 1000  Maximum Lua call depth. Deeper recursion raises a catchable stack overflow error.
+--   AddonLimits.MaxMemoryDeltaBytes = 67108864  Memory one top-level call may allocate. Over it the call is aborted with 'script used too much memory' (not catchable by pcall) and counts toward 3.
+--   AddonLimits.MaxPatternChars = 256  Longest pattern accepted by string.find, string.match, string.gmatch and string.gsub. A longer pattern raises 'pattern too long'.
+--   AddonLimits.MaxPatternSteps = 4000000  Backtracking steps one pattern-matching call may take. Over it the call raises 'pattern too complex'. The wall-clock budget is checked during matching as well.
+--   AddonLimits.MaxPrintChars = 1000  Longest line print() writes. Longer text is cut and ends with '...'. print output goes to the developer log, never to chat.
+--   AddonLimits.MaxSortElements = 100000  Largest array table.sort accepts. A larger table raises 'table too large to sort'.
+--   AddonLimits.MaxSourceChars = 98304  Longest source text of one Lua file. A longer file is not run: an error 'script too large' is logged and the addon fails to load.
+--   AddonLimits.MaxStringChars = 1048576  Longest string string.rep, string.format, string.gsub and table.concat will build. A larger result raises 'resulting string too large'.
+--   AddonLimits.MaxSubjectChars = 65536  Longest subject string accepted by string.find, string.match, string.gmatch and string.gsub. A longer string raises 'string too long for pattern matching'.
+--   AddonLimits.MaxUnpackCount = 8000  table.unpack and unpack refuse to return this many values or more ('too many results to unpack'), so the usable maximum is one less.
+--   AddonLimits.PrintBurst = 50.0  Size of the print() token bucket: lines that may be printed in a burst before the rate limit applies.
+--   AddonLimits.PrintLinesPerSecond = 20.0  Sustained print() rate (token bucket refill). Lines over the rate are dropped, with one note '(print output suppressed...)' per burst. No error is raised.
+--   AddonMessageBus.MaxCallArgs = 8  Arguments a call to a function imported with ImportAPI may pass. More arguments raise an error.
+--   AddonMessageBus.MaxCallDepth = 3  Nesting depth of calls between addons through ImportAPI proxies. A deeper call raises 'imported calls nested too deeply'.
+--   AddonMessageBus.MaxCallResults = 4  Return values passed back from an imported function call. Further return values are dropped without error.
+--   AddonMessageBus.MaxExportEntries = 64  Entries one ExportAPI table may contain. More entries raise 'ExportAPI: too many entries'.
+--   AddonMessageBus.MaxPayloadChars = 4096  Longest string inside a SendAddonMessage payload or an imported-call argument or result. Bus payloads are also limited to a nesting depth of 3 and 256 values. An oversized payload makes SendAddonMessage return false, 'payload too large or too deep'.
+--   AddonMessageBus.MaxPrefixChars = 16  Longest message prefix (letters, digits, underscore, hyphen). A bad prefix raises an argument error in RegisterAddonMessage and SendAddonMessage.
+--   AddonMessageBus.MaxPrefixesPerAddon = 16  Distinct prefixes one addon may register handlers for. Registering another raises 'too many message prefixes'. Re-registering an existing prefix replaces its handler.
+--   AddonMessageBus.MaxQueue = 256  Messages waiting for delivery across all addons. SendAddonMessage returns false, 'queue full' while it is full.
+--   AddonMessageBus.SendsPerSecond = 100  SendAddonMessage calls one addon may make per second (token bucket). Over the rate the call returns false, 'rate limit'.
+--   AddonPrefs.MaxEntries = 1024  Addons the host remembers an enabled or disabled choice for. Choices for further addons are not stored.
+--   AddonTimers.MaxInterval = 86400.0  Longest timer delay or ticker interval. A longer value is silently clamped to it.
+--   AddonTimers.MaxIterations = 1000000  Most repetitions of a C_Timer.NewTicker. A larger count is silently clamped; nil means repeat until cancelled.
+--   AddonTimers.MaxPerAddon = 64  Live timers and tickers one addon may hold. Creating another raises 'too many timers'. A finished timer frees its place.
+--   AddonTimers.MinInterval = 0.05  Shortest timer delay or ticker interval. A shorter, zero or negative value is silently raised to it.
+--   ChatBoxApi.MaxChars = 200  Longest text ReportToChatBox places in the chat input box. Longer text is cut. Control characters and leading slashes are removed.
+--   ChatBoxApi.MinIntervalSeconds = 1.0  Minimum time between two accepted ReportToChatBox calls of one addon. A call inside the interval returns false and does nothing.
+--   CombatApi.ArgSlots = 12  Size of the argument slot layout reserved for combat events. Not enforced by the combat code and not visible to addons.
+--   CombatApi.MaxPerFrame = 256  COMBAT_EVENT deliveries into Lua per frame, summed over all addons. Events beyond it are dropped, not delayed.
+--   CombatApi.MaxUnits = 512  Distinct combat units the host remembers names and classes for. When the table is full it is cleared and rebuilt from new events.
+--   CombatFightTracker.Gap = 5.0  Seconds without a hostile combat event in the group scope after which a fight ends (COMBAT_FIGHT_END fires).
+--   ContainerApi.MaxContainerSlots = 200  Slots of an open container (loot window or similar) visible to C_Container. The slot count is clamped to it and larger indexes return nil.
+--   ContainerApi.MaxEquip = 24  Equipment slots visible to C_Container. The count is clamped to it.
+--   ContainerApi.MaxSlots = 200  Bag slots visible to C_Container. The slot count is clamped to it and slot indexes above it return nil.
+--   ContainerApi.MaxTools = 32  Tool entries visible to C_Container. The count is clamped to it.
+--   ContentApi.MaxFields = 96  Fields C_Content.GetInfo writes into the result table. Fields beyond it are not written.
+--   ContentApi.MaxIndex = 200000  Largest index C_Content.GetIdAt accepts and the largest count C_Content.GetCount reports. Larger indexes return nil.
+--   ContentApi.MaxTipLines = 40  Tooltip lines C_Content returns for one entry. Further lines are cut.
+--   DataApi.ApiMajor = 1  Major version of the addon API, the first value of GetAPIVersion. It changes when the API breaks compatibility.
+--   DataApi.ApiMinor = 1  Minor version of the addon API, the second value of GetAPIVersion. It changes when the API gains functions.
+--   DataApi.MaxNameChars = 64  Longest name or identifier string the data functions return (unit, class, ability and item names). Longer text is cut.
+--   DataApi.MaxPartyOthers = 4  Highest party unit token index: party1 to party4 are valid, party5 and above are not valid unit tokens.
+--   DataApi.MaxRaid = 40  Highest raid unit token index and the cap of GetNumGroupMembers: raid1 to raid40 are valid, raid41 and above are not valid unit tokens.
+--   DataApi.MaxTextChars = 128  Longest zone or subzone text returned by GetZoneText and GetSubZoneText. Longer text is cut.
+--   FrameLayoutStore.MaxEntries = 2048  Saved positions of user-moved addon frames. When full, positions of further frames are not remembered and those frames return to their default place after a reload.
+--   FrameLimits.FloorFramesPerAddon = 64  Frames every addon may always create, regardless of what other addons use.
+--   FrameLimits.FrameReserve = 512  Part of the total frame count kept back for addons that are still below their floor.
+--   FrameLimits.MaxChildrenDepth = 32  Deepest parent chain a frame may have.
+--   FrameLimits.MaxEditLetters = 1024  Largest value SetMaxLetters accepts for an edit box.
+--   FrameLimits.MaxEditLettersDefault = 256  Letters an edit box accepts until SetMaxLetters is called.
+--   FrameLimits.MaxFontStringsPerAddon = 512  Font strings one addon may create. CreateFontString raises an error beyond it.
+--   FrameLimits.MaxFramesPerAddon = 512  Frames one addon may create. CreateFrame raises an error beyond it.
+--   FrameLimits.MaxFramesTotal = 1536  Frames all addons together may create. An addon above its guaranteed floor can be refused when the total is reached.
+--   FrameLimits.MaxOffset = 100000  Largest anchor offset in x or y. Larger values are clamped.
+--   FrameLimits.MaxRegionsTotal = 4096  Textures and font strings all addons together may create.
+--   FrameLimits.MaxSize = 16384  Largest width or height a frame may be given. Larger values are clamped.
+--   FrameLimits.MaxTextCharsPerAddon = 65536  Total characters of text across all font strings of one addon.
+--   FrameLimits.MaxTextLength = 1024  Longest text a single font string or button label keeps. Longer text is cut.
+--   FrameLimits.MaxTexturesPerAddon = 512  Textures one addon may create. CreateTexture raises an error beyond it.
+--   FrameLimits.MaxTooltipLines = 24  Lines a GameTooltip shows. Further AddLine calls are ignored.
+--   FrameLimits.MaxTooltipTextLength = 200  Longest text of one tooltip line. Longer text is cut.
+--   FrameTree.MaxBagSlot = 399  Highest bag slot index SetItemDrag accepts for a bag drag source. A larger index makes the call return false and the drag source is not set.
+--   FrameTree.MaxUnitFramesPerAddon = 16  Frames one addon may bind to a unit with SetUnitFrame. Another raises 'SetUnitFrame: at most N unit frames per addon'.
+--   FrameTree.ScriptBudgetMs = 1.5  Wall-clock time per frame for running queued input scripts (OnClick, OnMouseDown, OnValueChanged, OnTextChanged, virtual list and label scripts). At least one runs each frame; the rest wait for the next frame. At most 256 input scripts wait; further ones are dropped.
+--   PartyApi.Max = 4  Party members other than the player that the party data polling tracks for events. Matches the highest party unit token index.
+--   QuestApi.MaxLog = 64  Quest log entries visible to C_Quest. The count is clamped to it and larger indexes return nil.
+--   QuestApi.MaxObjectives = 12  Objectives per quest visible to C_Quest. The count is clamped to it and larger objective indexes return nil.
+--   QuestApi.MaxTownRows = 32  Town quest rows visible to C_TownQuest. The count is clamped to it and larger indexes return nil.
+--   SlashCommands.MaxAliases = 4  Aliases per slash command: the SLASH_NAME1 to SLASH_NAMEn globals read for each SlashCmdList entry. Higher numbers are ignored.
+--   SlashCommands.MaxArgChars = 1024  Longest argument text passed to a slash command handler. Longer text is cut and trailing spaces are removed.
+--   SlashCommands.MaxCommandsPerAddon = 16  SlashCmdList entries read per addon. Entries beyond it are ignored and one note is written to the developer log.
+--   SlashCommands.MaxNameChars = 20  Longest slash command name including the leading slash. Only letters and digits are allowed after the slash. An invalid alias is ignored and noted once in the developer log.
+--   SlashCommands.MaxPending = 16  Typed slash commands waiting to run across all addons. Commands typed while the queue is full are swallowed without running.
+--   SvLimits.MaxDepth = 12  Nesting depth of a saved variable table. A deeper or cyclic table makes the whole addon save fail: nothing is written and an error is logged.
+--   SvLimits.MaxFileBytes = 2097152  Size of the saved variables file of one addon (all its saved variables as JSON). A larger result is not written, an error is logged and the previous file stays.
+--   SvLimits.MaxKeyLength = 256  Longest string table key in a saved variable. A longer key makes the whole addon save fail with an error in the log.
+--   SvLimits.MaxNodes = 200000  Values plus tables in all saved variables of one addon together. Over it the whole addon save fails with an error in the log.
+--   SvLimits.MaxStringLength = 65536  Longest string value in a saved variable. A longer string makes the whole addon save fail with an error in the log.
+--   TocParser.MaxActions = 24  Entries in the RequestedActions toc field. Extra entries are ignored with a warning.
+--   TocParser.MaxCustomFields = 32  X- custom fields in one toc file. One more makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxDeps = 32  Entries in the Dependencies, RequiredDeps and OptionalDeps toc lines. More make the toc invalid and the addon is not loaded.
+--   TocParser.MaxFiles = 64  Lua files listed in one toc. More make the toc invalid and the addon is not loaded.
+--   TocParser.MaxLineChars = 512  Longest line of a toc file. A longer line makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxLuaIdentifier = 64  Longest saved variable name in SavedVariables and SavedVariablesPerCharacter. The name must be a valid Lua identifier and must not be a reserved global.
+--   TocParser.MaxNotesChars = 512  Longest value of the Notes, Replaces and RequiredServices toc fields. A longer value makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxPathChars = 128  Longest file path listed in a toc. A longer path makes the addon fail discovery.
+--   TocParser.MaxPathDepth = 4  Folder depth of a file path in a toc, counting the file name. Deeper paths make the addon fail discovery.
+--   TocParser.MaxReplaces = 8  Component ids in the Replaces toc field. Extra ids are ignored with a warning.
+--   TocParser.MaxSavedVariables = 16  Names in each of the SavedVariables and SavedVariablesPerCharacter toc lines. More make the toc invalid and the addon is not loaded.
+--   TocParser.MaxServices = 16  Tokens in the RequiredServices toc field. Extra tokens are ignored with a warning.
+--   TocParser.MaxTocChars = 16384  Size of the toc file. A larger toc makes the addon invalid and it is not loaded.
+--   TocParser.MaxValueChars = 256  Longest value of a toc field other than Notes, Replaces and RequiredServices. A longer value makes the toc invalid and the addon is not loaded.
+--   UiActionGate.ConfirmSeconds = 30.0  Time the player has to confirm a protected Charter.UI action that needs confirmation. After it the request expires and nothing happens.
+--   UiActionGate.GestureSeconds = 0.25  How long after a real player input (click, key) a protected action is still accepted. Calls from timers, events or coroutines are never accepted.
+--   UiActionGate.GlobalPerSecond = 10  Protected Charter.UI actions one addon may run per second in total. More are refused as RATE_LIMITED.
+--   UiActionGate.StrikeLimit = 20  Refused protected actions inside 60 after which the addon's protected actions are switched off for the session.
+--   UiActionGate.StrikeWindow = 60.0  Window in which refused protected actions are counted against 20.
+--   UiActionGate.T2PerMinute = 120  Tier 2 protected actions one addon may run per minute. More are refused as RATE_LIMITED.
+--   UiActionGate.T3PerMinute = 20  Tier 3 protected actions one addon may run per minute. More are refused as RATE_LIMITED.
+--   UiActionGate.VioTotalWindow = 600.0  Window in which three permission violations (an action the component may not do) revoke the addon's right to replace windows, however far apart.
+--   UiActionGate.ViolationWindow = 10.0  Two permission violations inside this window revoke the addon's right to replace windows for the session.
+--   UnitAnchorApi.MaxPerAddon = 32  Frames one addon may anchor to units in the world. Anchoring another new frame returns false.
+--   UnitAnchorApi.MaxTotal = 64  Frames anchored to units in the world across all addons. When reached, new anchors return false.
+--   WorldApi.MaxPins = 64  Map pins visible to C_Map. The count is clamped to it and larger indexes return nil.
+--   WorldApi.MaxPois = 256  Map points of interest visible to C_Map. The count is clamped to it and larger indexes return nil.
+--   WorldLabelPool.MaxLabels = 64  World labels one pool shows at the same time. Labels beyond it are not drawn.
+
+-- Sandbox: budgets
+--   Call budget: every callback entered from the host (event handler, OnUpdate, script handler, timer, slash command, bus message) gets 5 ms of wall-clock time.
+--   Load budget: each file of an addon gets 250 ms when it is run at load, and the source must be at most 98304 chars.
+--   The budgets are checked by an instruction hook every 100 VM instructions and inside long-running library calls (pattern matching, string building).
+--   An abort means the running call was stopped by the host because it ran over the time budget or the per-call memory limit (67108864 bytes). It is not catchable by pcall and it is logged as an error. The addon keeps running until the abort limit is reached.
+--   After 3 aborts in a session the addon is disabled.
+--   Frame budget: all Lua of one rendered frame (events, OnUpdate, show and hide scripts) shares 2 ms; slash commands, timers and bus messages take at most half of it. Work that does not fit waits for the next frame (events stay queued, OnUpdate is served round robin).
+--   Throttled mode: when an addon's average Lua time stays above 1.5 ms per frame for 3 seconds, its OnUpdate scripts run at most 10 times per second. It leaves throttled mode when the average falls below half of that.
+--   At most 512 events are delivered per frame; the event queue drops its oldest event when full.
+--   Allocation: one top-level call may allocate 67108864 bytes; an addon may allocate 67108864 bytes in any 2 second window.
+
+-- Sandbox: disableRules
+--   An addon is disabled for the rest of the session (frames removed, handlers gone, no further Lua runs, saved variables written first) when any of these happens.
+--   5 errors within 10 seconds (every error and every abort counts as an error).
+--   3 aborted calls in the session (time or memory budget).
+--   It allocates more than 67108864 bytes inside one 2 second window (reason 'used too much memory').
+--   The host runs out of memory while it runs.
+--   Its average Lua time stays above 6 ms per frame for 10 seconds.
+--   It makes a second forbidden protected Charter.UI action within 10 seconds (or a third within 600 seconds): it loses the right to replace windows.
+--   A disabled addon is not reloaded automatically. The player sees a notice and can restart it with /reload.
+
+-- Sandbox: errorBehaviour
+--   A Lua error inside a callback ends that callback only. The error is written to the host error list (text without file paths, with a short traceback) and the addon keeps running; the next event or OnUpdate calls the addon normally.
+--   An error does not stop other handlers of the same event, other frames, or other addons.
+--   An error in the top-level code of a file at load makes the addon fail to load ('error loading <file>'): the remaining files are not run and the addon is torn down.
+--   Errors are not shown in chat. They go to the host error list and the developer log; when an addon is disabled the player gets a notice.
+--   Host functions raise ordinary Lua errors (catchable with pcall) for bad arguments or exceeded per-addon limits. Lenient data getters return nil, false or 0 instead of raising.
+--   An exception inside the host while it runs a host function becomes the Lua error "host function 'Name' failed" without details.
+--   A function imported with ImportAPI that fails raises "call to addon.func failed" in the caller; the failure is charged to the caller, not to the addon that exported the function.
+
+-- Sandbox: libraries
+--   Each addon runs in its own Lua state with its own globals. Addons share nothing except through SendAddonMessage and ExportAPI/ImportAPI.
+--   string.format with %d raises an error for a number that has a fractional part (for example 12.5 or x * 100): use math.floor or %.0f first. Whole-valued numbers are accepted.
+--   Opened standard libraries: base, string, table, math, bit32, coroutine. The utf8 library is not available.
+--   Removed globals: dofile, loadfile, load, loadstring, require, package, os, io, debug, module, setfenv, getfenv, newproxy. string.dump is removed.
+--   print exists but writes to the developer log, never to chat: lines are cut to 1000 chars and rate limited to 20 lines per second with a burst of 50.
+--   collectgarbage only answers collectgarbage('count') with the memory in KB; every other option does nothing and returns 0.
+--   getmetatable('') returns a throwaway copy, so the string metatable cannot be changed. Tables with a __metatable field return that field.
+--   math.random and math.randomseed are replaced (one private random generator per addon; random(m, n) errors with 'interval is empty' when m > n).
+--   rawget returns nil for a nil or NaN key; rawset errors for a nil or NaN key. select supports '#' and negative indexes.
+--   string.rep, string.format and table.concat error with 'resulting string too large' above 1048576 chars.
+--   string.find, string.match, string.gmatch and string.gsub use a bounded pattern matcher: patterns up to 256 chars, subjects up to 65536 chars, at most 4000000 backtracking steps (error 'pattern too complex').
+--   table.sort errors above 100000 elements. table.unpack and the global unpack error at 8000 results or more.
+--   pcall and xpcall are replaced. They catch Lua errors but never catch a budget abort or an out-of-memory failure: those unwind the whole call.
+--   coroutine.resume and coroutine.wrap are replaced the same way (an abort passes through them). Protected Charter.UI actions are refused inside a coroutine.
+--   Error messages returned by pcall and coroutine.resume have file paths and host stack frames removed.
+
+-- Sandbox: notAvailable
+--   No file or network access (io, os, package, require, loadfile, dofile removed). Persistent data goes through toc SavedVariables.
+--   No dynamic code: load, loadstring and string.dump are removed. Code can only come from the files listed in the toc.
+--   No debug library, no setfenv or getfenv, no os.time or os.date. Use GetTime for relative seconds and GetServerTime for the clock.
+--   print is not a chat message. To put text in the player's chat box use ReportToChatBox, which works only from a player-triggered script (click, key, slash command) and at most once per second per addon.
+--   There is no sleep or wait. Use C_Timer.After or C_Timer.NewTicker, or an OnUpdate script.
+--   Coroutines exist but a coroutine runs inside the budget of the call that resumes it. A coroutine cannot be left to run across frames on its own.
+--   Addons cannot send chat messages or any text to the server; there is no send path in the API.
+--   No access to other addons' globals or frames.
+
+-- Errors an author meets
+--   Calling a capability-gated function (C_Player, C_Ability, C_Container, C_Content, C_Map, C_Quest and similar) when the addon's toc does not grant the capability => No error. The call returns nil and the host counts a denial. Check the return value.
+--   Passing the wrong argument type to a function that reads strict arguments (CreateFrame type, C_Timer.After, RegisterAddonMessage, RegisterEvent and most frame methods) => Raises a catchable Lua error such as "bad argument #1 to 'After' (number expected)". Lenient getters (unit, content and container reads) instead return nil, false or 0.
+--   frame:RegisterEvent with an event name the client does not know => Raises "unknown event 'NAME'". UnregisterEvent with an unknown name does nothing.
+--   CreateFrame with an unsupported frame type, an invalid name (letters, digits and underscore, at most 64), or a name that is already a global => Raises an error ("unsupported frame type", "invalid frame name" or "global 'X' already exists").
+--   Creating more frames than allowed (512 per addon, 1536 in total across addons; textures 512 and font strings 512 per addon, 4096 regions in total; 65536 characters of text per addon) => CreateFrame, CreateTexture, CreateFontString or SetText raises "frame limit reached" or the matching texture, font string or text limit error.
+--   Anchoring a frame with more than 4 distinct anchor points, anchoring to itself, or creating an anchor cycle => SetPoint raises 'too many anchors', 'cannot anchor a frame to itself' or 'anchor would create a cycle'.
+--   A callback or file runs longer than 5 ms (call) or 250 ms (load) => The call is aborted with 'script ran too long', pcall cannot stop the abort, and the abort counts toward 3. A load abort makes the addon fail to load.
+--   A call allocates more than 67108864 bytes => The call is aborted with 'script used too much memory' and counts as an abort.
+--   A saved variable is too big, too deep, cyclic, has a too long string or key, or contains a function => The save for the whole addon is skipped and an error "saved variable 'X' is too deep, cyclic or too large: not saved" is logged. The previous file on disk stays. Nothing is raised in the addon.
+--   A toc SavedVariables name that is not a Lua identifier or is a reserved global => The toc is invalid and the addon is not discovered.
+--   A unit token that is not valid or not known (not player, target, party1 to party4, raid1 to raid40 and so on) => Unit functions are lenient: they return nil (or false or 0 for counts and booleans). No error is raised.
+--   More timers than 64 live at once => C_Timer.After and C_Timer.NewTicker raise 'too many timers'. A delay outside the allowed range is silently clamped, no error.
+--   A slash command name that is built in or invalid => The command is not registered and one note is written to the developer log. Reserved words include /reload, /addons and all chat channel and game commands. No error is raised in the addon.
+--   SendAddonMessage payload too large or too deep, rate limit hit, or queue full => Returns false plus a reason string ('payload too large or too deep', 'rate limit', 'queue full'). A nil, function or userdata payload raises an argument error.
+--   ReportToChatBox called outside a player-triggered script, twice within the minimum interval, or with empty text => Returns false and does nothing. It returns true when the text was placed in the chat input box.
+--   A string library call whose result or input exceeds the limits (rep, format, gsub, concat, pattern too long, subject too long, too many unpack results, sort too large) => Raises a catchable Lua error such as 'resulting string too large' or 'pattern too complex'.
+--   Using print, os, io, require or load => print works but goes to the developer log. os, io, require, load, loadstring and debug are nil, so calling them raises 'attempt to call a nil value'.

@@ -1,0 +1,1009 @@
+{
+"group":"frames-widgets",
+"methods":{
+"Frame:ClearUnitAnchor":{
+"desc":"Stops the frame following a unit.",
+"group":"frames-widgets",
+"notes":[
+"Does nothing when the frame is not anchored to a unit. Shows the frame again if the host had hidden it. The frame keeps its last position anchor."
+]
+},
+"Frame:ClearUnitFrame":{
+"desc":"Removes the unit registration set by SetUnitFrame.",
+"group":"frames-widgets",
+"notes":[
+"Does nothing when the frame is not registered."
+]
+},
+"Frame:DisableWorldLabels":{
+"desc":"Turns off the world label pool of this frame and hides its labels.",
+"group":"frames-widgets",
+"notes":[
+"Does nothing when no pool is enabled. No OnLabelUnbind is sent. The label frames stay in the addon's frame count."
+]
+},
+"Frame:EnableItemDrop":{
+"desc":"Allows other item slots of this addon to be dropped on this slot.",
+"group":"frames-widgets",
+"notes":[
+"Drops call this frame's OnReceiveDrag(self, kind, slot). Only slots of the same addon count. Raises an error when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"true to accept drops; false, nil or absent to refuse.",
+"name":"enabled",
+"optional":true,
+"type":"boolean?"
+}
+]
+},
+"Frame:EnableItemSlot":{
+"desc":"Turns the frame into an item slot (icon, count, rarity border, cooldown sweep, hover card). Required before the other item methods.",
+"group":"frames-widgets",
+"notes":[
+"Enables the mouse on the frame and gives it the slot's dark brown background when it has none. Items are drawn only; moving, using and dropping items for real go through the protected actions.",
+"Calling it again on a slot does nothing. Raises an error on UIParent."
+]
+},
+"Frame:EnableVirtualList":{
+"desc":"Turns a ScrollFrame into a virtual list: the host keeps a small pool of row frames, moves them as the list scrolls and calls OnVirtualRow only for rows whose index changed.",
+"example":"local list = CreateFrame(\"ScrollFrame\", nil, f)\nlist:SetSize(200, 300)\nlist:EnableVirtualList(20)\nlist:SetScript(\"OnVirtualRow\", function(self, row, i, isNew)\n  if isNew then row.text = row:CreateFontString() ; row.text:SetPoint(\"LEFT\") end\n  row.text:SetText(names[i])\nend)\nlist:SetVirtualCount(#names)",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"ScrollFrame only. Raises an error when rowHeight is out of range or a frame cap is hit.",
+"Creates its own content frame as the scroll child, so do not call SetScrollChild on this frame. Rows are plain Frames created on demand under the content, sized to the list width and rowHeight, shown and hidden by the host. Create your row contents in OnVirtualRow when isNew is true.",
+"Set the OnVirtualRow script on the ScrollFrame: function(self, row, index, isNew). index is 1 based. isNew is true the first time that row frame is bound. Fill the row from your data using index.",
+"Calling it again on the same list changes rowHeight and gap.",
+"Rows are counted against the addon's frame cap. The list can hold only as many rows as fit in the maximum frame size."
+],
+"params":[
+{
+"desc":"Row height in UIParent units, 4 to 512.",
+"name":"rowHeight",
+"type":"number"
+},
+{
+"desc":"Space between rows, 0 to 64. Default 0; a value out of range becomes 0.",
+"name":"gap",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:EnableWorldLabels":{
+"desc":"Makes this frame the pool owner of world labels: small frames that the host places over units in the world (like name plates) and recycles. You style and fill them.",
+"example":"pool:EnableWorldLabels({max = 20, width = 120, height = 20})\npool:SetScript(\"OnLabelBind\", function(self, label, info)\n  if not label.text then label.text = label:CreateFontString(); label.text:SetAllPoints() end\n  label.text:SetText(info.name)\nend)",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when spec is not a table, a value is out of range, the frame is UIParent, or this addon already has a pool on another frame (one pool per addon). Calling again on the same frame changes the settings.",
+"The host chooses which units get a label (the game's name plate selection, most important first) and where. You never learn a world position. Labels are plain Frames created under the pool frame, anchored bottom centre above the unit's head plus the offset; they count against the frame cap.",
+"Set these scripts on the pool frame: OnLabelBind(self, label, info) when a unit gets a label, OnLabelUpdate(self, label, info) when its fields changed, OnLabelUnbind(self, label) when it loses it. label is the label frame, info is a WorldLabelInfo table (reused, do not keep it).",
+"Labels show only while the pool frame is effectively shown. Create the label's contents in OnLabelBind (the label is reused for other units, so set all text and colours there).",
+"Frame:GetWorldLabelStats returns counters."
+],
+"params":[
+{
+"desc":"Settings table: max, width, height, offsetX, offsetY.",
+"name":"spec",
+"type":"WorldLabelSpec"
+}
+]
+},
+"Frame:GetHorizontalScroll":{
+"desc":"Returns the horizontal scroll offset of the scroll frame.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"Only on a ScrollFrame; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"0 up to GetHorizontalScrollRange().",
+"name":"offset",
+"type":"number"
+}
+]
+},
+"Frame:GetHorizontalScrollRange":{
+"desc":"Returns how far the scroll child can scroll horizontally: scroll child width minus the scroll frame width, never below 0.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"Only on a ScrollFrame; other kinds raise an error.",
+"0 when no scroll child is set."
+],
+"returns":[
+{
+"desc":"0 or more.",
+"name":"range",
+"type":"number"
+}
+]
+},
+"Frame:GetItem":{
+"desc":"Returns the item shown in the slot.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableItemSlot was not called."
+],
+"returns":[
+{
+"desc":"Item id, or nil when the slot is empty.",
+"name":"itemId",
+"type":"string?"
+},
+{
+"desc":"Stack size. Not returned when the slot is empty.",
+"name":"count",
+"type":"number?"
+}
+]
+},
+"Frame:GetItemDrag":{
+"desc":"Returns what the slot carries when dragged.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableItemSlot was not called."
+],
+"returns":[
+{
+"desc":"bag or equip, or nil when dragging is off.",
+"name":"kind",
+"type":"\"bag\"|\"equip\"?"
+},
+{
+"desc":"Bag slot number or equipment slot name. Not returned when kind is nil.",
+"name":"slot",
+"type":"number|WidgetEquipSlot"
+}
+]
+},
+"Frame:GetMinMaxValues":{
+"desc":"Returns the minimum and maximum of the status bar or slider (a slider starts at 0 and 100).",
+"group":"frames-widgets",
+"kinds":[
+"Slider",
+"StatusBar"
+],
+"notes":[
+"Only on a StatusBar or Slider; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"Minimum.",
+"name":"min",
+"type":"number"
+},
+{
+"desc":"Maximum.",
+"name":"max",
+"type":"number"
+}
+]
+},
+"Frame:GetScrollChild":{
+"desc":"Returns the scroll frame's scroll child, or nil.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"Only on a ScrollFrame; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"The scroll child.",
+"name":"child",
+"type":"Frame?"
+}
+]
+},
+"Frame:GetTrail":{
+"desc":"Returns the level the trail has sunk to, as a fraction of the bar.",
+"group":"frames-widgets",
+"notes":[
+"StatusBar only; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"0..1 fill fraction of the trail, or nil when there is no trail or it has not been measured yet (the bar was never shown).",
+"name":"fraction",
+"type":"number?"
+}
+]
+},
+"Frame:GetUnitFrame":{
+"desc":"Returns the unit token set by SetUnitFrame.",
+"group":"frames-widgets",
+"returns":[
+{
+"desc":"The token, or nil when the frame is not registered.",
+"name":"unit",
+"type":"WidgetUnitFrameToken?"
+}
+]
+},
+"Frame:GetValue":{
+"desc":"Returns the current value of the status bar or slider.",
+"group":"frames-widgets",
+"kinds":[
+"Slider",
+"StatusBar"
+],
+"notes":[
+"Only on a StatusBar or Slider; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"Current value, between min and max.",
+"name":"value",
+"type":"number"
+}
+]
+},
+"Frame:GetVerticalScroll":{
+"desc":"Returns the vertical scroll offset of the scroll frame.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"Only on a ScrollFrame; other kinds raise an error."
+],
+"returns":[
+{
+"desc":"0 up to GetVerticalScrollRange().",
+"name":"offset",
+"type":"number"
+}
+]
+},
+"Frame:GetVerticalScrollRange":{
+"desc":"Returns how far the scroll child can scroll vertically: scroll child height minus the scroll frame height, never below 0.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"Only on a ScrollFrame; other kinds raise an error.",
+"0 when no scroll child is set."
+],
+"returns":[
+{
+"desc":"0 or more.",
+"name":"range",
+"type":"number"
+}
+]
+},
+"Frame:GetVirtualCount":{
+"desc":"Returns the number of rows in the virtual list.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableVirtualList was not called."
+],
+"returns":[
+{
+"desc":"Current row count.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"Frame:GetVirtualRange":{
+"desc":"Returns the first and last row index that are bound, including a row of buffer on each side of the visible area.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableVirtualList was not called. Values update on the host's next pass after scrolling or a count change."
+],
+"returns":[
+{
+"desc":"First bound index, 0 when none.",
+"name":"first",
+"type":"number"
+},
+{
+"desc":"Last bound index, 0 when none.",
+"name":"last",
+"type":"number"
+}
+]
+},
+"Frame:GetVirtualRow":{
+"desc":"Returns the row frame currently showing an index.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableVirtualList was not called."
+],
+"params":[
+{
+"desc":"Row index, 1 based.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"The row frame, or nil when that index is out of range or not bound right now.",
+"name":"row",
+"type":"Frame?"
+}
+]
+},
+"Frame:GetWorldLabelStats":{
+"desc":"Returns how many labels are bound now and the totals since the pool was enabled.",
+"group":"frames-widgets",
+"returns":[
+{
+"desc":"Labels bound now. nil when no pool is enabled on this frame (then nothing else is returned).",
+"name":"live",
+"type":"number?"
+},
+{
+"desc":"Total OnLabelBind events.",
+"name":"binds",
+"type":"number"
+},
+{
+"desc":"Total updates.",
+"name":"updates",
+"type":"number"
+},
+{
+"desc":"Total unbinds.",
+"name":"unbinds",
+"type":"number"
+}
+]
+},
+"Frame:RefreshVirtualRows":{
+"desc":"Asks for rows to be filled again because your data changed: OnVirtualRow is called again (isNew false) for every bound row, or only for one index.",
+"group":"frames-widgets",
+"notes":[
+"Only rows currently bound are refreshed; others are filled when they scroll in. Raises an error when EnableVirtualList was not called."
+],
+"params":[
+{
+"desc":"Row index (1 based) to refresh. 0 or absent refreshes all bound rows.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:ScrollToIndex":{
+"desc":"Scrolls the list so a row is at the top.",
+"group":"frames-widgets",
+"notes":[
+"The scroll offset is limited like SetVerticalScroll, so the last rows cannot be scrolled to the very top. Raises an error when EnableVirtualList was not called."
+],
+"params":[
+{
+"desc":"Row index, 1 based. Clamped to 1..count. Default 1.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetHorizontalScroll":{
+"desc":"Scrolls a ScrollFrame horizontally.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"ScrollFrame only. With no scroll child the range is 0."
+],
+"params":[
+{
+"desc":"Distance in UIParent units from the left; 0 is the left edge. Clamped to 0..GetHorizontalScrollRange().",
+"name":"offset",
+"type":"number"
+}
+]
+},
+"Frame:SetItem":{
+"desc":"Shows an item in the slot, or empties it.",
+"example":"slot:EnableItemSlot()\nslot:SetItem(\"iron_ore\", 12)",
+"group":"frames-widgets",
+"notes":[
+"The slot shows the item's icon, or its name where there is no icon. The count is drawn from 2 up. The border takes the item's rarity colour unless SetItemBorder is set.",
+"Empties the slot (and sets count 0) when itemId is nil. Raises an error when itemId is a string of the wrong shape, or when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"Item id as the game names it (letters, digits, _ and -). nil or absent empties the slot.",
+"name":"itemId",
+"optional":true,
+"type":"string?"
+},
+{
+"desc":"Stack size, whole number clamped to 0..999999999. Default 1.",
+"name":"count",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetItemBorder":{
+"desc":"Overrides the slot border colour. Without it the border shows the item's rarity.",
+"group":"frames-widgets",
+"notes":[
+"Values are clamped to 0..1. Raises an error when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"Red 0..1. nil or absent removes the override.",
+"name":"r",
+"type":"number?"
+},
+{
+"desc":"Green 0..1. Required with r.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1. Required with r.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1.",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetItemCooldown":{
+"desc":"Draws a dark clock sweep over the slot for a cooldown.",
+"group":"frames-widgets",
+"notes":[
+"The addon updates the value itself; the sweep does not run on its own. Raises an error when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"Fraction of the cooldown still to run: 1 just started, 0 or nil none. Clamped to 0..1.",
+"name":"remaining",
+"optional":true,
+"type":"number?"
+}
+]
+},
+"Frame:SetItemCorner":{
+"desc":"Sets the small text in the top left corner of the slot (a key number, a mark).",
+"group":"frames-widgets",
+"notes":[
+"Raises an error for a value that is not a string, number or nil, or when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"Text, cut to 16 characters. nil or absent clears it.",
+"name":"text",
+"type":"string|number?"
+}
+]
+},
+"Frame:SetItemDrag":{
+"desc":"Sets what the slot carries when the player drags it: a bag slot or an equipment slot. The item shown is only a picture; the payload is what is dropped.",
+"group":"frames-widgets",
+"notes":[
+"kind is case sensitive. Raises an error for another kind, a bag slot that is not a whole number in range, or an unknown equipment name.",
+"Only a slot that shows an item and is shown can be dragged. Dropping on another slot of this addon that has EnableItemDrop(true) calls its OnReceiveDrag(self, kind, slot); releasing over empty world calls this slot's OnItemDropWorld(self, kind, slot). slot is a number for bag and the name for equip.",
+"Raises an error when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"bag or equip. nil or absent turns dragging off.",
+"name":"kind",
+"optional":true,
+"type":"\"bag\"|\"equip\"?"
+},
+{
+"desc":"For bag: a whole bag slot number 0..399. For equip: an equipment slot name.",
+"name":"slot",
+"optional":true,
+"type":"number|WidgetEquipSlot?"
+}
+]
+},
+"Frame:SetItemTip":{
+"desc":"Turns the game's item hover card for the slot on or off, and sets what the card adds.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableItemSlot was not called."
+],
+"params":[
+{
+"desc":"true to show the game's item card while the pointer is over the slot. false, nil or absent turns it off (a slot starts with it on).",
+"name":"enabled",
+"optional":true,
+"type":"boolean?"
+},
+{
+"desc":"true to add the comparison with the equipped item.",
+"name":"compare",
+"optional":true,
+"type":"boolean?"
+},
+{
+"desc":"A progress amount for the card. Negative, NaN or absent counts as 0.",
+"name":"progress",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Crafter name for the card, cut to 40 characters. Empty or nil for none.",
+"name":"craftedBy",
+"optional":true,
+"type":"string?"
+}
+]
+},
+"Frame:SetMinMaxValues":{
+"desc":"Sets the value range of a StatusBar or Slider.",
+"group":"frames-widgets",
+"kinds":[
+"Slider",
+"StatusBar"
+],
+"notes":[
+"The default range is 0 to 1 for a StatusBar and 0 to 100 for a Slider. The current value is pulled inside the new range. This does not queue OnValueChanged.",
+"StatusBar and Slider only; other kinds raise an error."
+],
+"params":[
+{
+"desc":"Lowest value.",
+"name":"min",
+"type":"number"
+},
+{
+"desc":"Highest value. If it is below min it is set equal to min.",
+"name":"max",
+"type":"number"
+}
+]
+},
+"Frame:SetOrientation":{
+"desc":"Sets the fill direction of a StatusBar or Slider.",
+"group":"frames-widgets",
+"kinds":[
+"Slider",
+"StatusBar"
+],
+"notes":[
+"Case does not matter. Any other string raises an error. StatusBar and Slider only."
+],
+"params":[
+{
+"desc":"HORIZONTAL (fills left to right, default) or VERTICAL (fills bottom to top).",
+"name":"orientation",
+"type":"WidgetOrientation"
+}
+]
+},
+"Frame:SetPointToUnit":{
+"desc":"Glues the frame to a unit on screen. The host moves the frame every update and hides it while the unit is off screen or gone.",
+"example":"f:SetSize(80, 12)\nf:ClearAllPoints()\nf:SetPointToUnit(\"target\", \"head\", 0, 8)",
+"group":"frames-widgets",
+"notes":[
+"Requires the units.anchor capability. Without it the call returns false.",
+"Returns false (no error) for an unknown or raid token, an unknown part, UIParent, or when the addon has 32 anchored frames or all addons together have 64.",
+"Calling it again on the same frame changes unit, part and offsets.",
+"The host writes a position anchor on the frame (bottom of the frame for head, top for feet, centre for center, to UIParent's bottom left). Call ClearAllPoints first if the frame has other anchors you do not want, and give it a size.",
+"The host hides the frame when the unit cannot be placed and shows it again when it can, only if the host hid it. The position is rewritten only when it moved by half a unit.",
+"You never learn a world position or distance, only where the frame is."
+],
+"params":[
+{
+"desc":"player, target, pet, party1 to party4. Raid tokens are not accepted.",
+"name":"unit",
+"type":"WidgetUnitFrameToken"
+},
+{
+"desc":"head (default), feet or center.",
+"name":"part",
+"optional":true,
+"type":"WidgetUnitAnchorPart"
+},
+{
+"desc":"Horizontal offset in UIParent units added to the unit's screen position. Default 0.",
+"name":"offsetX",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Vertical offset, y up. Default 0.",
+"name":"offsetY",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"true when the anchor was set, false when it was refused.",
+"name":"accepted",
+"type":"boolean"
+}
+]
+},
+"Frame:SetScrollChild":{
+"desc":"Sets the frame that a ScrollFrame scrolls. The child is re-parented to the scroll frame.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"ScrollFrame only. UIParent cannot be a scroll child. Re-parenting errors of Frame:SetParent apply.",
+"The scrollable range is the child's size minus the scroll frame's size, so give the child an explicit size."
+],
+"params":[
+{
+"desc":"The content frame, or nil to clear.",
+"name":"child",
+"optional":true,
+"type":"Frame|string?"
+}
+]
+},
+"Frame:SetStatusBarColor":{
+"desc":"Sets the fill colour of a StatusBar.",
+"example":"bar:SetMinMaxValues(0, 100)\nbar:SetValue(40)\nbar:SetStatusBarColor(0.2, 0.8, 0.2)",
+"group":"frames-widgets",
+"kinds":[
+"StatusBar"
+],
+"notes":[
+"Values are clamped to 0..1. StatusBar only; other kinds raise an error.",
+"Default fill colour is opaque white (1, 1, 1, 1)."
+],
+"params":[
+{
+"desc":"Red 0..1.",
+"name":"r",
+"type":"number"
+},
+{
+"desc":"Green 0..1.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1.",
+"name":"a",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetTicks":{
+"desc":"Draws tick marks across a StatusBar at regular value steps, with larger marks at multiples of a bigger step.",
+"example":"bar:SetMinMaxValues(0, 100)\nbar:SetTicks(10, 50)",
+"group":"frames-widgets",
+"notes":[
+"Marks sit at minor, 2*minor, ... counted from the bar's minimum, only inside the range. They are rebuilt when the min/max range or steps change. A fixed maximum number of marks is drawn.",
+"StatusBar only; other kinds raise an error."
+],
+"params":[
+{
+"desc":"Value step between small marks. nil, 0 or less removes all marks.",
+"name":"minor",
+"type":"number?"
+},
+{
+"desc":"Value step for large marks. Large marks replace small ones at multiples of it. 0 or absent for none.",
+"name":"major",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Small mark red 0..1. Default 0.",
+"name":"minorR",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Small mark green 0..1. Default 0.",
+"name":"minorG",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Small mark blue 0..1. Default 0.",
+"name":"minorB",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Small mark alpha 0..1. Default 0.4.",
+"name":"minorA",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Large mark red 0..1. Default 0.",
+"name":"majorR",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Large mark green 0..1. Default 0.",
+"name":"majorG",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Large mark blue 0..1. Default 0.",
+"name":"majorB",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Large mark alpha 0..1. Default 0.75.",
+"name":"majorA",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetTrail":{
+"desc":"Adds a trail to a StatusBar: when the value drops, a coloured strip stays at the old level for a moment, then sinks to the new level.",
+"example":"bar:SetTrail(true)\nbar:SetTrail(1, 0.2, 0.2, 0.6, 0.5, 1.0)",
+"group":"frames-widgets",
+"notes":[
+"SetTrail(true) uses cream (1, 0.91, 0.75) at alpha 0.55 with the default hold and fall. SetTrail() and SetTrail(false) remove the trail.",
+"StatusBar only; raises an error on other kinds, and when r is a number but g or b is missing.",
+"The trail is drawn only while it is above the fill."
+],
+"params":[
+{
+"desc":"Red 0..1, or true for the game's default look, or false/nil to remove the trail.",
+"name":"r",
+"type":"number|boolean?"
+},
+{
+"desc":"Green 0..1. Required with a numeric r.",
+"name":"g",
+"type":"number"
+},
+{
+"desc":"Blue 0..1. Required with a numeric r.",
+"name":"b",
+"type":"number"
+},
+{
+"desc":"Alpha 0..1. Default 1.",
+"name":"a",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Seconds the strip stays before sinking, clamped to 0..10. Default 0.25.",
+"name":"hold",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Fraction of the bar range it sinks per second, clamped to 0.01..20. Default 0.8.",
+"name":"fall",
+"optional":true,
+"type":"number"
+}
+]
+},
+"Frame:SetUnitFrame":{
+"desc":"Declares that this frame stands for a unit, so the game can find the unit frame under the pointer (click casting, smart targeting, Charter.UI.GetUnitFrameAt).",
+"group":"frames-widgets",
+"notes":[
+"This only labels the frame; it does not target, draw or update anything. Targeting from a click is done by your OnClick through a protected action.",
+"Raises an error for an unknown token, a value that is neither a string nor nil, UIParent, or when the addon already has 16 unit frames.",
+"Registering a frame again with another token changes its unit. A destroyed frame drops out."
+],
+"params":[
+{
+"desc":"player, target, pet, party1 to party4. Case matters. nil or absent unregisters the frame.",
+"name":"unit",
+"optional":true,
+"type":"WidgetUnitFrameToken?"
+}
+]
+},
+"Frame:SetValue":{
+"desc":"Sets the value of a StatusBar (the fill) or Slider (the thumb).",
+"group":"frames-widgets",
+"kinds":[
+"Slider",
+"StatusBar"
+],
+"notes":[
+"A Slider also rounds to its step (SetValueStep) and queues OnValueChanged(self, value) when the value actually changes, whether the change came from this call or from the player. The handler does not run inside SetValue: it runs later in the same frame update (or the next one when the script time budget is used up), so a handler that calls SetValue on the same slider with a different value runs again. Setting the value the slider already has fires nothing. A StatusBar fires no script.",
+"The fill fraction is (value - min) / (max - min).",
+"StatusBar and Slider only; other kinds raise an error."
+],
+"params":[
+{
+"desc":"New value, clamped to the min and max range.",
+"name":"value",
+"type":"number"
+}
+]
+},
+"Frame:SetVerticalScroll":{
+"desc":"Scrolls a ScrollFrame vertically.",
+"group":"frames-widgets",
+"kinds":[
+"ScrollFrame"
+],
+"notes":[
+"ScrollFrame only. With no scroll child the range is 0."
+],
+"params":[
+{
+"desc":"Distance in UIParent units from the top; 0 is the top. Clamped to 0..GetVerticalScrollRange().",
+"name":"offset",
+"type":"number"
+}
+]
+},
+"Frame:SetVirtualCount":{
+"desc":"Sets the number of rows in the virtual list.",
+"group":"frames-widgets",
+"notes":[
+"Raises an error when EnableVirtualList was not called. Rows are bound on the next update, not during this call."
+],
+"params":[
+{
+"desc":"Number of rows, whole, 0 or more. nil or absent means 0.",
+"name":"count",
+"optional":true,
+"type":"number?"
+}
+],
+"returns":[
+{
+"desc":"The count in effect after clamping to what fits in the maximum frame size.",
+"name":"count",
+"type":"number"
+}
+]
+}
+},
+"purpose":"Status bars, scroll frames, item slots, virtual lists, unit frames and world labels.",
+"readWith":[
+"frames-core",
+"frames-drawing"
+],
+"types":{
+"WidgetEquipSlot":{
+"desc":"An equipment slot name, as used by Frame:SetItemDrag and returned by Frame:GetItemDrag. Case matters.",
+"group":"frames-widgets",
+"values":[
+"weapon",
+"offhand",
+"head",
+"chest",
+"hands",
+"legs",
+"feet",
+"neck",
+"back",
+"ring1",
+"ring2",
+"tool"
+]
+},
+"WidgetOrientation":{
+"desc":"Fill direction of a StatusBar or Slider. Case does not matter.",
+"group":"frames-widgets",
+"values":[
+"HORIZONTAL",
+"VERTICAL"
+]
+},
+"WidgetUnitAnchorPart":{
+"desc":"Which point of a unit Frame:SetPointToUnit follows. Case does not matter. head puts the bottom of the frame at the unit's head, feet puts the top of the frame at the unit's feet, center puts the middle of the frame at the unit's centre.",
+"group":"frames-widgets",
+"values":[
+"head",
+"feet",
+"center"
+]
+},
+"WidgetUnitFrameToken":{
+"desc":"A unit token accepted by Frame:SetUnitFrame and Frame:SetPointToUnit. Raid tokens are not accepted.",
+"group":"frames-widgets",
+"values":[
+"player",
+"target",
+"pet",
+"party1",
+"party2",
+"party3",
+"party4"
+]
+},
+"WorldLabelInfo":{
+"desc":"The info table passed to OnLabelBind and OnLabelUpdate. One table is reused for every call of that frame: read it inside the callback and copy what you need.",
+"fields":{
+"hp":{
+"desc":"Health as a fraction 0..1, nil when the unit has no health.",
+"type":"number?"
+},
+"key":{
+"desc":"Opaque number that identifies the unit behind the label. Stable while the unit keeps its label.",
+"type":"number"
+},
+"kind":{
+"desc":"What the unit is.",
+"type":"\"player\"|\"mob\"|\"npc\"|\"pet\"|\"object\""
+},
+"level":{
+"desc":"Unit level.",
+"type":"number"
+},
+"name":{
+"desc":"Display name, empty string when none.",
+"type":"string"
+},
+"priority":{
+"desc":"Lower is more important. Labels are chosen most important first.",
+"type":"number"
+},
+"relation":{
+"desc":"How the unit relates to the player.",
+"type":"\"self\"|\"party\"|\"friendly\"|\"neutral\"|\"hostile\""
+},
+"title":{
+"desc":"Title or guild line, empty string when none.",
+"type":"string"
+}
+},
+"group":"frames-widgets"
+},
+"WorldLabelSpec":{
+"desc":"Settings table for Frame:EnableWorldLabels. Numbers are cut to whole numbers.",
+"fields":{
+"height":{
+"desc":"Label frame height in UIParent units, 1 to 1024. Default 24.",
+"optional":true,
+"type":"number"
+},
+"max":{
+"desc":"Largest number of labels shown at once, 1 to 64. Default 32.",
+"optional":true,
+"type":"number"
+},
+"offsetX":{
+"desc":"Horizontal offset added to the label position. Default 0.",
+"optional":true,
+"type":"number"
+},
+"offsetY":{
+"desc":"Vertical offset added to the label position (y is up). Default 0.",
+"optional":true,
+"type":"number"
+},
+"width":{
+"desc":"Label frame width in UIParent units, 1 to 1024. Default 100.",
+"optional":true,
+"type":"number"
+}
+},
+"group":"frames-widgets"
+}
+}
+}

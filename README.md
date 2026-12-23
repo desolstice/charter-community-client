@@ -54,4 +54,4 @@ Unofficial community client. Not affiliated with the developers of Charter.
 
 ## Lua addon API
 
-Documentation for writing Lua addons for this client: [docs/lua-api/](docs/lua-api/README.md).
+Documentation for writing Lua addons for this client: [docs/lua-api/](docs/lua-api/).

@@ -1,0 +1,457 @@
+{
+"functions":{
+"C_Ability.GetCooldown":{
+"capability":"abilities.read",
+"desc":"Returns the cooldown of one of your abilities as start time, duration and an enabled flag.",
+"example":"local start, duration = C_Ability.GetCooldown(\"fireball\")\nlocal left = start + duration - GetTime()",
+"group":"c-abilities",
+"notes":[
+"Remaining time is start + duration - GetTime().",
+"Returns nil (a single value) when the id is invalid or the addon lacks the capability. An unknown or ready ability returns 0, 0, true."
+],
+"params":[
+{
+"desc":"Ability id.",
+"name":"ability",
+"optional":true,
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"GetTime() clock value (seconds) at which the cooldown started; 0 when the ability is ready.",
+"name":"start",
+"type":"number"
+},
+{
+"desc":"Cooldown length in seconds; 0 when the ability is ready.",
+"name":"duration",
+"type":"number"
+},
+{
+"desc":"Always true.",
+"name":"enabled",
+"type":"boolean"
+}
+]
+},
+"C_Ability.GetGlobalCooldown":{
+"capability":"abilities.read",
+"desc":"Returns the global cooldown as start time and duration.",
+"group":"c-abilities",
+"notes":[
+"Returns 0, 0 when no data is available. Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"GetTime() clock value (seconds) at which the global cooldown started; 0 when none.",
+"name":"start",
+"type":"number"
+},
+{
+"desc":"Length in seconds; 0 when none.",
+"name":"duration",
+"type":"number"
+}
+]
+},
+"C_Ability.GetKnownAt":{
+"capability":"abilities.read",
+"desc":"Returns the id of the known ability at a position in the list of known abilities.",
+"group":"c-abilities",
+"notes":[
+"Returns nil for a missing, non-numeric or out-of-range index, and when the addon lacks the capability.",
+"The list is valid from PLAYER_LOGIN on. While your files load, before the player is in the world, it is empty (GetKnownCount returns 0 and this returns nil). It changes when abilities are learned: see SPELLS_CHANGED."
+],
+"params":[
+{
+"desc":"1-based position, 1 to 256.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Ability id (at most 64 characters), or nil.",
+"name":"abilityId",
+"type":"string?"
+}
+]
+},
+"C_Ability.GetKnownCount":{
+"capability":"abilities.read",
+"desc":"Returns how many abilities you know.",
+"group":"c-abilities",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Number of known abilities, capped at 256.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Ability.IsKnown":{
+"capability":"abilities.read",
+"desc":"Returns whether you know an ability.",
+"group":"c-abilities",
+"notes":[
+"Returns false for an invalid id. Only the first 256 known abilities are searched. Returns nil when the addon lacks the capability."
+],
+"params":[
+{
+"desc":"Ability id.",
+"name":"ability",
+"optional":true,
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"True when the ability is in your known list.",
+"name":"known",
+"type":"boolean"
+}
+]
+},
+"C_Ability.IsUsable":{
+"capability":"abilities.read",
+"desc":"Returns whether one of your abilities can be used right now, and why not.",
+"group":"c-abilities",
+"notes":[
+"An unknown or unavailable ability returns false, false, false.",
+"An invalid id returns a single false. Returns nil when the addon lacks the capability."
+],
+"params":[
+{
+"desc":"Ability id.",
+"name":"ability",
+"optional":true,
+"type":"GameId"
+}
+],
+"returns":[
+{
+"desc":"True when the ability can be used.",
+"name":"usable",
+"type":"boolean"
+},
+{
+"desc":"True when you lack the resource.",
+"name":"noResource",
+"type":"boolean"
+},
+{
+"desc":"True when the target is out of range.",
+"name":"outOfRange",
+"type":"boolean"
+}
+]
+},
+"C_ActionBar.GetBar":{
+"capability":"abilities.read",
+"desc":"Returns the ability ids of all slots of one action bar as a list.",
+"group":"c-abilities",
+"notes":[
+"Returns nil for an invalid bar or when the addon lacks the capability.",
+"The bar number is limited to 12, the slot count to 16."
+],
+"params":[
+{
+"desc":"1-based bar number.",
+"name":"bar",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Table to reuse. It is cleared and refilled, which avoids creating garbage.",
+"name":"out",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"List indexed 1 to the slots per bar; each entry is an ability id or false for an empty slot. This is out when given, otherwise a new table.",
+"name":"slots",
+"type":"(string|boolean)[]?"
+}
+]
+},
+"C_ActionBar.GetCurrentBar":{
+"capability":"abilities.read",
+"desc":"Returns the number of the currently shown action bar.",
+"group":"c-abilities",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"1-based bar number; 0 when no data is available.",
+"name":"bar",
+"type":"number"
+}
+]
+},
+"C_ActionBar.GetNumBars":{
+"capability":"abilities.read",
+"desc":"Returns the number of action bars.",
+"group":"c-abilities",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Bar count, capped at 12.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_ActionBar.GetSlot":{
+"capability":"abilities.read",
+"desc":"Returns the ability id placed in one action bar slot.",
+"group":"c-abilities",
+"notes":[
+"Returns nil for an out-of-range bar or slot, non-numeric arguments, or when the addon lacks the capability. Limits: 12 bars, 16 slots."
+],
+"params":[
+{
+"desc":"1-based bar number.",
+"name":"bar",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"1-based slot number.",
+"name":"slot",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Ability id (at most 64 characters), or nil for an empty slot.",
+"name":"abilityId",
+"type":"string?"
+}
+]
+},
+"C_ActionBar.GetSlotsPerBar":{
+"capability":"abilities.read",
+"desc":"Returns the number of slots on each action bar.",
+"group":"c-abilities",
+"notes":[
+"Returns nil when the addon lacks the capability."
+],
+"returns":[
+{
+"desc":"Slots per bar, capped at 16.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Aura.Get":{
+"capability":"auras.read",
+"desc":"Returns the main values of one buff or debuff on a unit as separate return values.",
+"example":"local i = 1\nwhile true do\n  local id, stacks, expires = C_Aura.Get(\"target\", i)\n  if not id then break end\n  i = i + 1\nend",
+"group":"c-abilities",
+"notes":[
+"Returns nil past the last aura, for an invalid index, or for an unsupported unit. Loop from 1 until the first nil.",
+"Only player, target and the party members are supported; pet and raid tokens return nil. Party tokens also need the party capability.",
+"Use C_Aura.GetInfo for passive and absorb data."
+],
+"params":[
+{
+"desc":"\"player\", \"target\" or \"party1\" to \"party4\".",
+"name":"unit",
+"type":"UnitToken"
+},
+{
+"desc":"1-based aura position, 1 to 40.",
+"name":"index",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"Aura id (at most 64 characters).",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Stack count, at least 1.",
+"name":"stacks",
+"type":"number"
+},
+{
+"desc":"GetTime() clock value (seconds) at which the aura ends; 0 for a permanent aura.",
+"name":"expirationTime",
+"type":"number"
+},
+{
+"desc":"Total duration in seconds.",
+"name":"duration",
+"type":"number"
+},
+{
+"desc":"True for a debuff.",
+"name":"isHarmful",
+"type":"boolean"
+},
+{
+"desc":"True when you applied it.",
+"name":"isMine",
+"type":"boolean"
+}
+]
+},
+"C_Aura.GetCount":{
+"capability":"auras.read",
+"desc":"Returns how many auras a unit has.",
+"group":"c-abilities",
+"notes":[
+"Pet and raid tokens return 0. Party tokens also need the party capability.",
+"Returns nil when the addon lacks the auras capability."
+],
+"params":[
+{
+"desc":"\"player\", \"target\" or \"party1\" to \"party4\".",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"Aura count, capped at 40; 0 for an invalid or unsupported unit.",
+"name":"count",
+"type":"number"
+}
+]
+},
+"C_Aura.GetInfo":{
+"capability":"auras.read",
+"desc":"Returns one buff or debuff on a unit as a table.",
+"group":"c-abilities",
+"notes":[
+"Returns nil past the last aura, for an invalid index, or for an unsupported unit (pet and raid tokens).",
+"Party tokens also need the party capability."
+],
+"params":[
+{
+"desc":"\"player\", \"target\" or \"party1\" to \"party4\".",
+"name":"unit",
+"type":"UnitToken"
+},
+{
+"desc":"1-based aura position, 1 to 40.",
+"name":"index",
+"optional":true,
+"type":"number"
+},
+{
+"desc":"Table to reuse. Its fields are overwritten and other keys are kept, which avoids creating garbage.",
+"name":"out",
+"optional":true,
+"type":"table"
+}
+],
+"returns":[
+{
+"desc":"The aura, or nil. This is out when given, otherwise a new table.",
+"name":"aura",
+"type":"AuraInfo?"
+}
+]
+},
+"C_Cast.GetInfo":{
+"capability":"abilities.read",
+"desc":"Returns the spell cast or channel that a unit is currently performing.",
+"group":"c-abilities",
+"notes":[
+"Returns nil when the unit is not casting, the unit is invalid or unsupported (pet and raid tokens), or the addon lacks the capability.",
+"Party tokens also need the party capability."
+],
+"params":[
+{
+"desc":"\"player\", \"target\" or \"party1\" to \"party4\".",
+"name":"unit",
+"type":"UnitToken"
+}
+],
+"returns":[
+{
+"desc":"Ability id being cast (at most 64 characters).",
+"name":"ability",
+"type":"string"
+},
+{
+"desc":"GetTime() clock value (seconds) at which the cast started.",
+"name":"startTime",
+"type":"number"
+},
+{
+"desc":"GetTime() clock value (seconds) at which the cast ends.",
+"name":"endTime",
+"type":"number"
+},
+{
+"desc":"True for a channelled cast.",
+"name":"isChannel",
+"type":"boolean"
+}
+]
+}
+},
+"group":"c-abilities",
+"purpose":"C_Ability, C_ActionBar, C_Aura and C_Cast: cooldowns, action bars, auras and casts.",
+"readWith":[
+"units",
+"events"
+],
+"types":{
+"AuraInfo":{
+"desc":"One buff or debuff as returned by C_Aura.GetInfo. All fields are always present after the call.",
+"fields":{
+"absorb":{
+"desc":"Remaining absorb amount of a shield; 0 for other auras.",
+"type":"number"
+},
+"duration":{
+"desc":"Total duration in seconds.",
+"type":"number"
+},
+"expirationTime":{
+"desc":"GetTime() clock value (seconds) at which the aura ends; 0 for a permanent aura.",
+"type":"number"
+},
+"id":{
+"desc":"Aura id (at most 64 characters).",
+"type":"string"
+},
+"isHarmful":{
+"desc":"True for a debuff.",
+"type":"boolean"
+},
+"isMine":{
+"desc":"True when you applied it.",
+"type":"boolean"
+},
+"isPassive":{
+"desc":"True for a passive aura.",
+"type":"boolean"
+},
+"stacks":{
+"desc":"Stack count, at least 1.",
+"type":"number"
+}
+},
+"group":"c-abilities"
+}
+}
+}
