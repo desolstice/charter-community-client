@@ -79,14 +79,6 @@
 "max":"one value",
 "required":false
 },
-"replacesmode":{
-"default":"window",
-"desc":"What kind of replacement the addon intends: window (a whole component), part or skin. The value is parsed and stored but the host does not currently change behaviour based on it.",
-"example":"## ReplacesMode: window",
-"format":"window, part or skin (case-insensitive); anything else is ignored with a warning",
-"max":"one value",
-"required":false
-},
 "requestedactions":{
 "default":"none",
 "desc":"Protected action ids (for Charter.UI.Do) the addon intends to use. An action not listed here is refused with NOT_PERMITTED even from an allowed component. Unknown action ids are accepted by the toc parser and simply never match.",
@@ -103,14 +95,6 @@
 "max":"32 entries",
 "required":false
 },
-"requiredservices":{
-"default":"none",
-"desc":"Service names the addon needs. The line is validated and stored but no services are defined and nothing reads it, so it has no effect.",
-"example":"## RequiredServices: ",
-"format":"comma separated tokens of lower case letters, digits and underscores; invalid tokens are ignored with a warning",
-"max":"16 entries",
-"required":false
-},
 "savedvariables":{
 "default":"none",
 "desc":"Names of global Lua variables saved for the account (shared by all characters) and restored at the next load. Before your files run, each listed variable that has saved data is set as a global; if nothing was saved the global is nil, so initialise it right at file level: MyDB = MyDB or {} (no need to wait for ADDON_LOADED). The current values are written on /reload, on quit, on a zone change (rate limited) and when the addon is disabled by errors, never on any other action, so a crash can lose recent changes. The names must be valid Lua identifiers and must not be host or library globals (CreateFrame, UIParent, string, table, anything starting with Charter, C_, Unit, Combat, GetNum or two underscores); a bad name is a toc error.",
@@ -121,7 +105,7 @@
 },
 "savedvariablespercharacter":{
 "default":"none",
-"desc":"Intended for variables saved per character. The names are validated like SavedVariables, but the host currently neither loads nor saves them: variables listed here are not persisted. Use SavedVariables and key your data by character name instead.",
+"desc":"Names of global Lua variables saved separately for each character and restored when that character plays (a character's own settings, bars, pins). Same rules, limits and write triggers as SavedVariables, but the data is kept in its own file per character; the file name uses an opaque hash, never the character name. The character is not known on the login screen, so a variable listed here is placed when the player enters the world, before PLAYER_LOGIN is delivered: files that run earlier see nil (or whatever they created, such as MyCharDB = MyCharDB or {}), and that value is replaced by the saved one only when the character has saved data. If the player switches character without restarting, the global is replaced by the other character's table: read the global each time instead of keeping the table in a local. A name also listed in SavedVariables stays account wide. A cyclic, too deep or too large table is not saved.",
 "example":"## SavedVariablesPerCharacter: MyAddonCharDB",
 "format":"comma separated Lua identifiers, same rules as SavedVariables",
 "max":"16 names",

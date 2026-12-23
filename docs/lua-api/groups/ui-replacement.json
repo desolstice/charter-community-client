@@ -43,6 +43,23 @@
 }
 ]
 },
+"Charter.UI.CloseWindow":{
+"desc":"Closes a window by name. Works for any window, not only registry components. Does nothing for an unknown name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onClose callback.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+]
+},
 "Charter.UI.Do":{
 "desc":"Performs a protected game action on behalf of the player (use an action bar slot, set the target, move an item ...). Only works from a script handler that was caused by a real mouse click or key press on your component's frames. Returns ok, resultName and an optional reason.",
 "example":"slot:SetScript(\"OnClick\", function()\n  local ok, result = Charter.UI.Do(\"bar.use\", { bar = 1, slot = 3 })\n  if not ok then print(result) end\nend)",
@@ -142,6 +159,70 @@
 }
 ]
 },
+"Charter.UI.GetBindingText":{
+"desc":"Gives the label of a key binding as the player sees it, for example \"B\", \"Ctrl+Shift+K\" or \"Unbound\". Nil for an id that is not a binding. There is no function that reports pressed keys.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Binding id, for example \"bags\".",
+"name":"actionId",
+"type":"string"
+},
+{
+"desc":"1 or 2 (primary or secondary binding). Default 1.",
+"name":"slot",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"The label, or nil.",
+"type":"string?"
+}
+]
+},
+"Charter.UI.GetBindingsVersion":{
+"desc":"A number that changes whenever any binding changes. Read the labels again when it differs from the value you last saw.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The current version.",
+"type":"number"
+}
+]
+},
+"Charter.UI.GetCharacterData":{
+"desc":"Gives your addon's saved table for the character that is playing. The same table is returned on every call. The host saves it when it changed, at most every 15 seconds, when the character changes, on /reload and at quit, under the same caps as saved variables (2 MB, depth 12). The file name uses a salted hash, never the character's name or id. Never keep passwords, tokens or anything secret in it.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The table, or nil before a character is chosen.",
+"type":"table?"
+},
+{
+"desc":"The reason when the table is nil.",
+"type":"string?"
+}
+]
+},
+"Charter.UI.GetComponentPiece":{
+"desc":"Tells which HUD piece a component sits in.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Component id, for example \"zoneinfo\".",
+"name":"componentId",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"The HUD piece id, or nil for windows and overlays.",
+"type":"string?"
+}
+]
+},
 "Charter.UI.GetComponentState":{
 "desc":"Returns the overall provider state of a component, whichever addon provides it.",
 "group":"ui-replacement",
@@ -160,6 +241,60 @@
 "desc":"\"default\" (the game panel is shown), \"pending\" (a replacement registered and is not ready yet), \"active\", \"failed\" (the replacement failed and the default is back) or \"unknown\" (no such component or a non-string id).",
 "name":"state",
 "type":"UiComponentOverallState"
+}
+]
+},
+"Charter.UI.GetHudPiece":{
+"desc":"Gives where one HUD piece sits right now, in HUD units from the top left.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"A piece id from GetHudPieces, for example \"map\".",
+"name":"pieceId",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"{ shown, x, y, w, h, scale, placed }, or nil for an unknown piece or when there is no screen yet. One table per addon, reused on every call.",
+"type":"table?"
+}
+]
+},
+"Charter.UI.GetHudPieces":{
+"desc":"Lists the 16 pieces of the layout editor (Edit HUD) in the editor's order.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"Array of { id, label, leader, topOnly, keepWhole }. Read only; the list never changes.",
+"type":"table"
+}
+]
+},
+"Charter.UI.GetSetting":{
+"desc":"Reads one display setting that the built-in panels read. Read only. Nil for any other name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"One of ui.scale, ui.minimapSquare, ui.nameplates, ui.combatText, ui.damageMeter, ui.questMarks, ui.hoverTip, ui.contextCursors, ui.reducedMotion, ui.reducedFlashes, ui.actionScheme (see the Lua API reference for the full list).",
+"name":"name",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"The setting's value (boolean, number or string), or nil.",
+"type":"any"
+}
+]
+},
+"Charter.UI.GetSettingsVersion":{
+"desc":"A number that changes whenever a setting readable with GetSetting changes.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The current version.",
+"type":"number"
 }
 ]
 },
@@ -231,6 +366,46 @@
 }
 ]
 },
+"Charter.UI.IsWindowOpen":{
+"desc":"Tells whether a game window is open. Works for any window by component id or legacy name, not only for registry components.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True while the window is open; false for an unknown name.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.MenuToggleWindow":{
+"desc":"Toggles one window the way a menu button does. Quests, town board, town jobs, residents, skills and settings are one group: opening one closes the others.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the callbacks. Default \"menu\".",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the window is open after the call; false for an unknown name.",
+"type":"boolean"
+}
+]
+},
 "Charter.UI.Open":{
 "desc":"Asks for a window-like component to be opened. Does nothing for unknown ids and for components without open/close state (currently only \"help\").",
 "group":"ui-replacement",
@@ -249,6 +424,40 @@
 "name":"reason",
 "optional":true,
 "type":"string"
+}
+]
+},
+"Charter.UI.OpenWindow":{
+"desc":"Opens a window by name. Works for any window, not only registry components. Does nothing for an unknown name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onOpen callback.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+]
+},
+"Charter.UI.PlaySound":{
+"desc":"Plays one of the interface cues the web plays, at the web's volumes, through the game's per-cue gate (45 ms per cue). Any other name does nothing.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"\"ui.click\", \"ui.open\", \"ui.close\" or \"ui.toggle\".",
+"name":"cue",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the cue was accepted. Limited to 20 per second per addon.",
+"type":"boolean"
 }
 ]
 },
@@ -327,6 +536,62 @@
 "desc":"Why it was refused (only when component is nil).",
 "name":"error",
 "type":"string?"
+}
+]
+},
+"Charter.UI.SaveCharacterData":{
+"desc":"Writes the character data now, for example when a window closes. The same caps apply.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"True when the data was written.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.Toast":{
+"desc":"Shows the game's one-line toast. The official defaults show plain text; any other addon's toast carries its name so it cannot pass for a game message.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Up to 120 characters.",
+"name":"text",
+"type":"string"
+},
+{
+"desc":"1 to 8.",
+"name":"seconds",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"True when the toast was shown. Limited to 4 per 10 seconds per addon.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.ToggleWindow":{
+"desc":"Toggles one window the way its hotkey does: no other window closes.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onOpen or onClose callback. Cleaned and cut to 40 characters.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the window is open after the call; false for an unknown name.",
+"type":"boolean"
 }
 ]
 }

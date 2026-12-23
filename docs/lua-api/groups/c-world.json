@@ -46,9 +46,7 @@
 "name":"lot",
 "type":"HousingLot?"
 }
-],
-"stability":"partial",
-"stubNote":"Only the lot id is known to addons: name equals the id, isClaimed is always true, width and depth are 0."
+]
 },
 "C_Map.GetCorpse":{
 "capability":"map.read",
@@ -483,7 +481,7 @@
 "desc":"Your own housing lot. All fields are always present.",
 "fields":{
 "depth":{
-"desc":"Lot depth. Currently always 0.",
+"desc":"Depth of the lot rectangle in game units; 0 when the zone data has no row for it.",
 "type":"number"
 },
 "id":{
@@ -491,15 +489,15 @@
 "type":"string"
 },
 "isClaimed":{
-"desc":"True when the lot is claimed. Currently always true.",
+"desc":"True when the lot is claimed.",
 "type":"boolean"
 },
 "name":{
-"desc":"Lot name. Currently equal to the lot id.",
+"desc":"The lot name from the zone data; the lot id when the zone data has no row for it.",
 "type":"string"
 },
 "width":{
-"desc":"Lot width. Currently always 0.",
+"desc":"Width of the lot rectangle in game units; 0 when the zone data has no row for it.",
 "type":"number"
 }
 },

@@ -34,7 +34,7 @@ function C_Timer.NewTicker(seconds, callback, iterations) end
 
 ---Returns the current server time as a whole number of seconds.
 ---Use GetTime for frame-to-frame timing; this is wall-clock time.
----The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It is taken from the UTC clock of the player's computer, so it is as accurate as that clock and has no time zone; there is no function for the local time zone.
+---The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It follows the clock the game server sends with the world state (carried on between updates) and falls back to the UTC clock of the player's computer until the server has sent one, so it matches what the game itself shows (craft timers, raid countdowns) and has no time zone; there is no function for the local time zone.
 ---UTC time of day: local t = GetServerTime() % 86400; local text = string.format("%02d:%02d:%02d", math.floor(t / 3600), math.floor(t / 60) % 60, t % 60). string.format accepts numbers with an integral value for %d; wrap other values in math.floor first.
 ---@return number serverTime Unix time in whole seconds (UTC); 0 when unknown
 function GetServerTime() end

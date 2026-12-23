@@ -93,12 +93,15 @@ function UnitLevel(unit) end
 function UnitName(unit) end
 
 ---Returns the current power (resource) of the unit.
----There is no power type argument; the unit's main resource is returned.
+---Every class has one resource in this game, so a powerType other than that resource (or a value that is not a string) returns 0. Only your own character's resource id is known to addons: with a powerType, party, target and pet units always read 0; without one they return what the game shows. Stamina and breath are not powers here: use C_Player.
 ---@param unit UnitToken unit token
----@return number power current power; 0 when the unit is unknown
-function UnitPower(unit) end
+---@param powerType? string Resource id, for example the first value of C_Player.GetPowerType(). Case does not matter. Omit (or nil) for the unit's own resource.
+---@return number power current power; 0 when the unit is unknown, or when powerType is not the unit's resource
+function UnitPower(unit, powerType) end
 
 ---Returns the maximum power (resource) of the unit.
+---Same rules as UnitPower for the powerType argument.
 ---@param unit UnitToken unit token
----@return number powerMax maximum power; 0 when the unit is unknown
-function UnitPowerMax(unit) end
+---@param powerType? string Resource id as for UnitPower; omit for the unit's own resource.
+---@return number powerMax maximum power; 0 when the unit is unknown, or when powerType is not the unit's resource
+function UnitPowerMax(unit, powerType) end

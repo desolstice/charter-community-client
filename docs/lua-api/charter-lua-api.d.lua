@@ -954,7 +954,7 @@ function Texture:SetVertexColor(r, g, b, a) end
 
 -- OnClick(self, button, down): After the pointer is released on a Button or CheckButton with the mouse enabled, or when Button:Click is called from Lua. A CheckButton has already toggled its checked state when the script runs. Does not run for a disabled button. Queued scripts run under a shared time budget per frame.
 --   button: "LeftButton"|"RightButton"|"MiddleButton" Which mouse button.
---   down: boolean Always false: the script runs once per click, not on press.
+--   down: boolean Always false. The host runs OnClick once per click, when the mouse button is released (WoW's default AnyUp). A press-time click (down = true) is never reported; use OnMouseDown to react on press.
 -- OnDragStart(self, button): While a mouse button registered for dragging is held on the frame and the pointer has moved at least a few pixels from where it was pressed. Item slots that can carry an item start a drag with the left button without registration.
 --   button: "LeftButton"|"RightButton"|"MiddleButton" The button that is held.
 -- OnDragStop(self, button): When the mouse button is released after OnDragStart fired for the same press. Runs before OnMouseUp.
@@ -1802,15 +1802,18 @@ function UnitLevel(unit) end
 function UnitName(unit) end
 
 ---Returns the current power (resource) of the unit.
----There is no power type argument; the unit's main resource is returned.
+---Every class has one resource in this game, so a powerType other than that resource (or a value that is not a string) returns 0. Only your own character's resource id is known to addons: with a powerType, party, target and pet units always read 0; without one they return what the game shows. Stamina and breath are not powers here: use C_Player.
 ---@param unit UnitToken unit token
----@return number power current power; 0 when the unit is unknown
-function UnitPower(unit) end
+---@param powerType? string Resource id, for example the first value of C_Player.GetPowerType(). Case does not matter. Omit (or nil) for the unit's own resource.
+---@return number power current power; 0 when the unit is unknown, or when powerType is not the unit's resource
+function UnitPower(unit, powerType) end
 
 ---Returns the maximum power (resource) of the unit.
+---Same rules as UnitPower for the powerType argument.
 ---@param unit UnitToken unit token
----@return number powerMax maximum power; 0 when the unit is unknown
-function UnitPowerMax(unit) end
+---@param powerType? string Resource id as for UnitPower; omit for the unit's own resource.
+---@return number powerMax maximum power; 0 when the unit is unknown, or when powerType is not the unit's resource
+function UnitPowerMax(unit, powerType) end
 
 -- Charter addon API: c-player. C_Player, C_Party and C_Input: own character, party roster and modifier keys.
 -- Generated from the client's source for client version 0.1.12-alpha. Do not edit by hand.
@@ -2258,7 +2261,7 @@ function C_Container.GetNumFreeSlots() end
 function C_Container.GetNumSlots() end
 
 ---Returns information about the container the default UI currently has open (a chest, a corpse's loot).
----Stub: The game does not yet provide the open container to addons, so this always returns nil.
+---Stub: Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil.
 ---Needs capability 'inventory.read'; without it the call returns nil.
 ---Other players' chests, trade and booth contents are never exposed. Currently always returns nil. The CONTAINER_UPDATE event is therefore not expected to fire.
 ---@param info? ContainerOpenInfo A table to reuse; it is cleared and filled and returned.
@@ -2266,7 +2269,7 @@ function C_Container.GetNumSlots() end
 function C_Container.GetOpenContainer(info) end
 
 ---Returns the contents of one slot of the open container.
----Stub: The game does not yet provide the open container to addons, so this always returns nil.
+---Stub: Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil.
 ---Needs capability 'inventory.read'; without it the call returns nil.
 ---Currently always returns nil.
 ---@param slot number Slot number, 1-based, up to 200.
@@ -2306,6 +2309,7 @@ function C_Container.GetTools(tools) end
 ---@class ContentAbilityInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "ability".
+---@field contentKind string Always "ability": the definition kind that was asked for.
 ---@field name string Display name; the id when the definition has no name.
 ---@field icon string Icon id.
 ---@field isGround boolean True for ground targeted abilities.
@@ -2326,6 +2330,7 @@ function C_Container.GetTools(tools) end
 ---@class ContentEffectInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "effect", also when the kind was passed as "aura".
+---@field contentKind string Always "effect": the definition kind that was asked for.
 ---@field name string Display name; the id when the definition has no name.
 ---@field icon string Icon id; equal to the effect id.
 ---@field description? string Description text.
@@ -2338,7 +2343,8 @@ function C_Container.GetTools(tools) end
 ---Item definition returned by C_Content.GetInfo("item", id). Fields marked optional are missing when the definition has no value.
 ---@class ContentItemInfo
 ---@field id string The id that was asked for.
----@field kind string Always "item". The item's own kind from its definition is not returned.
+---@field kind string The item's own kind from its definition (for example a tool kind) when it has one, otherwise "item".
+---@field contentKind string Always "item": the definition kind that was asked for.
 ---@field name string Display name.
 ---@field rarity string Rarity id, "common" when the definition has none. Rarity labels are available as C_Locale.GetString("rarity.<id>").
 ---@field icon string Icon id; equal to the item id.
@@ -2367,6 +2373,7 @@ function C_Container.GetTools(tools) end
 ---@class ContentQuestInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "quest".
+---@field contentKind string Always "quest": the definition kind that was asked for.
 ---@field name? string Display name.
 ---@field description? string Quest text.
 ---@field level? number Quest level.
@@ -2501,7 +2508,7 @@ function C_Locale.GetFontRoles(roles) end
 
 ---Returns the game's locale code.
 ---Needs capability 'locale.read'; without it the call returns nil.
----Currently always "enUS", because the game is not localised yet. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes.
+---Always "enUS": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes.
 ---@return string locale Locale code such as "enUS".
 function C_Locale.GetLocale() end
 
@@ -2556,7 +2563,7 @@ function GetItemInfo(itemId) end
 
 ---Returns the game's locale code. Same as C_Locale.GetLocale.
 ---Needs capability 'locale.read'; without it the call returns nil.
----Currently always "enUS", because the game is not localised yet. Returns nil when the locale.read capability is not granted.
+---Always "enUS": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted.
 ---@return string locale Locale code such as "enUS".
 function GetLocale() end
 
@@ -2596,10 +2603,10 @@ function SecondsToTime(seconds) end
 ---Your own housing lot. All fields are always present.
 ---@class HousingLot
 ---@field id string Lot id.
----@field name string Lot name. Currently equal to the lot id.
----@field isClaimed boolean True when the lot is claimed. Currently always true.
----@field width number Lot width. Currently always 0.
----@field depth number Lot depth. Currently always 0.
+---@field name string The lot name from the zone data; the lot id when the zone data has no row for it.
+---@field isClaimed boolean True when the lot is claimed.
+---@field width number Width of the lot rectangle in game units; 0 when the zone data has no row for it.
+---@field depth number Depth of the lot rectangle in game units; 0 when the zone data has no row for it.
 
 ---Information about the current zone. All fields are always present.
 ---@class MapInfo
@@ -2650,7 +2657,6 @@ function C_Build.GetState(state) end
 C_Housing = {}
 
 ---Returns information about your own housing lot.
----Partial: Only the lot id is known to addons: name equals the id, isClaimed is always true, width and depth are 0.
 ---Needs capability 'housing.read'; without it the call returns nil.
 ---Other players' lots and owners are never exposed. Returns nil when the housing.read capability is not granted. The LOT_CHANGED event fires when the lot changes.
 ---@param info? HousingLot A table to reuse; its fields are overwritten and it is returned (it is not cleared first).
@@ -2869,7 +2875,7 @@ function C_Timer.NewTicker(seconds, callback, iterations) end
 
 ---Returns the current server time as a whole number of seconds.
 ---Use GetTime for frame-to-frame timing; this is wall-clock time.
----The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It is taken from the UTC clock of the player's computer, so it is as accurate as that clock and has no time zone; there is no function for the local time zone.
+---The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It follows the clock the game server sends with the world state (carried on between updates) and falls back to the UTC clock of the player's computer until the server has sent one, so it matches what the game itself shows (craft timers, raid countdowns) and has no time zone; there is no function for the local time zone.
 ---UTC time of day: local t = GetServerTime() % 86400; local text = string.format("%02d:%02d:%02d", math.floor(t / 3600), math.floor(t / 60) % 60, t % 60). string.format accepts numbers with an integral value for %d; wrap other values in math.floor first.
 ---@return number serverTime Unix time in whole seconds (UTC); 0 when unknown
 function GetServerTime() end
@@ -2975,12 +2981,10 @@ function UnregisterAddonMessage(prefix) end
 --   ## optionaldeps: Addons that this one can use but does not need. If present and loading they load first; if missing, disabled or failed, this addon still loads. Check for them at runtime (for example with IsAddonLoaded).
 --   ## replaces: Component ids of the game's own interface that this addon is allowed to replace through Charter.UI.RegisterComponent or ReplaceComponent. A component not listed here cannot be registered. The ids are game defined and an unknown id fails at registration; locked components (sign-in, account, settings, addons manager, confirmation dialogs, trade, loading, layout editor, photo mode and similar) can never be replaced. Invalid ids are ignored with a warning.
 --   ## replacescontract: The major version of the replacement contract the addon was written against. It must equal the contract version the game provides for each replaced component, otherwise registration is rejected with a needs-update message. A spec field contract passed to RegisterComponent overrides this value.
---   ## replacesmode: What kind of replacement the addon intends: window (a whole component), part or skin. The value is parsed and stored but the host does not currently change behaviour based on it.
 --   ## requestedactions: Protected action ids (for Charter.UI.Do) the addon intends to use. An action not listed here is refused with NOT_PERMITTED even from an allowed component. Unknown action ids are accepted by the toc parser and simply never match.
 --   ## requireddeps: Addons that must load before this one. Same as Dependencies. If a listed addon is missing, disabled or fails to load, this addon is not loaded either and the Addons window shows the reason.
---   ## requiredservices: Service names the addon needs. The line is validated and stored but no services are defined and nothing reads it, so it has no effect.
 --   ## savedvariables: Names of global Lua variables saved for the account (shared by all characters) and restored at the next load. Before your files run, each listed variable that has saved data is set as a global; if nothing was saved the global is nil, so initialise it right at file level: MyDB = MyDB or {} (no need to wait for ADDON_LOADED). The current values are written on /reload, on quit, on a zone change (rate limited) and when the addon is disabled by errors, never on any other action, so a crash can lose recent changes. The names must be valid Lua identifiers and must not be host or library globals (CreateFrame, UIParent, string, table, anything starting with Charter, C_, Unit, Combat, GetNum or two underscores); a bad name is a toc error.
---   ## savedvariablespercharacter: Intended for variables saved per character. The names are validated like SavedVariables, but the host currently neither loads nor saves them: variables listed here are not persisted. Use SavedVariables and key your data by character name instead.
+--   ## savedvariablespercharacter: Names of global Lua variables saved separately for each character and restored when that character plays (a character's own settings, bars, pins). Same rules, limits and write triggers as SavedVariables, but the data is kept in its own file per character; the file name uses an opaque hash, never the character name. The character is not known on the login screen, so a variable listed here is placed when the player enters the world, before PLAYER_LOGIN is delivered: files that run earlier see nil (or whatever they created, such as MyCharDB = MyCharDB or {}), and that value is replaced by the saved one only when the character has saved data. If the player switches character without restarting, the global is replaced by the other character's table: read the global each time instead of keeping the table in a local. A name also listed in SavedVariables stays account wide. A cyclic, too deep or too large table is not saved.
 --   ## title: Display name shown in the Addons window.
 --   ## version: Version text of the addon, shown in the Addons window. Free text, not interpreted. To state which addon API version the addon needs, use the X-ApiVersion field.
 -- TOC layout
@@ -3233,6 +3237,11 @@ function Charter.UI.CanDo(actionId) end
 ---@param reason? string Free text passed to the onClose callback and the ui.closed event. Cleaned and cut to 40 characters. Default "addon".
 function Charter.UI.Close(componentId, reason) end
 
+---Closes a window by name. Works for any window, not only registry components. Does nothing for an unknown name.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onClose callback.
+function Charter.UI.CloseWindow(id, reason) end
+
 ---Performs a protected game action on behalf of the player (use an action bar slot, set the target, move an item ...). Only works from a script handler that was caused by a real mouse click or key press on your component's frames. Returns ok, resultName and an optional reason.
 ---Actions (id, tier, component classes that may use it, arguments): window.toggle (T0; any window-like class; id = "inventory"|"character"|"quests"|"skills"|"map"|"crafting"|"help"); target.set (T2; UnitFrame, WorldLabel; unit = "pet"|"party1".."party4"); target.clear (T2; UnitFrame, WorldLabel); companions.heel and companions.dismiss (T2; UnitFrame); party.invite (T2; UnitFrame); unit.menu (T0; UnitFrame); bar.use (T2; HudBar; bar 1..3, slot 1..12); item.use (T2; Inventory, HudBar; slot 0..399); item.move (T2; Inventory; from 0..399, to 0..399, count 1..9999 optional); equip.set (T2; Inventory; slot 0..399, to = "weapon"|"offhand"|"head"|"chest"|"hands"|"legs"|"feet"|"neck"|"back"|"ring1"|"ring2"); equip.unequip (T2; Inventory; slot = the same names plus "tool"); item.drop (T3; Inventory; slot 0..399). Classes HudBar, UnitFrame, Chat, Inventory, WindowInfo, WindowAction, Map, Tracker, Meter may use window.toggle. Overlay and Notify components can use no action.
 ---Gesture rule: every call needs a fresh real input. The call must run synchronously inside a handler (OnClick, OnMouseDown, OnMouseUp, key handlers) of one of your component's frames, within 0.25 seconds of the input, and not inside a coroutine. One physical press buys exactly one action, even if the call is then refused. Timers, events and queued callbacks never have a gesture and get "NO_GESTURE".
@@ -3266,11 +3275,49 @@ function Charter.UI.GetActionStats() end
 ---@return number? major Distance between large ticks (a power of radix above minor).
 function Charter.UI.GetBarTickSteps(max, config) end
 
+---Gives the label of a key binding as the player sees it, for example "B", "Ctrl+Shift+K" or "Unbound". Nil for an id that is not a binding. There is no function that reports pressed keys.
+---@param actionId string Binding id, for example "bags".
+---@param slot? number 1 or 2 (primary or secondary binding). Default 1.
+---@return string? # The label, or nil.
+function Charter.UI.GetBindingText(actionId, slot) end
+
+---A number that changes whenever any binding changes. Read the labels again when it differs from the value you last saw.
+---@return number # The current version.
+function Charter.UI.GetBindingsVersion() end
+
+---Gives your addon's saved table for the character that is playing. The same table is returned on every call. The host saves it when it changed, at most every 15 seconds, when the character changes, on /reload and at quit, under the same caps as saved variables (2 MB, depth 12). The file name uses a salted hash, never the character's name or id. Never keep passwords, tokens or anything secret in it.
+---@return table? # The table, or nil before a character is chosen.
+---@return string? # The reason when the table is nil.
+function Charter.UI.GetCharacterData() end
+
+---Tells which HUD piece a component sits in.
+---@param componentId string Component id, for example "zoneinfo".
+---@return string? # The HUD piece id, or nil for windows and overlays.
+function Charter.UI.GetComponentPiece(componentId) end
+
 ---Returns the overall provider state of a component, whichever addon provides it.
 ---Use comp:GetState() to learn about your own registration.
 ---@param componentId string Component id.
 ---@return UiComponentOverallState state "default" (the game panel is shown), "pending" (a replacement registered and is not ready yet), "active", "failed" (the replacement failed and the default is back) or "unknown" (no such component or a non-string id).
 function Charter.UI.GetComponentState(componentId) end
+
+---Gives where one HUD piece sits right now, in HUD units from the top left.
+---@param pieceId string A piece id from GetHudPieces, for example "map".
+---@return table? # { shown, x, y, w, h, scale, placed }, or nil for an unknown piece or when there is no screen yet. One table per addon, reused on every call.
+function Charter.UI.GetHudPiece(pieceId) end
+
+---Lists the 16 pieces of the layout editor (Edit HUD) in the editor's order.
+---@return table # Array of { id, label, leader, topOnly, keepWhole }. Read only; the list never changes.
+function Charter.UI.GetHudPieces() end
+
+---Reads one display setting that the built-in panels read. Read only. Nil for any other name.
+---@param name string One of ui.scale, ui.minimapSquare, ui.nameplates, ui.combatText, ui.damageMeter, ui.questMarks, ui.hoverTip, ui.contextCursors, ui.reducedMotion, ui.reducedFlashes, ui.actionScheme (see the Lua API reference for the full list).
+---@return any # The setting's value (boolean, number or string), or nil.
+function Charter.UI.GetSetting(name) end
+
+---A number that changes whenever a setting readable with GetSetting changes.
+---@return number # The current version.
+function Charter.UI.GetSettingsVersion() end
 
 ---Returns a read-only table of the game UI state that replacements need for layout.
 ---Writing to the table or to Charter or Charter.UI throws 'Charter API tables are read-only'.
@@ -3293,12 +3340,33 @@ function Charter.UI.GetUnitFrameAt(x, y) end
 ---@return boolean open True when open. False for unknown ids and for components without open/close state.
 function Charter.UI.IsOpen(componentId) end
 
+---Tells whether a game window is open. Works for any window by component id or legacy name, not only for registry components.
+---@param id string Window name or component id.
+---@return boolean # True while the window is open; false for an unknown name.
+function Charter.UI.IsWindowOpen(id) end
+
+---Toggles one window the way a menu button does. Quests, town board, town jobs, residents, skills and settings are one group: opening one closes the others.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the callbacks. Default "menu".
+---@return boolean # True when the window is open after the call; false for an unknown name.
+function Charter.UI.MenuToggleWindow(id, reason) end
+
 ---Asks for a window-like component to be opened. Does nothing for unknown ids and for components without open/close state (currently only "help").
 ---If a replacement is active for the component, its onOpen(comp, reason) callback is queued and the host shows the replacement's layer; otherwise the default game panel opens.
 ---Does nothing when the component is already in the requested state. A non-string id is ignored without error.
 ---@param componentId string Component id.
 ---@param reason? string Free text passed to the onOpen callback and the ui.opened event. Cleaned and cut to 40 characters. Default "addon".
 function Charter.UI.Open(componentId, reason) end
+
+---Opens a window by name. Works for any window, not only registry components. Does nothing for an unknown name.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onOpen callback.
+function Charter.UI.OpenWindow(id, reason) end
+
+---Plays one of the interface cues the web plays, at the web's volumes, through the game's per-cue gate (45 ms per cue). Any other name does nothing.
+---@param cue string "ui.click", "ui.open", "ui.close" or "ui.toggle".
+---@return boolean # True when the cue was accepted. Limited to 20 per second per addon.
+function Charter.UI.PlaySound(cue) end
 
 ---Registers one of your top-level frames as the replacement for a built-in game UI component. Returns a Component handle, or nil and an error text. The component only goes live after comp:Ready() is called and only when the player has chosen your addon as its provider.
 ---Errors are returned, not thrown. Refusals: spec is not a table; id is not a string, is invalid, is on the never-replaceable list, or is unknown to the client; the id is not declared in '## Replaces'; the addon already registered this id; the addon lost the right to replace windows this session; spec.frame is not one of your own live frames, is UIParent, is not a direct child of UIParent, or already is the root of another component; the contract does not match the one the game provides.
@@ -3324,6 +3392,22 @@ function Charter.UI.RegisterComponent(componentId, spec) end
 ---@return Component? component The handle, or nil when refused.
 ---@return string? error Why it was refused (only when component is nil).
 function Charter.UI.ReplaceComponent(componentId, frame, options) end
+
+---Writes the character data now, for example when a window closes. The same caps apply.
+---@return boolean # True when the data was written.
+function Charter.UI.SaveCharacterData() end
+
+---Shows the game's one-line toast. The official defaults show plain text; any other addon's toast carries its name so it cannot pass for a game message.
+---@param text string Up to 120 characters.
+---@param seconds? number 1 to 8.
+---@return boolean # True when the toast was shown. Limited to 4 per 10 seconds per addon.
+function Charter.UI.Toast(text, seconds) end
+
+---Toggles one window the way its hotkey does: no other window closes.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onOpen or onClose callback. Cleaned and cut to 40 characters.
+---@return boolean # True when the window is open after the call; false for an unknown name.
+function Charter.UI.ToggleWindow(id, reason) end
 
 ---@class Component
 local Component = {}
@@ -3522,14 +3606,13 @@ function Component:RequestClose() end
 --   TocParser.MaxFiles = 64  Lua files listed in one toc. More make the toc invalid and the addon is not loaded.
 --   TocParser.MaxLineChars = 512  Longest line of a toc file. A longer line makes the toc invalid and the addon is not loaded.
 --   TocParser.MaxLuaIdentifier = 64  Longest saved variable name in SavedVariables and SavedVariablesPerCharacter. The name must be a valid Lua identifier and must not be a reserved global.
---   TocParser.MaxNotesChars = 512  Longest value of the Notes, Replaces and RequiredServices toc fields. A longer value makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxNotesChars = 512  Longest value of the Notes and Replaces toc fields. A longer value makes the toc invalid and the addon is not loaded.
 --   TocParser.MaxPathChars = 128  Longest file path listed in a toc. A longer path makes the addon fail discovery.
 --   TocParser.MaxPathDepth = 4  Folder depth of a file path in a toc, counting the file name. Deeper paths make the addon fail discovery.
 --   TocParser.MaxReplaces = 8  Component ids in the Replaces toc field. Extra ids are ignored with a warning.
 --   TocParser.MaxSavedVariables = 16  Names in each of the SavedVariables and SavedVariablesPerCharacter toc lines. More make the toc invalid and the addon is not loaded.
---   TocParser.MaxServices = 16  Tokens in the RequiredServices toc field. Extra tokens are ignored with a warning.
 --   TocParser.MaxTocChars = 16384  Size of the toc file. A larger toc makes the addon invalid and it is not loaded.
---   TocParser.MaxValueChars = 256  Longest value of a toc field other than Notes, Replaces and RequiredServices. A longer value makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxValueChars = 256  Longest value of a toc field other than Notes and Replaces. A longer value makes the toc invalid and the addon is not loaded.
 --   UiActionGate.ConfirmSeconds = 30.0  Time the player has to confirm a protected Charter.UI action that needs confirmation. After it the request expires and nothing happens.
 --   UiActionGate.GestureSeconds = 0.25  How long after a real player input (click, key) a protected action is still accepted. Calls from timers, events or coroutines are never accepted.
 --   UiActionGate.GlobalPerSecond = 10  Protected Charter.UI actions one addon may run per second in total. More are refused as RATE_LIMITED.
@@ -3695,7 +3778,7 @@ function Component:RequestClose() end
 --   Capability: combat.thirdparty
 --   arg sourceGuid: string? GUID of the unit that caused the event; nil when the game named nobody. Pass it to CombatGetUnitInfo for name and class.
 --   arg targetGuid: string? GUID of the unit that received the event; nil when the game named nobody.
---   arg kind: "damage"|"heal"|"absorb"|"miss"|"death" What happened. Other kinds are not delivered. The game currently sends only damage, heal, absorb and miss; death is part of the contract but is not sent yet. A miss has amount 0 and the avoidance reason in flags.
+--   arg kind: "damage"|"heal"|"absorb"|"miss"|"death" What happened. Other kinds are not delivered. The game server sends only damage, heal, absorb and miss combat events and no death event, so "death" is never delivered (a limitation of the game data, not a bug in the addon host): derive deaths from UnitIsDead or the PLAYER_DEAD and UNIT_HEALTH events. A miss has amount 0 and the avoidance reason in flags.
 --   arg amount: number Points of damage, healing or absorb as sent by the game.
 --   arg abilityId: string? Game id of the ability (an id, not a display name), for example "fireball"; nil for a plain attack, environment damage or an id longer than 64 characters. Get the display name with GetAbilityInfo(abilityId); cache the result.
 --   arg crit: boolean True when the event was a critical hit or critical heal.
@@ -3948,7 +4031,7 @@ function Frame:UnregisterEvent(event) end
 --   weapon, offhand, head, chest, hands, legs, feet, neck, back, ring1, ring2, tool
 -- anchorPoints: The nine anchor point names accepted by SetPoint (both the point on the frame and the point on the relative frame). Matching is case-insensitive, so "center" works, but upper case is the convention. An unknown name raises an error.
 --   TOPLEFT, TOP, TOPRIGHT, LEFT, CENTER, RIGHT, BOTTOMLEFT, BOTTOM, BOTTOMRIGHT
--- contentKinds: Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the "kind" field of returned definition tables is one of these lower case names. The first entry (empty string) means no kind and is not accepted.
+-- contentKinds: Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the "contentKind" field of returned definition tables is one of these lower case names ("kind" is the same unless the definition has its own kind, such as a tool kind). The first entry (empty string) means no kind and is not accepted.
 --   , item, ability, effect, quest
 -- doResults: Reason strings returned as the second value of Charter.UI.Do when it returns false. Only the first twelve (OK to FAILED) are ever returned to Lua; the last three (DECLINED, EXPIRED, ESCALATED) appear only in the game's own audit log. Strings are upper case.
 --   OK, NO_GESTURE, NOT_PERMITTED, RATE_LIMITED, INVALID_ARG, NEEDS_CONFIRM, UNKNOWN_ACTION, REVOKED, SUSPENDED, NOT_ACTIVE, BUSY, FAILED, DECLINED, EXPIRED, ESCALATED

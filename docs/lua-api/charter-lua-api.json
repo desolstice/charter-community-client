@@ -738,7 +738,7 @@
 ]
 },
 "contentKinds":{
-"desc":"Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the \"kind\" field of returned definition tables is one of these lower case names. The first entry (empty string) means no kind and is not accepted.",
+"desc":"Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the \"contentKind\" field of returned definition tables is one of these lower case names (\"kind\" is the same unless the definition has its own kind, such as a tool kind). The first entry (empty string) means no kind and is not accepted.",
 "group":"constants",
 "values":[
 "",
@@ -1361,7 +1361,7 @@
 "type":"string?"
 },
 {
-"desc":"What happened. Other kinds are not delivered. The game currently sends only damage, heal, absorb and miss; death is part of the contract but is not sent yet. A miss has amount 0 and the avoidance reason in flags.",
+"desc":"What happened. Other kinds are not delivered. The game server sends only damage, heal, absorb and miss combat events and no death event, so \"death\" is never delivered (a limitation of the game data, not a bug in the addon host): derive deaths from UnitIsDead or the PLAYER_DEAD and UNIT_HEALTH events. A miss has amount 0 and the avoidance reason in flags.",
 "name":"kind",
 "type":"\"damage\"|\"heal\"|\"absorb\"|\"miss\"|\"death\""
 },
@@ -2505,7 +2505,7 @@
 }
 ],
 "stability":"stub",
-"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+"stubNote":"Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil."
 },
 "C_Container.GetOpenContainerSlot":{
 "capability":"inventory.read",
@@ -2535,7 +2535,7 @@
 }
 ],
 "stability":"stub",
-"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+"stubNote":"Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil."
 },
 "C_Container.GetSlotInfo":{
 "capability":"inventory.read",
@@ -2825,9 +2825,7 @@
 "name":"lot",
 "type":"HousingLot?"
 }
-],
-"stability":"partial",
-"stubNote":"Only the lot id is known to addons: name equals the id, isClaimed is always true, width and depth are 0."
+]
 },
 "C_Input.IsAltKeyDown":{
 "capability":"input.read",
@@ -2984,7 +2982,7 @@
 "desc":"Returns the game's locale code.",
 "group":"c-content",
 "notes":[
-"Currently always \"enUS\", because the game is not localised yet. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes."
+"Always \"enUS\": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes."
 ],
 "returns":[
 {
@@ -3847,6 +3845,23 @@
 }
 ]
 },
+"Charter.UI.CloseWindow":{
+"desc":"Closes a window by name. Works for any window, not only registry components. Does nothing for an unknown name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onClose callback.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+]
+},
 "Charter.UI.Do":{
 "desc":"Performs a protected game action on behalf of the player (use an action bar slot, set the target, move an item ...). Only works from a script handler that was caused by a real mouse click or key press on your component's frames. Returns ok, resultName and an optional reason.",
 "example":"slot:SetScript(\"OnClick\", function()\n  local ok, result = Charter.UI.Do(\"bar.use\", { bar = 1, slot = 3 })\n  if not ok then print(result) end\nend)",
@@ -3946,6 +3961,70 @@
 }
 ]
 },
+"Charter.UI.GetBindingText":{
+"desc":"Gives the label of a key binding as the player sees it, for example \"B\", \"Ctrl+Shift+K\" or \"Unbound\". Nil for an id that is not a binding. There is no function that reports pressed keys.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Binding id, for example \"bags\".",
+"name":"actionId",
+"type":"string"
+},
+{
+"desc":"1 or 2 (primary or secondary binding). Default 1.",
+"name":"slot",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"The label, or nil.",
+"type":"string?"
+}
+]
+},
+"Charter.UI.GetBindingsVersion":{
+"desc":"A number that changes whenever any binding changes. Read the labels again when it differs from the value you last saw.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The current version.",
+"type":"number"
+}
+]
+},
+"Charter.UI.GetCharacterData":{
+"desc":"Gives your addon's saved table for the character that is playing. The same table is returned on every call. The host saves it when it changed, at most every 15 seconds, when the character changes, on /reload and at quit, under the same caps as saved variables (2 MB, depth 12). The file name uses a salted hash, never the character's name or id. Never keep passwords, tokens or anything secret in it.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The table, or nil before a character is chosen.",
+"type":"table?"
+},
+{
+"desc":"The reason when the table is nil.",
+"type":"string?"
+}
+]
+},
+"Charter.UI.GetComponentPiece":{
+"desc":"Tells which HUD piece a component sits in.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Component id, for example \"zoneinfo\".",
+"name":"componentId",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"The HUD piece id, or nil for windows and overlays.",
+"type":"string?"
+}
+]
+},
 "Charter.UI.GetComponentState":{
 "desc":"Returns the overall provider state of a component, whichever addon provides it.",
 "group":"ui-replacement",
@@ -3964,6 +4043,60 @@
 "desc":"\"default\" (the game panel is shown), \"pending\" (a replacement registered and is not ready yet), \"active\", \"failed\" (the replacement failed and the default is back) or \"unknown\" (no such component or a non-string id).",
 "name":"state",
 "type":"UiComponentOverallState"
+}
+]
+},
+"Charter.UI.GetHudPiece":{
+"desc":"Gives where one HUD piece sits right now, in HUD units from the top left.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"A piece id from GetHudPieces, for example \"map\".",
+"name":"pieceId",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"{ shown, x, y, w, h, scale, placed }, or nil for an unknown piece or when there is no screen yet. One table per addon, reused on every call.",
+"type":"table?"
+}
+]
+},
+"Charter.UI.GetHudPieces":{
+"desc":"Lists the 16 pieces of the layout editor (Edit HUD) in the editor's order.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"Array of { id, label, leader, topOnly, keepWhole }. Read only; the list never changes.",
+"type":"table"
+}
+]
+},
+"Charter.UI.GetSetting":{
+"desc":"Reads one display setting that the built-in panels read. Read only. Nil for any other name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"One of ui.scale, ui.minimapSquare, ui.nameplates, ui.combatText, ui.damageMeter, ui.questMarks, ui.hoverTip, ui.contextCursors, ui.reducedMotion, ui.reducedFlashes, ui.actionScheme (see the Lua API reference for the full list).",
+"name":"name",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"The setting's value (boolean, number or string), or nil.",
+"type":"any"
+}
+]
+},
+"Charter.UI.GetSettingsVersion":{
+"desc":"A number that changes whenever a setting readable with GetSetting changes.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"The current version.",
+"type":"number"
 }
 ]
 },
@@ -4035,6 +4168,46 @@
 }
 ]
 },
+"Charter.UI.IsWindowOpen":{
+"desc":"Tells whether a game window is open. Works for any window by component id or legacy name, not only for registry components.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True while the window is open; false for an unknown name.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.MenuToggleWindow":{
+"desc":"Toggles one window the way a menu button does. Quests, town board, town jobs, residents, skills and settings are one group: opening one closes the others.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the callbacks. Default \"menu\".",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the window is open after the call; false for an unknown name.",
+"type":"boolean"
+}
+]
+},
 "Charter.UI.Open":{
 "desc":"Asks for a window-like component to be opened. Does nothing for unknown ids and for components without open/close state (currently only \"help\").",
 "group":"ui-replacement",
@@ -4053,6 +4226,40 @@
 "name":"reason",
 "optional":true,
 "type":"string"
+}
+]
+},
+"Charter.UI.OpenWindow":{
+"desc":"Opens a window by name. Works for any window, not only registry components. Does nothing for an unknown name.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onOpen callback.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+]
+},
+"Charter.UI.PlaySound":{
+"desc":"Plays one of the interface cues the web plays, at the web's volumes, through the game's per-cue gate (45 ms per cue). Any other name does nothing.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"\"ui.click\", \"ui.open\", \"ui.close\" or \"ui.toggle\".",
+"name":"cue",
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the cue was accepted. Limited to 20 per second per addon.",
+"type":"boolean"
 }
 ]
 },
@@ -4131,6 +4338,62 @@
 "desc":"Why it was refused (only when component is nil).",
 "name":"error",
 "type":"string?"
+}
+]
+},
+"Charter.UI.SaveCharacterData":{
+"desc":"Writes the character data now, for example when a window closes. The same caps apply.",
+"group":"ui-replacement",
+"returns":[
+{
+"desc":"True when the data was written.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.Toast":{
+"desc":"Shows the game's one-line toast. The official defaults show plain text; any other addon's toast carries its name so it cannot pass for a game message.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Up to 120 characters.",
+"name":"text",
+"type":"string"
+},
+{
+"desc":"1 to 8.",
+"name":"seconds",
+"optional":true,
+"type":"number"
+}
+],
+"returns":[
+{
+"desc":"True when the toast was shown. Limited to 4 per 10 seconds per addon.",
+"type":"boolean"
+}
+]
+},
+"Charter.UI.ToggleWindow":{
+"desc":"Toggles one window the way its hotkey does: no other window closes.",
+"group":"ui-replacement",
+"params":[
+{
+"desc":"Window name or component id.",
+"name":"id",
+"type":"string"
+},
+{
+"desc":"Free text passed to the onOpen or onClose callback. Cleaned and cut to 40 characters.",
+"name":"reason",
+"optional":true,
+"type":"string"
+}
+],
+"returns":[
+{
+"desc":"True when the window is open after the call; false for an unknown name.",
+"type":"boolean"
 }
 ]
 },
@@ -4487,7 +4750,7 @@
 "desc":"Returns the game's locale code. Same as C_Locale.GetLocale.",
 "group":"c-content",
 "notes":[
-"Currently always \"enUS\", because the game is not localised yet. Returns nil when the locale.read capability is not granted."
+"Always \"enUS\": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted."
 ],
 "returns":[
 {
@@ -4516,7 +4779,7 @@
 "group":"timers",
 "notes":[
 "Use GetTime for frame-to-frame timing; this is wall-clock time.",
-"The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It is taken from the UTC clock of the player's computer, so it is as accurate as that clock and has no time zone; there is no function for the local time zone.",
+"The value is Unix time: whole seconds since 1970-01-01 00:00:00 UTC. It follows the clock the game server sends with the world state (carried on between updates) and falls back to the UTC clock of the player's computer until the server has sent one, so it matches what the game itself shows (craft timers, raid countdowns) and has no time zone; there is no function for the local time zone.",
 "UTC time of day: local t = GetServerTime() % 86400; local text = string.format(\"%02d:%02d:%02d\", math.floor(t / 3600), math.floor(t / 60) % 60, t % 60). string.format accepts numbers with an integral value for %d; wrap other values in math.floor first."
 ],
 "returns":[
@@ -5014,18 +5277,24 @@
 "desc":"Returns the current power (resource) of the unit.",
 "group":"units",
 "notes":[
-"There is no power type argument; the unit's main resource is returned."
+"Every class has one resource in this game, so a powerType other than that resource (or a value that is not a string) returns 0. Only your own character's resource id is known to addons: with a powerType, party, target and pet units always read 0; without one they return what the game shows. Stamina and breath are not powers here: use C_Player."
 ],
 "params":[
 {
 "desc":"unit token",
 "name":"unit",
 "type":"UnitToken"
+},
+{
+"desc":"Resource id, for example the first value of C_Player.GetPowerType(). Case does not matter. Omit (or nil) for the unit's own resource.",
+"name":"powerType",
+"optional":true,
+"type":"string"
 }
 ],
 "returns":[
 {
-"desc":"current power; 0 when the unit is unknown",
+"desc":"current power; 0 when the unit is unknown, or when powerType is not the unit's resource",
 "name":"power",
 "type":"number"
 }
@@ -5034,16 +5303,25 @@
 "UnitPowerMax":{
 "desc":"Returns the maximum power (resource) of the unit.",
 "group":"units",
+"notes":[
+"Same rules as UnitPower for the powerType argument."
+],
 "params":[
 {
 "desc":"unit token",
 "name":"unit",
 "type":"UnitToken"
+},
+{
+"desc":"Resource id as for UnitPower; omit for the unit's own resource.",
+"name":"powerType",
+"optional":true,
+"type":"string"
 }
 ],
 "returns":[
 {
-"desc":"maximum power; 0 when the unit is unknown",
+"desc":"maximum power; 0 when the unit is unknown, or when powerType is not the unit's resource",
 "name":"powerMax",
 "type":"number"
 }
@@ -5280,7 +5558,7 @@
 "type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
 },
 {
-"desc":"Always false: the script runs once per click, not on press.",
+"desc":"Always false. The host runs OnClick once per click, when the mouse button is released (WoW's default AnyUp). A press-time click (down = true) is never reported; use OnMouseDown to react on press.",
 "name":"down",
 "type":"boolean"
 }
@@ -6213,7 +6491,7 @@
 "value":64
 },
 "TocParser.MaxNotesChars":{
-"desc":"Longest value of the Notes, Replaces and RequiredServices toc fields. A longer value makes the toc invalid and the addon is not loaded.",
+"desc":"Longest value of the Notes and Replaces toc fields. A longer value makes the toc invalid and the addon is not loaded.",
 "unit":"chars",
 "value":512
 },
@@ -6237,18 +6515,13 @@
 "unit":"count",
 "value":16
 },
-"TocParser.MaxServices":{
-"desc":"Tokens in the RequiredServices toc field. Extra tokens are ignored with a warning.",
-"unit":"count",
-"value":16
-},
 "TocParser.MaxTocChars":{
 "desc":"Size of the toc file. A larger toc makes the addon invalid and it is not loaded.",
 "unit":"chars",
 "value":16384
 },
 "TocParser.MaxValueChars":{
-"desc":"Longest value of a toc field other than Notes, Replaces and RequiredServices. A longer value makes the toc invalid and the addon is not loaded.",
+"desc":"Longest value of a toc field other than Notes and Replaces. A longer value makes the toc invalid and the addon is not loaded.",
 "unit":"chars",
 "value":256
 },
@@ -10318,7 +10591,7 @@
 "permissions":[
 "Reading game data is gated by capabilities such as player.read, inventory.read, abilities.read, quests.read, map.read, party.read and content.read. All of them are granted by default because they only expose what the default interface already shows.",
 "combat.thirdparty is opt-in. It adds COMBAT_EVENT rows where neither side is you, your group or a pet of either. Bundled addons hold it. An addon the player installed does not unless the host policy grants it.",
-"The player can revoke default capabilities per addon. A function whose capability is missing returns nil.",
+"The host can withhold a default capability from an addon (AddonDomains.Revoked), but no screen offers that to the player yet: today every running addon holds every read capability. A function whose capability is missing returns nil.",
 "An addon may list the capabilities it needs in the toc with ## X-Capabilities: a, b. The line is stored and nothing reads it: it has no effect on what the addon may do; the host decides by policy. X-ApiVersion: 1.1 (major.minor or major.minor.patch) only sets the compatibility label in the Addons window and never stops loading. Toc keys are case-insensitive. See the toc section for the format and a complete example.",
 "Third-party addons are off until the player enables them. That is the consent step.",
 "Protected actions are only for addons that replace a built-in interface part. Such an addon declares ## RequestedActions in the toc and calls Charter.UI.Do(action, args) from a real click or key press on its own frame.",
@@ -10343,7 +10616,7 @@
 "The host owns showing and hiding. A window component is shown only while it is open. Escape and the hotkey are routed by the host.",
 "If the addon errors out, is disabled, is unloaded, or does not call Ready within 5 seconds of entering the world, the built-in part comes back in the same frame. /safeui and -safeui restore all built-in parts.",
 "Each component receives a read-only data table in onData, updated only on change. breath: shown, now, max, drowning, label. xpbar: shown, have, next, rested, label. help: tabs, lines, search, bindsVersion. crosshair: shown. damagemeter: nothing; use the Combat functions. playerframe, targetframe, hurt and raidbanner receive their own fields, listed in the Charter.UI entries.",
-"Optional toc fields: ## ReplacesContract: 1, ## ReplacesMode: window, part or skin, ## RequiredServices (informational)."
+"Optional toc fields: ## ReplacesContract: 1. The retired fields ## ReplacesMode and ## RequiredServices are ignored with an unknown-key warning."
 ],
 "sandbox":[
 "Each addon runs in its own Lua state with Lua 5.2 semantics. Its globals are private. Addons share data only through the message bus and ExportAPI / ImportAPI.",
@@ -10364,7 +10637,7 @@
 "Variables are saved as JSON in the client's AddonData folder, one file per addon. They are written at exactly four moments: on /reload (including when an addon is enabled or disabled in the Addons window), on quit, when the addon is disabled by errors, and on a zone change at most every 30 seconds. They are not written when a frame is dragged or a setting changes, and a crash or killed process loses the changes since the last write. The write stores the current values of the globals at that moment.",
 "Values may be booleans, numbers, strings and tables of those. Functions, userdata and metatables are not saved.",
 "Limits: nesting depth 12, file size 2097152 bytes, strings 65536 characters. A cyclic, too deep or too large table is not saved and an error is logged.",
-"## SavedVariablesPerCharacter is accepted by the toc parser but the host does not load or save it yet. Use SavedVariables.",
+"## SavedVariablesPerCharacter works like SavedVariables but keeps one file per character (named by an opaque key, never the character name). The variable is placed when the player enters the world, before PLAYER_LOGIN; see the toc directive for the details.",
 "Frame positions can be remembered by the host: give the frame a name and call SetMovable(true) and SetUserPlaced(true)."
 ],
 "shipping":[
@@ -10508,14 +10781,6 @@
 "max":"one value",
 "required":false
 },
-"replacesmode":{
-"default":"window",
-"desc":"What kind of replacement the addon intends: window (a whole component), part or skin. The value is parsed and stored but the host does not currently change behaviour based on it.",
-"example":"## ReplacesMode: window",
-"format":"window, part or skin (case-insensitive); anything else is ignored with a warning",
-"max":"one value",
-"required":false
-},
 "requestedactions":{
 "default":"none",
 "desc":"Protected action ids (for Charter.UI.Do) the addon intends to use. An action not listed here is refused with NOT_PERMITTED even from an allowed component. Unknown action ids are accepted by the toc parser and simply never match.",
@@ -10532,14 +10797,6 @@
 "max":"32 entries",
 "required":false
 },
-"requiredservices":{
-"default":"none",
-"desc":"Service names the addon needs. The line is validated and stored but no services are defined and nothing reads it, so it has no effect.",
-"example":"## RequiredServices: ",
-"format":"comma separated tokens of lower case letters, digits and underscores; invalid tokens are ignored with a warning",
-"max":"16 entries",
-"required":false
-},
 "savedvariables":{
 "default":"none",
 "desc":"Names of global Lua variables saved for the account (shared by all characters) and restored at the next load. Before your files run, each listed variable that has saved data is set as a global; if nothing was saved the global is nil, so initialise it right at file level: MyDB = MyDB or {} (no need to wait for ADDON_LOADED). The current values are written on /reload, on quit, on a zone change (rate limited) and when the addon is disabled by errors, never on any other action, so a crash can lose recent changes. The names must be valid Lua identifiers and must not be host or library globals (CreateFrame, UIParent, string, table, anything starting with Charter, C_, Unit, Combat, GetNum or two underscores); a bad name is a toc error.",
@@ -10550,7 +10807,7 @@
 },
 "savedvariablespercharacter":{
 "default":"none",
-"desc":"Intended for variables saved per character. The names are validated like SavedVariables, but the host currently neither loads nor saves them: variables listed here are not persisted. Use SavedVariables and key your data by character name instead.",
+"desc":"Names of global Lua variables saved separately for each character and restored when that character plays (a character's own settings, bars, pins). Same rules, limits and write triggers as SavedVariables, but the data is kept in its own file per character; the file name uses an opaque hash, never the character name. The character is not known on the login screen, so a variable listed here is placed when the player enters the world, before PLAYER_LOGIN is delivered: files that run earlier see nil (or whatever they created, such as MyCharDB = MyCharDB or {}), and that value is replaced by the saved one only when the character has saved data. If the player switches character without restarting, the global is replaced by the other character's table: read the global each time instead of keeping the table in a local. A name also listed in SavedVariables stays account wide. A cyclic, too deep or too large table is not saved.",
 "example":"## SavedVariablesPerCharacter: MyAddonCharDB",
 "format":"comma separated Lua identifiers, same rules as SavedVariables",
 "max":"16 names",
@@ -10818,6 +11075,10 @@
 "optional":true,
 "type":"string"
 },
+"contentKind":{
+"desc":"Always \"ability\": the definition kind that was asked for.",
+"type":"string"
+},
 "cooldown":{
 "desc":"Cooldown in seconds.",
 "optional":true,
@@ -10897,6 +11158,10 @@
 "optional":true,
 "type":"string"
 },
+"contentKind":{
+"desc":"Always \"effect\": the definition kind that was asked for.",
+"type":"string"
+},
 "description":{
 "desc":"Description text.",
 "optional":true,
@@ -10949,6 +11214,10 @@
 "optional":true,
 "type":"boolean"
 },
+"contentKind":{
+"desc":"Always \"item\": the definition kind that was asked for.",
+"type":"string"
+},
 "description":{
 "desc":"Description text.",
 "optional":true,
@@ -10963,7 +11232,7 @@
 "type":"string"
 },
 "kind":{
-"desc":"Always \"item\". The item's own kind from its definition is not returned.",
+"desc":"The item's own kind from its definition (for example a tool kind) when it has one, otherwise \"item\".",
 "type":"string"
 },
 "level":{
@@ -11041,6 +11310,10 @@
 "ContentQuestInfo":{
 "desc":"Quest definition returned by C_Content.GetInfo(\"quest\", id). Fields marked optional are missing when the definition has no value.",
 "fields":{
+"contentKind":{
+"desc":"Always \"quest\": the definition kind that was asked for.",
+"type":"string"
+},
 "description":{
 "desc":"Quest text.",
 "optional":true,
@@ -11232,7 +11505,7 @@
 "desc":"Your own housing lot. All fields are always present.",
 "fields":{
 "depth":{
-"desc":"Lot depth. Currently always 0.",
+"desc":"Depth of the lot rectangle in game units; 0 when the zone data has no row for it.",
 "type":"number"
 },
 "id":{
@@ -11240,15 +11513,15 @@
 "type":"string"
 },
 "isClaimed":{
-"desc":"True when the lot is claimed. Currently always true.",
+"desc":"True when the lot is claimed.",
 "type":"boolean"
 },
 "name":{
-"desc":"Lot name. Currently equal to the lot id.",
+"desc":"The lot name from the zone data; the lot id when the zone data has no row for it.",
 "type":"string"
 },
 "width":{
-"desc":"Lot width. Currently always 0.",
+"desc":"Width of the lot rectangle in game units; 0 when the zone data has no row for it.",
 "type":"number"
 }
 },

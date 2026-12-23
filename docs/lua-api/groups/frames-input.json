@@ -11,7 +11,7 @@
 "type":"\"LeftButton\"|\"RightButton\"|\"MiddleButton\""
 },
 {
-"desc":"Always false: the script runs once per click, not on press.",
+"desc":"Always false. The host runs OnClick once per click, when the mouse button is released (WoW's default AnyUp). A press-time click (down = true) is never reported; use OnMouseDown to react on press.",
 "name":"down",
 "type":"boolean"
 }

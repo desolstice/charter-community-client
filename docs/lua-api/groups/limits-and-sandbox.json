@@ -645,7 +645,7 @@
 "value":64
 },
 "TocParser.MaxNotesChars":{
-"desc":"Longest value of the Notes, Replaces and RequiredServices toc fields. A longer value makes the toc invalid and the addon is not loaded.",
+"desc":"Longest value of the Notes and Replaces toc fields. A longer value makes the toc invalid and the addon is not loaded.",
 "unit":"chars",
 "value":512
 },
@@ -669,18 +669,13 @@
 "unit":"count",
 "value":16
 },
-"TocParser.MaxServices":{
-"desc":"Tokens in the RequiredServices toc field. Extra tokens are ignored with a warning.",
-"unit":"count",
-"value":16
-},
 "TocParser.MaxTocChars":{
 "desc":"Size of the toc file. A larger toc makes the addon invalid and it is not loaded.",
 "unit":"chars",
 "value":16384
 },
 "TocParser.MaxValueChars":{
-"desc":"Longest value of a toc field other than Notes, Replaces and RequiredServices. A longer value makes the toc invalid and the addon is not loaded.",
+"desc":"Longest value of a toc field other than Notes and Replaces. A longer value makes the toc invalid and the addon is not loaded.",
 "unit":"chars",
 "value":256
 },

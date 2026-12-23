@@ -77,7 +77,7 @@
 "type":"string?"
 },
 {
-"desc":"What happened. Other kinds are not delivered. The game currently sends only damage, heal, absorb and miss; death is part of the contract but is not sent yet. A miss has amount 0 and the avoidance reason in flags.",
+"desc":"What happened. Other kinds are not delivered. The game server sends only damage, heal, absorb and miss combat events and no death event, so \"death\" is never delivered (a limitation of the game data, not a bug in the addon host): derive deaths from UnitIsDead or the PLAYER_DEAD and UNIT_HEALTH events. A miss has amount 0 and the avoidance reason in flags.",
 "name":"kind",
 "type":"\"damage\"|\"heal\"|\"absorb\"|\"miss\"|\"death\""
 },

@@ -19,7 +19,7 @@
 --   weapon, offhand, head, chest, hands, legs, feet, neck, back, ring1, ring2, tool
 -- anchorPoints: The nine anchor point names accepted by SetPoint (both the point on the frame and the point on the relative frame). Matching is case-insensitive, so "center" works, but upper case is the convention. An unknown name raises an error.
 --   TOPLEFT, TOP, TOPRIGHT, LEFT, CENTER, RIGHT, BOTTOMLEFT, BOTTOM, BOTTOMRIGHT
--- contentKinds: Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the "kind" field of returned definition tables is one of these lower case names. The first entry (empty string) means no kind and is not accepted.
+-- contentKinds: Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the "contentKind" field of returned definition tables is one of these lower case names ("kind" is the same unless the definition has its own kind, such as a tool kind). The first entry (empty string) means no kind and is not accepted.
 --   , item, ability, effect, quest
 -- doResults: Reason strings returned as the second value of Charter.UI.Do when it returns false. Only the first twelve (OK to FAILED) are ever returned to Lua; the last three (DECLINED, EXPIRED, ESCALATED) appear only in the game's own audit log. Strings are upper case.
 --   OK, NO_GESTURE, NOT_PERMITTED, RATE_LIMITED, INVALID_ARG, NEEDS_CONFIRM, UNKNOWN_ACTION, REVOKED, SUSPENDED, NOT_ACTIVE, BUSY, FAILED, DECLINED, EXPIRED, ESCALATED

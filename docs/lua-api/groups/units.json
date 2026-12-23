@@ -298,18 +298,24 @@
 "desc":"Returns the current power (resource) of the unit.",
 "group":"units",
 "notes":[
-"There is no power type argument; the unit's main resource is returned."
+"Every class has one resource in this game, so a powerType other than that resource (or a value that is not a string) returns 0. Only your own character's resource id is known to addons: with a powerType, party, target and pet units always read 0; without one they return what the game shows. Stamina and breath are not powers here: use C_Player."
 ],
 "params":[
 {
 "desc":"unit token",
 "name":"unit",
 "type":"UnitToken"
+},
+{
+"desc":"Resource id, for example the first value of C_Player.GetPowerType(). Case does not matter. Omit (or nil) for the unit's own resource.",
+"name":"powerType",
+"optional":true,
+"type":"string"
 }
 ],
 "returns":[
 {
-"desc":"current power; 0 when the unit is unknown",
+"desc":"current power; 0 when the unit is unknown, or when powerType is not the unit's resource",
 "name":"power",
 "type":"number"
 }
@@ -318,16 +324,25 @@
 "UnitPowerMax":{
 "desc":"Returns the maximum power (resource) of the unit.",
 "group":"units",
+"notes":[
+"Same rules as UnitPower for the powerType argument."
+],
 "params":[
 {
 "desc":"unit token",
 "name":"unit",
 "type":"UnitToken"
+},
+{
+"desc":"Resource id as for UnitPower; omit for the unit's own resource.",
+"name":"powerType",
+"optional":true,
+"type":"string"
 }
 ],
 "returns":[
 {
-"desc":"maximum power; 0 when the unit is unknown",
+"desc":"maximum power; 0 when the unit is unknown, or when powerType is not the unit's resource",
 "name":"powerMax",
 "type":"number"
 }

@@ -149,7 +149,7 @@
 }
 ],
 "stability":"stub",
-"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+"stubNote":"Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil."
 },
 "C_Container.GetOpenContainerSlot":{
 "capability":"inventory.read",
@@ -179,7 +179,7 @@
 }
 ],
 "stability":"stub",
-"stubNote":"The game does not yet provide the open container to addons, so this always returns nil."
+"stubNote":"Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil."
 },
 "C_Container.GetSlotInfo":{
 "capability":"inventory.read",

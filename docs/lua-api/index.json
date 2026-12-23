@@ -1,15 +1,15 @@
 {
 "files":{
 "charter-lua-api.d.lua":{
-"bytes":305961,
+"bytes":313279,
 "purpose":"All library/*.lua files in one: LuaLS annotations for editors and prompts."
 },
 "charter-lua-api.json":{
-"bytes":413686,
+"bytes":422266,
 "purpose":"The complete spec in one file: everything below, merged. Paste this one into an LLM prompt."
 },
 "events.json":{
-"bytes":31270,
+"bytes":31416,
 "purpose":"Every event: when it fires, its payload, throttling, order, plus the load sequence and events that do not exist.",
 "readWith":[
 "frames-input",
@@ -25,14 +25,14 @@
 ]
 },
 "groups/c-content.json":{
-"bytes":20906,
+"bytes":21453,
 "purpose":"C_Content, C_Locale and the item, ability and class info functions: game definitions, strings and fonts.",
 "readWith":[
 "constants"
 ]
 },
 "groups/c-inventory.json":{
-"bytes":8186,
+"bytes":8420,
 "purpose":"C_Container: bags, equipment, tools and open containers.",
 "readWith":[
 "events",
@@ -48,7 +48,7 @@
 ]
 },
 "groups/c-world.json":{
-"bytes":13467,
+"bytes":13445,
 "purpose":"C_Map, C_Quest, C_TownQuest, C_Housing and C_Build: map, quests, housing and build mode.",
 "readWith":[
 "events"
@@ -71,7 +71,7 @@
 ]
 },
 "groups/constants.json":{
-"bytes":13074,
+"bytes":13164,
 "purpose":"Valid values: anchor points, strata, layers, fonts, class colours and other fixed lists.",
 "readWith":[
 "frames-core",
@@ -102,7 +102,7 @@
 ]
 },
 "groups/frames-input.json":{
-"bytes":25125,
+"bytes":25261,
 "purpose":"Scripts and handlers, mouse and drag, buttons, check buttons, edit boxes and sliders.",
 "readWith":[
 "frames-core",
@@ -118,7 +118,7 @@
 ]
 },
 "groups/limits-and-sandbox.json":{
-"bytes":36475,
+"bytes":36290,
 "purpose":"Every numeric limit, the sandbox rules, available Lua libraries and error behaviour.",
 "readWith":[
 "overview"
@@ -132,12 +132,12 @@
 ]
 },
 "groups/overview.json":{
-"bytes":21678,
+"bytes":21964,
 "purpose":"What the addon system is, how addons load, what is and is not available. Start here.",
 "readWith":[]
 },
 "groups/saved-variables-and-toc.json":{
-"bytes":15778,
+"bytes":15684,
 "purpose":"The .toc manifest format, file layout, load order and saved variables.",
 "readWith":[
 "overview",
@@ -150,7 +150,7 @@
 "readWith":[]
 },
 "groups/timers.json":{
-"bytes":4615,
+"bytes":4777,
 "purpose":"C_Timer.After, C_Timer.NewTicker and the ticker handle, plus GetTime and OnUpdate rate.",
 "readWith":[
 "limits-and-sandbox"
@@ -164,7 +164,7 @@
 ]
 },
 "groups/ui-replacement.json":{
-"bytes":32350,
+"bytes":38862,
 "purpose":"Charter.UI: replacing parts of the game interface (addons with ## Replaces only).",
 "readWith":[
 "capabilities-and-actions",
@@ -172,7 +172,7 @@
 ]
 },
 "groups/units.json":{
-"bytes":5809,
+"bytes":6577,
 "purpose":"Unit* functions, group queries and unit tokens.",
 "readWith":[
 "events",
@@ -188,14 +188,14 @@
 ]
 },
 "library/c-content.lua":{
-"bytes":16467,
+"bytes":16942,
 "purpose":"C_Content, C_Locale and the item, ability and class info functions: game definitions, strings and fonts.",
 "readWith":[
 "constants"
 ]
 },
 "library/c-inventory.lua":{
-"bytes":7101,
+"bytes":7335,
 "purpose":"C_Container: bags, equipment, tools and open containers.",
 "readWith":[
 "events",
@@ -211,7 +211,7 @@
 ]
 },
 "library/c-world.lua":{
-"bytes":11664,
+"bytes":11667,
 "purpose":"C_Map, C_Quest, C_TownQuest, C_Housing and C_Build: map, quests, housing and build mode.",
 "readWith":[
 "events"
@@ -234,7 +234,7 @@
 ]
 },
 "library/constants.lua":{
-"bytes":11256,
+"bytes":11344,
 "purpose":"Valid values: anchor points, strata, layers, fonts, class colours and other fixed lists.",
 "readWith":[
 "frames-core",
@@ -242,7 +242,7 @@
 ]
 },
 "library/events.lua":{
-"bytes":37023,
+"bytes":37167,
 "purpose":"Every event: when it fires, its payload, throttling, order, plus the load sequence and events that do not exist.",
 "readWith":[
 "frames-input",
@@ -266,7 +266,7 @@
 ]
 },
 "library/frames-input.lua":{
-"bytes":24499,
+"bytes":24635,
 "purpose":"Scripts and handlers, mouse and drag, buttons, check buttons, edit boxes and sliders.",
 "readWith":[
 "frames-core",
@@ -282,7 +282,7 @@
 ]
 },
 "library/limits-and-sandbox.lua":{
-"bytes":31744,
+"bytes":31592,
 "purpose":"Every numeric limit, the sandbox rules, available Lua libraries and error behaviour.",
 "readWith":[
 "overview"
@@ -296,7 +296,7 @@
 ]
 },
 "library/saved-variables-and-toc.lua":{
-"bytes":12851,
+"bytes":13173,
 "purpose":"The .toc manifest format, file layout, load order and saved variables.",
 "readWith":[
 "overview",
@@ -309,7 +309,7 @@
 "readWith":[]
 },
 "library/timers.lua":{
-"bytes":3837,
+"bytes":3999,
 "purpose":"C_Timer.After, C_Timer.NewTicker and the ticker handle, plus GetTime and OnUpdate rate.",
 "readWith":[
 "limits-and-sandbox"
@@ -323,7 +323,7 @@
 ]
 },
 "library/ui-replacement.lua":{
-"bytes":25767,
+"bytes":30975,
 "purpose":"Charter.UI: replacing parts of the game interface (addons with ## Replaces only).",
 "readWith":[
 "capabilities-and-actions",
@@ -331,7 +331,7 @@
 ]
 },
 "library/units.lua":{
-"bytes":4445,
+"bytes":5143,
 "purpose":"Unit* functions, group queries and unit tokens.",
 "readWith":[
 "events",

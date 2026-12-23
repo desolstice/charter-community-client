@@ -118,14 +118,13 @@
 --   TocParser.MaxFiles = 64  Lua files listed in one toc. More make the toc invalid and the addon is not loaded.
 --   TocParser.MaxLineChars = 512  Longest line of a toc file. A longer line makes the toc invalid and the addon is not loaded.
 --   TocParser.MaxLuaIdentifier = 64  Longest saved variable name in SavedVariables and SavedVariablesPerCharacter. The name must be a valid Lua identifier and must not be a reserved global.
---   TocParser.MaxNotesChars = 512  Longest value of the Notes, Replaces and RequiredServices toc fields. A longer value makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxNotesChars = 512  Longest value of the Notes and Replaces toc fields. A longer value makes the toc invalid and the addon is not loaded.
 --   TocParser.MaxPathChars = 128  Longest file path listed in a toc. A longer path makes the addon fail discovery.
 --   TocParser.MaxPathDepth = 4  Folder depth of a file path in a toc, counting the file name. Deeper paths make the addon fail discovery.
 --   TocParser.MaxReplaces = 8  Component ids in the Replaces toc field. Extra ids are ignored with a warning.
 --   TocParser.MaxSavedVariables = 16  Names in each of the SavedVariables and SavedVariablesPerCharacter toc lines. More make the toc invalid and the addon is not loaded.
---   TocParser.MaxServices = 16  Tokens in the RequiredServices toc field. Extra tokens are ignored with a warning.
 --   TocParser.MaxTocChars = 16384  Size of the toc file. A larger toc makes the addon invalid and it is not loaded.
---   TocParser.MaxValueChars = 256  Longest value of a toc field other than Notes, Replaces and RequiredServices. A longer value makes the toc invalid and the addon is not loaded.
+--   TocParser.MaxValueChars = 256  Longest value of a toc field other than Notes and Replaces. A longer value makes the toc invalid and the addon is not loaded.
 --   UiActionGate.ConfirmSeconds = 30.0  Time the player has to confirm a protected Charter.UI action that needs confirmation. After it the request expires and nothing happens.
 --   UiActionGate.GestureSeconds = 0.25  How long after a real player input (click, key) a protected action is still accepted. Calls from timers, events or coroutines are never accepted.
 --   UiActionGate.GlobalPerSecond = 10  Protected Charter.UI actions one addon may run per second in total. More are refused as RATE_LIMITED.

@@ -62,7 +62,7 @@
 ]
 },
 "contentKinds":{
-"desc":"Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the \"kind\" field of returned definition tables is one of these lower case names. The first entry (empty string) means no kind and is not accepted.",
+"desc":"Definition kinds of C_Content. Functions that take a kind accept item, ability, effect (alias aura) and quest, case-insensitive; the \"contentKind\" field of returned definition tables is one of these lower case names (\"kind\" is the same unless the definition has its own kind, such as a tool kind). The first entry (empty string) means no kind and is not accepted.",
 "group":"constants",
 "values":[
 "",

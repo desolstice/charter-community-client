@@ -83,7 +83,7 @@
 "permissions":[
 "Reading game data is gated by capabilities such as player.read, inventory.read, abilities.read, quests.read, map.read, party.read and content.read. All of them are granted by default because they only expose what the default interface already shows.",
 "combat.thirdparty is opt-in. It adds COMBAT_EVENT rows where neither side is you, your group or a pet of either. Bundled addons hold it. An addon the player installed does not unless the host policy grants it.",
-"The player can revoke default capabilities per addon. A function whose capability is missing returns nil.",
+"The host can withhold a default capability from an addon (AddonDomains.Revoked), but no screen offers that to the player yet: today every running addon holds every read capability. A function whose capability is missing returns nil.",
 "An addon may list the capabilities it needs in the toc with ## X-Capabilities: a, b. The line is stored and nothing reads it: it has no effect on what the addon may do; the host decides by policy. X-ApiVersion: 1.1 (major.minor or major.minor.patch) only sets the compatibility label in the Addons window and never stops loading. Toc keys are case-insensitive. See the toc section for the format and a complete example.",
 "Third-party addons are off until the player enables them. That is the consent step.",
 "Protected actions are only for addons that replace a built-in interface part. Such an addon declares ## RequestedActions in the toc and calls Charter.UI.Do(action, args) from a real click or key press on its own frame.",
@@ -108,7 +108,7 @@
 "The host owns showing and hiding. A window component is shown only while it is open. Escape and the hotkey are routed by the host.",
 "If the addon errors out, is disabled, is unloaded, or does not call Ready within 5 seconds of entering the world, the built-in part comes back in the same frame. /safeui and -safeui restore all built-in parts.",
 "Each component receives a read-only data table in onData, updated only on change. breath: shown, now, max, drowning, label. xpbar: shown, have, next, rested, label. help: tabs, lines, search, bindsVersion. crosshair: shown. damagemeter: nothing; use the Combat functions. playerframe, targetframe, hurt and raidbanner receive their own fields, listed in the Charter.UI entries.",
-"Optional toc fields: ## ReplacesContract: 1, ## ReplacesMode: window, part or skin, ## RequiredServices (informational)."
+"Optional toc fields: ## ReplacesContract: 1. The retired fields ## ReplacesMode and ## RequiredServices are ignored with an unknown-key warning."
 ],
 "sandbox":[
 "Each addon runs in its own Lua state with Lua 5.2 semantics. Its globals are private. Addons share data only through the message bus and ExportAPI / ImportAPI.",
@@ -129,7 +129,7 @@
 "Variables are saved as JSON in the client's AddonData folder, one file per addon. They are written at exactly four moments: on /reload (including when an addon is enabled or disabled in the Addons window), on quit, when the addon is disabled by errors, and on a zone change at most every 30 seconds. They are not written when a frame is dragged or a setting changes, and a crash or killed process loses the changes since the last write. The write stores the current values of the globals at that moment.",
 "Values may be booleans, numbers, strings and tables of those. Functions, userdata and metatables are not saved.",
 "Limits: nesting depth 12, file size 2097152 bytes, strings 65536 characters. A cyclic, too deep or too large table is not saved and an error is logged.",
-"## SavedVariablesPerCharacter is accepted by the toc parser but the host does not load or save it yet. Use SavedVariables.",
+"## SavedVariablesPerCharacter works like SavedVariables but keeps one file per character (named by an opaque key, never the character name). The variable is placed when the player enters the world, before PLAYER_LOGIN; see the toc directive for the details.",
 "Frame positions can be remembered by the host: give the frame a name and call SetMovable(true) and SetUserPlaced(true)."
 ],
 "shipping":[

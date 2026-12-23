@@ -79,7 +79,7 @@ function C_Container.GetNumFreeSlots() end
 function C_Container.GetNumSlots() end
 
 ---Returns information about the container the default UI currently has open (a chest, a corpse's loot).
----Stub: The game does not yet provide the open container to addons, so this always returns nil.
+---Stub: Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil.
 ---Needs capability 'inventory.read'; without it the call returns nil.
 ---Other players' chests, trade and booth contents are never exposed. Currently always returns nil. The CONTAINER_UPDATE event is therefore not expected to fire.
 ---@param info? ContainerOpenInfo A table to reuse; it is cleared and filled and returned.
@@ -87,7 +87,7 @@ function C_Container.GetNumSlots() end
 function C_Container.GetOpenContainer(info) end
 
 ---Returns the contents of one slot of the open container.
----Stub: The game does not yet provide the open container to addons, so this always returns nil.
+---Stub: Not provided: the client can have several chests open, including other players' shared chests, which must never reach addons, and there is no source limited to your own containers yet. Always returns nil.
 ---Needs capability 'inventory.read'; without it the call returns nil.
 ---Currently always returns nil.
 ---@param slot number Slot number, 1-based, up to 200.

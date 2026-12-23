@@ -73,7 +73,7 @@
 --   Capability: combat.thirdparty
 --   arg sourceGuid: string? GUID of the unit that caused the event; nil when the game named nobody. Pass it to CombatGetUnitInfo for name and class.
 --   arg targetGuid: string? GUID of the unit that received the event; nil when the game named nobody.
---   arg kind: "damage"|"heal"|"absorb"|"miss"|"death" What happened. Other kinds are not delivered. The game currently sends only damage, heal, absorb and miss; death is part of the contract but is not sent yet. A miss has amount 0 and the avoidance reason in flags.
+--   arg kind: "damage"|"heal"|"absorb"|"miss"|"death" What happened. Other kinds are not delivered. The game server sends only damage, heal, absorb and miss combat events and no death event, so "death" is never delivered (a limitation of the game data, not a bug in the addon host): derive deaths from UnitIsDead or the PLAYER_DEAD and UNIT_HEALTH events. A miss has amount 0 and the avoidance reason in flags.
 --   arg amount: number Points of damage, healing or absorb as sent by the game.
 --   arg abilityId: string? Game id of the ability (an id, not a display name), for example "fireball"; nil for a plain attack, environment damage or an id longer than 64 characters. Get the display name with GetAbilityInfo(abilityId); cache the result.
 --   arg crit: boolean True when the event was a critical hit or critical heal.

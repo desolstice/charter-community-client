@@ -213,6 +213,11 @@ function Charter.UI.CanDo(actionId) end
 ---@param reason? string Free text passed to the onClose callback and the ui.closed event. Cleaned and cut to 40 characters. Default "addon".
 function Charter.UI.Close(componentId, reason) end
 
+---Closes a window by name. Works for any window, not only registry components. Does nothing for an unknown name.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onClose callback.
+function Charter.UI.CloseWindow(id, reason) end
+
 ---Performs a protected game action on behalf of the player (use an action bar slot, set the target, move an item ...). Only works from a script handler that was caused by a real mouse click or key press on your component's frames. Returns ok, resultName and an optional reason.
 ---Actions (id, tier, component classes that may use it, arguments): window.toggle (T0; any window-like class; id = "inventory"|"character"|"quests"|"skills"|"map"|"crafting"|"help"); target.set (T2; UnitFrame, WorldLabel; unit = "pet"|"party1".."party4"); target.clear (T2; UnitFrame, WorldLabel); companions.heel and companions.dismiss (T2; UnitFrame); party.invite (T2; UnitFrame); unit.menu (T0; UnitFrame); bar.use (T2; HudBar; bar 1..3, slot 1..12); item.use (T2; Inventory, HudBar; slot 0..399); item.move (T2; Inventory; from 0..399, to 0..399, count 1..9999 optional); equip.set (T2; Inventory; slot 0..399, to = "weapon"|"offhand"|"head"|"chest"|"hands"|"legs"|"feet"|"neck"|"back"|"ring1"|"ring2"); equip.unequip (T2; Inventory; slot = the same names plus "tool"); item.drop (T3; Inventory; slot 0..399). Classes HudBar, UnitFrame, Chat, Inventory, WindowInfo, WindowAction, Map, Tracker, Meter may use window.toggle. Overlay and Notify components can use no action.
 ---Gesture rule: every call needs a fresh real input. The call must run synchronously inside a handler (OnClick, OnMouseDown, OnMouseUp, key handlers) of one of your component's frames, within 0.25 seconds of the input, and not inside a coroutine. One physical press buys exactly one action, even if the call is then refused. Timers, events and queued callbacks never have a gesture and get "NO_GESTURE".
@@ -246,11 +251,49 @@ function Charter.UI.GetActionStats() end
 ---@return number? major Distance between large ticks (a power of radix above minor).
 function Charter.UI.GetBarTickSteps(max, config) end
 
+---Gives the label of a key binding as the player sees it, for example "B", "Ctrl+Shift+K" or "Unbound". Nil for an id that is not a binding. There is no function that reports pressed keys.
+---@param actionId string Binding id, for example "bags".
+---@param slot? number 1 or 2 (primary or secondary binding). Default 1.
+---@return string? # The label, or nil.
+function Charter.UI.GetBindingText(actionId, slot) end
+
+---A number that changes whenever any binding changes. Read the labels again when it differs from the value you last saw.
+---@return number # The current version.
+function Charter.UI.GetBindingsVersion() end
+
+---Gives your addon's saved table for the character that is playing. The same table is returned on every call. The host saves it when it changed, at most every 15 seconds, when the character changes, on /reload and at quit, under the same caps as saved variables (2 MB, depth 12). The file name uses a salted hash, never the character's name or id. Never keep passwords, tokens or anything secret in it.
+---@return table? # The table, or nil before a character is chosen.
+---@return string? # The reason when the table is nil.
+function Charter.UI.GetCharacterData() end
+
+---Tells which HUD piece a component sits in.
+---@param componentId string Component id, for example "zoneinfo".
+---@return string? # The HUD piece id, or nil for windows and overlays.
+function Charter.UI.GetComponentPiece(componentId) end
+
 ---Returns the overall provider state of a component, whichever addon provides it.
 ---Use comp:GetState() to learn about your own registration.
 ---@param componentId string Component id.
 ---@return UiComponentOverallState state "default" (the game panel is shown), "pending" (a replacement registered and is not ready yet), "active", "failed" (the replacement failed and the default is back) or "unknown" (no such component or a non-string id).
 function Charter.UI.GetComponentState(componentId) end
+
+---Gives where one HUD piece sits right now, in HUD units from the top left.
+---@param pieceId string A piece id from GetHudPieces, for example "map".
+---@return table? # { shown, x, y, w, h, scale, placed }, or nil for an unknown piece or when there is no screen yet. One table per addon, reused on every call.
+function Charter.UI.GetHudPiece(pieceId) end
+
+---Lists the 16 pieces of the layout editor (Edit HUD) in the editor's order.
+---@return table # Array of { id, label, leader, topOnly, keepWhole }. Read only; the list never changes.
+function Charter.UI.GetHudPieces() end
+
+---Reads one display setting that the built-in panels read. Read only. Nil for any other name.
+---@param name string One of ui.scale, ui.minimapSquare, ui.nameplates, ui.combatText, ui.damageMeter, ui.questMarks, ui.hoverTip, ui.contextCursors, ui.reducedMotion, ui.reducedFlashes, ui.actionScheme (see the Lua API reference for the full list).
+---@return any # The setting's value (boolean, number or string), or nil.
+function Charter.UI.GetSetting(name) end
+
+---A number that changes whenever a setting readable with GetSetting changes.
+---@return number # The current version.
+function Charter.UI.GetSettingsVersion() end
 
 ---Returns a read-only table of the game UI state that replacements need for layout.
 ---Writing to the table or to Charter or Charter.UI throws 'Charter API tables are read-only'.
@@ -273,12 +316,33 @@ function Charter.UI.GetUnitFrameAt(x, y) end
 ---@return boolean open True when open. False for unknown ids and for components without open/close state.
 function Charter.UI.IsOpen(componentId) end
 
+---Tells whether a game window is open. Works for any window by component id or legacy name, not only for registry components.
+---@param id string Window name or component id.
+---@return boolean # True while the window is open; false for an unknown name.
+function Charter.UI.IsWindowOpen(id) end
+
+---Toggles one window the way a menu button does. Quests, town board, town jobs, residents, skills and settings are one group: opening one closes the others.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the callbacks. Default "menu".
+---@return boolean # True when the window is open after the call; false for an unknown name.
+function Charter.UI.MenuToggleWindow(id, reason) end
+
 ---Asks for a window-like component to be opened. Does nothing for unknown ids and for components without open/close state (currently only "help").
 ---If a replacement is active for the component, its onOpen(comp, reason) callback is queued and the host shows the replacement's layer; otherwise the default game panel opens.
 ---Does nothing when the component is already in the requested state. A non-string id is ignored without error.
 ---@param componentId string Component id.
 ---@param reason? string Free text passed to the onOpen callback and the ui.opened event. Cleaned and cut to 40 characters. Default "addon".
 function Charter.UI.Open(componentId, reason) end
+
+---Opens a window by name. Works for any window, not only registry components. Does nothing for an unknown name.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onOpen callback.
+function Charter.UI.OpenWindow(id, reason) end
+
+---Plays one of the interface cues the web plays, at the web's volumes, through the game's per-cue gate (45 ms per cue). Any other name does nothing.
+---@param cue string "ui.click", "ui.open", "ui.close" or "ui.toggle".
+---@return boolean # True when the cue was accepted. Limited to 20 per second per addon.
+function Charter.UI.PlaySound(cue) end
 
 ---Registers one of your top-level frames as the replacement for a built-in game UI component. Returns a Component handle, or nil and an error text. The component only goes live after comp:Ready() is called and only when the player has chosen your addon as its provider.
 ---Errors are returned, not thrown. Refusals: spec is not a table; id is not a string, is invalid, is on the never-replaceable list, or is unknown to the client; the id is not declared in '## Replaces'; the addon already registered this id; the addon lost the right to replace windows this session; spec.frame is not one of your own live frames, is UIParent, is not a direct child of UIParent, or already is the root of another component; the contract does not match the one the game provides.
@@ -304,6 +368,22 @@ function Charter.UI.RegisterComponent(componentId, spec) end
 ---@return Component? component The handle, or nil when refused.
 ---@return string? error Why it was refused (only when component is nil).
 function Charter.UI.ReplaceComponent(componentId, frame, options) end
+
+---Writes the character data now, for example when a window closes. The same caps apply.
+---@return boolean # True when the data was written.
+function Charter.UI.SaveCharacterData() end
+
+---Shows the game's one-line toast. The official defaults show plain text; any other addon's toast carries its name so it cannot pass for a game message.
+---@param text string Up to 120 characters.
+---@param seconds? number 1 to 8.
+---@return boolean # True when the toast was shown. Limited to 4 per 10 seconds per addon.
+function Charter.UI.Toast(text, seconds) end
+
+---Toggles one window the way its hotkey does: no other window closes.
+---@param id string Window name or component id.
+---@param reason? string Free text passed to the onOpen or onClose callback. Cleaned and cut to 40 characters.
+---@return boolean # True when the window is open after the call; false for an unknown name.
+function Charter.UI.ToggleWindow(id, reason) end
 
 ---@class Component
 local Component = {}

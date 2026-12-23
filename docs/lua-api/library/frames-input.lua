@@ -34,7 +34,7 @@
 
 -- OnClick(self, button, down): After the pointer is released on a Button or CheckButton with the mouse enabled, or when Button:Click is called from Lua. A CheckButton has already toggled its checked state when the script runs. Does not run for a disabled button. Queued scripts run under a shared time budget per frame.
 --   button: "LeftButton"|"RightButton"|"MiddleButton" Which mouse button.
---   down: boolean Always false: the script runs once per click, not on press.
+--   down: boolean Always false. The host runs OnClick once per click, when the mouse button is released (WoW's default AnyUp). A press-time click (down = true) is never reported; use OnMouseDown to react on press.
 -- OnDragStart(self, button): While a mouse button registered for dragging is held on the frame and the pointer has moved at least a few pixels from where it was pressed. Item slots that can carry an item start a drag with the left button without registration.
 --   button: "LeftButton"|"RightButton"|"MiddleButton" The button that is held.
 -- OnDragStop(self, button): When the mouse button is released after OnDragStart fired for the same press. Runs before OnMouseUp.

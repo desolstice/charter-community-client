@@ -8,6 +8,7 @@
 ---@class ContentAbilityInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "ability".
+---@field contentKind string Always "ability": the definition kind that was asked for.
 ---@field name string Display name; the id when the definition has no name.
 ---@field icon string Icon id.
 ---@field isGround boolean True for ground targeted abilities.
@@ -28,6 +29,7 @@
 ---@class ContentEffectInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "effect", also when the kind was passed as "aura".
+---@field contentKind string Always "effect": the definition kind that was asked for.
 ---@field name string Display name; the id when the definition has no name.
 ---@field icon string Icon id; equal to the effect id.
 ---@field description? string Description text.
@@ -40,7 +42,8 @@
 ---Item definition returned by C_Content.GetInfo("item", id). Fields marked optional are missing when the definition has no value.
 ---@class ContentItemInfo
 ---@field id string The id that was asked for.
----@field kind string Always "item". The item's own kind from its definition is not returned.
+---@field kind string The item's own kind from its definition (for example a tool kind) when it has one, otherwise "item".
+---@field contentKind string Always "item": the definition kind that was asked for.
 ---@field name string Display name.
 ---@field rarity string Rarity id, "common" when the definition has none. Rarity labels are available as C_Locale.GetString("rarity.<id>").
 ---@field icon string Icon id; equal to the item id.
@@ -69,6 +72,7 @@
 ---@class ContentQuestInfo
 ---@field id string The id that was asked for.
 ---@field kind string Always "quest".
+---@field contentKind string Always "quest": the definition kind that was asked for.
 ---@field name? string Display name.
 ---@field description? string Quest text.
 ---@field level? number Quest level.
@@ -203,7 +207,7 @@ function C_Locale.GetFontRoles(roles) end
 
 ---Returns the game's locale code.
 ---Needs capability 'locale.read'; without it the call returns nil.
----Currently always "enUS", because the game is not localised yet. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes.
+---Always "enUS": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted. The LOCALE_CHANGED event fires when the locale changes.
 ---@return string locale Locale code such as "enUS".
 function C_Locale.GetLocale() end
 
@@ -258,7 +262,7 @@ function GetItemInfo(itemId) end
 
 ---Returns the game's locale code. Same as C_Locale.GetLocale.
 ---Needs capability 'locale.read'; without it the call returns nil.
----Currently always "enUS", because the game is not localised yet. Returns nil when the locale.read capability is not granted.
+---Always "enUS": the game has no language setting and is English only, so this is the real locale, not a placeholder. Returns nil when the locale.read capability is not granted.
 ---@return string locale Locale code such as "enUS".
 function GetLocale() end
 

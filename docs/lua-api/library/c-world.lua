@@ -17,10 +17,10 @@
 ---Your own housing lot. All fields are always present.
 ---@class HousingLot
 ---@field id string Lot id.
----@field name string Lot name. Currently equal to the lot id.
----@field isClaimed boolean True when the lot is claimed. Currently always true.
----@field width number Lot width. Currently always 0.
----@field depth number Lot depth. Currently always 0.
+---@field name string The lot name from the zone data; the lot id when the zone data has no row for it.
+---@field isClaimed boolean True when the lot is claimed.
+---@field width number Width of the lot rectangle in game units; 0 when the zone data has no row for it.
+---@field depth number Depth of the lot rectangle in game units; 0 when the zone data has no row for it.
 
 ---Information about the current zone. All fields are always present.
 ---@class MapInfo
@@ -71,7 +71,6 @@ function C_Build.GetState(state) end
 C_Housing = {}
 
 ---Returns information about your own housing lot.
----Partial: Only the lot id is known to addons: name equals the id, isClaimed is always true, width and depth are 0.
 ---Needs capability 'housing.read'; without it the call returns nil.
 ---Other players' lots and owners are never exposed. Returns nil when the housing.read capability is not granted. The LOT_CHANGED event fires when the lot changes.
 ---@param info? HousingLot A table to reuse; its fields are overwritten and it is returned (it is not cleared first).
